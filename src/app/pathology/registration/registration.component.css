@@ -71,7 +71,8 @@
 
 .single-form-row {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  /* minmax(0, …): let columns shrink so the row never overflows the content area */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1rem;
   margin-bottom: 0.5rem;
 }
@@ -983,13 +984,13 @@
 /* Responsive Design */
 @media (max-width: 1200px) {
   .single-form-row {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 768px) {
   .single-form-row {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1045,3 +1046,9 @@
 
     margin-bottom: 1rem;
   }
+/* Fields must be allowed to shrink inside the grid (prevents horizontal overflow) */
+.single-form-row > .field-group { min-width: 0; }
+.single-form-row .field-group input,
+.single-form-row .field-group select { width: 100%; min-width: 0; box-sizing: border-box; }
+.age-inline .age-row { min-width: 0; }
+.age-inline .age-input, .age-inline .agein-input { flex: 1 1 0; min-width: 0; }

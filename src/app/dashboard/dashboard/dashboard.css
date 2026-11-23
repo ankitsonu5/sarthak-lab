@@ -469,7 +469,7 @@
 
 .analytics-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 2rem;
   margin-bottom: 3rem;
 }
@@ -486,10 +486,13 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap; /* controls drop below the title instead of overflowing the card */
+  gap: 12px;
   margin-bottom: 1.5rem;
 }
 
 .chart-header h3 {
+  white-space: nowrap;
   font-size: 1.25rem;
   font-weight: 600;
   color: #1f2937;
@@ -507,13 +510,15 @@
   display:flex;
   align-items:center;
   gap:10px;
-  flex-wrap:nowrap;
+  flex-wrap:wrap;
+  min-width:0;
 }
 .trend-controls{
   display:flex;
   align-items:center;
   gap:6px;
-  flex-wrap:nowrap;
+  flex-wrap:wrap;
+  min-width:0;
 }
 .period-btn.compact{
   padding:0.35rem 0.6rem;
@@ -582,7 +587,7 @@
 
 .calendar-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0.25rem;
   margin-bottom: 1rem;
 }
@@ -776,7 +781,7 @@
 
 .activity-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
   gap: 2rem;
 }
 
@@ -1281,7 +1286,7 @@ app-sidebar {
 
 .reporting-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(220px, 1fr)); /* 1 row with 4 small cards on desktop */
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* up to 4 per row, wraps when narrow */
   gap: 1rem;
   margin-top: 1rem;
 }
@@ -1606,3 +1611,6 @@ app-sidebar {
 .empty-icon {
   font-size: 32px;
 }
+
+/* Grid children must be able to shrink (prevents chart/calendar cards overflowing) */
+.chart-card, .calendar-card { min-width: 0; box-sizing: border-box; }

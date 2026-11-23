@@ -26,6 +26,13 @@ const routes: Routes = [
     data: { roles: ['SuperAdmin'] }
   },
   {
+    // Create User form, rendered inside the app layout (was /auth/register)
+    path: 'users/create',
+    loadComponent: () => import('../auth/register/register').then(m => m.Register),
+    canActivate: [RoleGuard],
+    data: { roles: ['SuperAdmin'] }
+  },
+  {
     path: 'subscriptions',
     component: SubscriptionComponent,
     canActivate: [RoleGuard],

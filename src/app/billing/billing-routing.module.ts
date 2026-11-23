@@ -1,15 +1,15 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { InvoiceList } from './invoice-list/invoice-list';
 import { InvoiceDetail } from './invoice-detail/invoice-detail';
 import { RoleGuard } from '../core/guards/role.guard';
 
 const routes: Routes = [
   {
+    // InvoiceList was an unfinished placeholder ("invoice-list works!").
+    // The real invoice list lives at /cash-receipt/edit-record (Invoice Records Management).
     path: '',
-    component: InvoiceList,
-    canActivate: [RoleGuard],
-    data: { permissions: ['manage_appointments', 'manage_system'] }
+    pathMatch: 'full',
+    redirectTo: '/cash-receipt/edit-record'
   },
   {
     path: ':id',

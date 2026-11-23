@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AppointmentService } from '../../core/services/appointment';
 import { PatientService } from '../../reception/patient.service';
@@ -36,6 +36,9 @@ export class AppointmentList implements OnInit {
 
   rows: AppointmentRow[] = [];
 
+  // App is zoneless: async results must request a view update explicitly
+  private readonly cdr = inject(ChangeDetectorRef);
+
   constructor(
     private router: Router,
     private apptService: AppointmentService,
@@ -59,11 +62,13 @@ export class AppointmentList implements OnInit {
           this.rows = list;
           this.total = res?.total || list.length;
           this.isLoading = false;
+          this.cdr.markForCheck();
         },
         error: () => {
           this.rows = [];
           this.total = 0;
           this.isLoading = false;
+          this.cdr.markForCheck();
         }
       });
   }

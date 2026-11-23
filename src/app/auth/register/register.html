@@ -1,174 +1,110 @@
-<div class="register-container">
-  <!-- Background Overlay -->
-  <div class="background-overlay"></div>
+<div class="cu-page">
+  <!-- Page header (renders inside the app layout: sidebar + header stay visible) -->
+  <header class="cu-head">
+    <div>
+      <nav class="cu-crumbs" aria-label="Breadcrumb">
+        <a href="javascript:void(0)" (click)="goToManageUsers()">User Management</a>
+        <app-icon name="chevron-right" [size]="14"></app-icon>
+        <span class="current">Create User</span>
+      </nav>
+      <h1>Create User</h1>
+      <p>Add a new user account and assign a role.</p>
+    </div>
+    <button type="button" class="btn btn-secondary" (click)="goBack()">
+      <app-icon name="chevron-left" [size]="16"></app-icon> Back
+    </button>
+  </header>
 
-  <!-- Registration Card -->
-  <div class="register-card">
-    <!-- Header -->
-    <div class="register-header">
-      <div class="header-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-          <circle cx="9" cy="7" r="4"></circle>
-          <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
-          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-        </svg>
+  <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="panel" novalidate>
+    <!-- Section: personal details -->
+    <section class="form-section">
+      <div class="section-intro">
+        <h2>Personal details</h2>
+        <p>Name and contact information for this user.</p>
       </div>
-      <h1>Create New User</h1>
-      <p>Add a new user to the pathology system</p>
+      <div class="grid">
+        <div class="form-group">
+          <label for="firstName">First name <span class="required">*</span></label>
+          <input id="firstName" formControlName="firstName" class="form-input" placeholder="e.g. Rahul"
+                 [class.error]="firstName?.invalid && firstName?.touched" autocomplete="given-name">
+          <span class="error-text" *ngIf="firstName?.invalid && firstName?.touched">First name is required</span>
+        </div>
+
+        <div class="form-group">
+          <label for="lastName">Last name</label>
+          <input id="lastName" formControlName="lastName" class="form-input" placeholder="e.g. Sharma" autocomplete="family-name">
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email <span class="required">*</span></label>
+          <input id="email" type="email" formControlName="email" class="form-input" placeholder="user@example.com"
+                 [class.error]="email?.invalid && email?.touched" autocomplete="email">
+          <span class="error-text" *ngIf="email?.invalid && email?.touched">Valid email is required</span>
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Phone <span class="required">*</span></label>
+          <input id="phone" type="tel" formControlName="phone" class="form-input" placeholder="10-digit mobile number"
+                 [class.error]="registerForm.get('phone')?.invalid && registerForm.get('phone')?.touched" autocomplete="tel">
+          <span class="error-text" *ngIf="registerForm.get('phone')?.invalid && registerForm.get('phone')?.touched">
+            Enter a valid phone number (must be unique)
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: account -->
+    <section class="form-section">
+      <div class="section-intro">
+        <h2>Account &amp; access</h2>
+        <p>Login credentials and the role that controls what this user can open.</p>
+      </div>
+      <div class="grid">
+        <div class="form-group">
+          <label for="username">Username <span class="required">*</span></label>
+          <input id="username" formControlName="username" class="form-input" placeholder="e.g. rahul.sharma"
+                 [class.error]="username?.invalid && username?.touched" autocomplete="off">
+          <span class="error-text" *ngIf="username?.invalid && username?.touched">Username is required</span>
+        </div>
+
+        <div class="form-group">
+          <label for="role">Role <span class="required">*</span></label>
+          <div class="select-wrap">
+            <select id="role" class="form-input" formControlName="role">
+              <option *ngFor="let r of roles" [value]="r">{{ r }}</option>
+            </select>
+            <app-icon name="chevron-down" [size]="16" class="select-caret"></app-icon>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password <span class="required">*</span></label>
+          <input id="password" type="password" formControlName="password" class="form-input" placeholder="Minimum 6 characters"
+                 [class.error]="password?.invalid && password?.touched" autocomplete="new-password">
+          <span class="error-text" *ngIf="password?.invalid && password?.touched">Password must be at least 6 characters</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feedback -->
+    <div *ngIf="error" class="alert alert-error" role="alert">
+      <app-icon name="alert-triangle" [size]="18"></app-icon> {{ error }}
+    </div>
+    <div *ngIf="success" class="alert alert-success success-alert" role="status">
+      <app-icon name="circle-check" [size]="18"></app-icon> {{ success }}
+      <a href="javascript:void(0)" (click)="goToManageUsers()" class="alert-link">View users</a>
     </div>
 
-    <!-- Registration Form -->
-    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form">
-      <!-- Name Row -->
-      <div class="form-row">
-        <div class="form-group">
-          <label for="firstName">
-            <i class="fas fa-user"></i> First Name <span class="required">*</span>
-          </label>
-          <input
-            id="firstName"
-            formControlName="firstName"
-            class="form-input"
-            placeholder="Enter first name"
-            [class.error]="firstName?.invalid && firstName?.touched"
-          >
-          <span class="error-text" *ngIf="firstName?.invalid && firstName?.touched">
-            First name is required
-          </span>
-        </div>
-
-        <div class="form-group">
-          <label for="lastName">
-            <i class="fas fa-user"></i> Last Name
-          </label>
-          <input
-            id="lastName"
-            formControlName="lastName"
-            class="form-input"
-            placeholder="Enter last name"
-          >
-        </div>
-      </div>
-
-      <!-- Username -->
-      <div class="form-group">
-        <label for="username">
-          <i class="fas fa-id-badge"></i> Username <span class="required">*</span>
-        </label>
-        <input
-          id="username"
-          formControlName="username"
-          class="form-input"
-          placeholder="Enter username"
-          [class.error]="username?.invalid && username?.touched"
-        >
-        <span class="error-text" *ngIf="username?.invalid && username?.touched">
-          Username is required
-        </span>
-      </div>
-
-      <!-- Email & Phone Row -->
-      <div class="form-row">
-        <div class="form-group">
-          <label for="email">
-            <i class="fas fa-envelope"></i> Email <span class="required">*</span>
-          </label>
-          <input
-            id="email"
-            type="email"
-            formControlName="email"
-            class="form-input"
-            placeholder="user@example.com"
-            [class.error]="email?.invalid && email?.touched"
-          >
-          <span class="error-text" *ngIf="email?.invalid && email?.touched">
-            Valid email is required
-          </span>
-        </div>
-
-        <div class="form-group">
-          <label for="phone">
-            <i class="fas fa-phone"></i> Phone
-          </label>
-          <input
-            id="phone"
-            formControlName="phone"
-            class="form-input"
-            placeholder="Enter phone number"
-          >
-        </div>
-      </div>
-
-      <!-- Role & Password Row -->
-      <div class="form-row">
-        <div class="form-group">
-          <label for="role">
-            <i class="fas fa-user-tag"></i> Role <span class="required">*</span>
-          </label>
-          <select id="role" class="form-input" formControlName="role">
-            <option *ngFor="let r of roles" [value]="r">{{ r }}</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="password">
-            <i class="fas fa-lock"></i> Password <span class="required">*</span>
-          </label>
-          <input
-            id="password"
-            type="password"
-            formControlName="password"
-            class="form-input"
-            placeholder="Min 6 characters"
-            [class.error]="password?.invalid && password?.touched"
-          >
-          <span class="error-text" *ngIf="password?.invalid && password?.touched">
-            Password must be at least 6 characters
-          </span>
-        </div>
-      </div>
-
-      <!-- Error Alert -->
-      <div *ngIf="error" class="error-alert">
-        <i class="fas fa-exclamation-circle"></i>
-        {{ error }}
-      </div>
-
-      <!-- Success Alert -->
-      <div *ngIf="success" class="success-alert">
-        <i class="fas fa-check-circle"></i>
-        {{ success }}
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="form-actions">
-        <button
-          type="button"
-          class="btn btn-secondary"
-          (click)="resetForm()"
-          [disabled]="loading"
-        >
-          <i class="fas fa-redo"></i> Reset
-        </button>
-        <button
-          type="submit"
-          class="btn btn-primary"
-          [disabled]="registerForm.invalid || loading"
-        >
-          <i class="fas fa-user-plus" *ngIf="!loading"></i>
-          <i class="fas fa-spinner fa-spin" *ngIf="loading"></i>
-          <span *ngIf="loading">Creating User...</span>
-          <span *ngIf="!loading">Create User</span>
-        </button>
-      </div>
-    </form>
-
-    <!-- Footer -->
-    <div class="register-footer">
-      <a routerLink="/super-admin/users" class="back-link">
-        <i class="fas fa-arrow-left"></i> Back to User Management
-      </a>
+    <!-- Actions -->
+    <div class="form-actions">
+      <button type="button" class="btn btn-ghost" (click)="resetForm()" [disabled]="loading">Reset</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-secondary back-link" (click)="goToManageUsers()" [disabled]="loading">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="registerForm.invalid || loading">
+        <app-icon *ngIf="!loading" name="user-plus" [size]="16"></app-icon>
+        <app-icon *ngIf="loading" name="refresh-cw" [size]="16" class="spinning"></app-icon>
+        {{ loading ? 'Creating…' : 'Create User' }}
+      </button>
     </div>
-  </div>
+  </form>
 </div>

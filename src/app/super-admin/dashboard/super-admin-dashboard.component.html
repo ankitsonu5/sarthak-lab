@@ -1,219 +1,305 @@
-<div class="super-admin-dashboard">
-  <!-- Header -->
-  <div class="dashboard-header">
-    <div class="header-content">
-      <h1><i class="fas fa-shield-alt"></i> Super Admin Dashboard</h1>
-      <p>Multi-Lab Management System</p>
-    </div>
-    <button class="btn-refresh" (click)="refreshData()" [disabled]="loading">
-      <i class="fas fa-sync-alt" [class.fa-spin]="loading"></i> Refresh
+<div class="sa-page">
+  <!-- Inline feedback for approve / reject -->
+  <div class="sa-notice" *ngIf="notice" [class.is-error]="notice.type === 'error'" role="status" aria-live="polite">
+    <app-icon [name]="notice.type === 'error' ? 'alert-triangle' : 'circle-check'" [size]="18"></app-icon>
+    <span>{{ notice.text }}</span>
+    <button type="button" class="sa-notice-close" (click)="notice = null" aria-label="Dismiss">
+      <app-icon name="x" [size]="16"></app-icon>
     </button>
   </div>
 
-  <!-- Stats Cards -->
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-icon"><i class="fas fa-hospital"></i></div>
-      <div class="stat-content">
-        <h3>{{ stats.totalLabs }}</h3>
-        <p>Total Labs</p>
-      </div>
+  <!-- Page header -->
+  <header class="sa-head">
+    <div class="sa-head-text">
+      <nav class="sa-crumbs" aria-label="Breadcrumb">
+        <span>Super Admin</span>
+        <app-icon name="chevron-right" [size]="14"></app-icon>
+        <span class="current">Overview</span>
+      </nav>
+      <h1>Lab Overview</h1>
+      <p>Monitor registered labs, approvals and subscription plans.</p>
     </div>
-
-    <div class="stat-card pending">
-      <div class="stat-icon"><i class="fas fa-clock"></i></div>
-      <div class="stat-content">
-        <h3>{{ stats.pendingApprovals }}</h3>
-        <p>Pending Approvals</p>
-      </div>
+    <div class="sa-updated" *ngIf="lastUpdated">
+      <span class="live-dot" aria-hidden="true"></span>
+      Updated {{ lastUpdated | date:'h:mm a' }}
     </div>
+  </header>
 
-    <div class="stat-card active">
-      <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
-      <div class="stat-content">
-        <h3>{{ stats.activeLabs }}</h3>
-        <p>Active Labs</p>
-      </div>
-    </div>
-
-    <div class="stat-card trial">
-      <div class="stat-icon"><i class="fas fa-gift"></i></div>
-      <div class="stat-content">
-        <h3>{{ stats.trialLabs }}</h3>
-        <p>Trial Plans</p>
-      </div>
-    </div>
-
-    <div class="stat-card basic">
-      <div class="stat-icon"><i class="fas fa-box"></i></div>
-      <div class="stat-content">
-        <h3>{{ stats.basicLabs }}</h3>
-        <p>Basic Plans</p>
-      </div>
-    </div>
-
-    <div class="stat-card premium">
-      <div class="stat-icon"><i class="fas fa-crown"></i></div>
-      <div class="stat-content">
-        <h3>{{ stats.premiumLabs }}</h3>
-        <p>Premium Plans</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Filters -->
-  <div class="filters-section">
-    <div class="filter-group">
-      <label>Status:</label>
-      <select [(ngModel)]="filterStatus" (change)="onFilterChange()" class="filter-select">
-        <option value="all">All Status</option>
-        <option value="pending">Pending</option>
-        <option value="approved">Approved</option>
-        <option value="rejected">Rejected</option>
-      </select>
-    </div>
-
-    <div class="filter-group">
-      <label>Plan:</label>
-      <select [(ngModel)]="filterPlan" (change)="onFilterChange()" class="filter-select">
-        <option value="all">All Plans</option>
-        <option value="trial">Trial</option>
-        <option value="basic">Basic</option>
-        <option value="premium">Premium</option>
-      </select>
-    </div>
-
-    <div class="filter-group search-group">
-      <label>Search:</label>
-      <input
-        type="text"
-        [(ngModel)]="searchQuery"
-        (input)="onFilterChange()"
-        placeholder="Search by name, code, email, city..."
-        class="search-input"
-      >
-    </div>
-
-    <button (click)="loadDashboardData()" class="btn-refresh">
-      <i class="fas fa-sync-alt"></i> Refresh
+  <!-- KPI cards (real data, click to filter the list) -->
+  <section class="kpi-grid" aria-label="Lab statistics">
+    <button
+      *ngFor="let k of kpis; trackBy: trackKpi"
+      type="button"
+      class="kpi-card tone-{{ k.tone }}"
+      [class.selected]="isKpiSelected(k)"
+      [attr.aria-pressed]="isKpiSelected(k)"
+      [attr.aria-label]="k.label + ': ' + k.value + '. Show in list'"
+      (click)="quickFilter(k.status, k.plan)">
+      <span class="kpi-top">
+        <span class="kpi-label">{{ k.label }}</span>
+        <span class="kpi-icon"><app-icon [name]="k.icon" [size]="18"></app-icon></span>
+      </span>
+      <span class="kpi-value">
+        <span *ngIf="!loading || dataLoaded; else kpiSkeleton">{{ k.value }}</span>
+        <ng-template #kpiSkeleton><span class="skeleton skeleton-num"></span></ng-template>
+      </span>
+      <span class="kpi-hint">{{ k.hint }}</span>
     </button>
+  </section>
 
-    <button (click)="toggleViewMode()" class="btn-view-toggle">
-      <i [class]="viewMode === 'table' ? 'fas fa-th-large' : 'fas fa-table'"></i>
-      {{ viewMode === 'table' ? 'Card View' : 'Table View' }}
-    </button>
-  </div>
+  <!-- Labs panel -->
+  <section class="panel" aria-labelledby="labs-title">
+    <div class="panel-head">
+      <div>
+        <h2 id="labs-title">Labs</h2>
+        <p *ngIf="!loading && !error">
+          <ng-container *ngIf="filteredLabs.length; else noCount">
+            Showing {{ pageStart }}–{{ pageEnd }} of {{ filteredLabs.length }}
+            <span *ngIf="hasActiveFilters"> (filtered from {{ labs.length }})</span>
+          </ng-container>
+          <ng-template #noCount>{{ labs.length }} labs total</ng-template>
+        </p>
+      </div>
+      <button type="button" class="btn-link" *ngIf="hasActiveFilters" (click)="clearFilters()">
+        <app-icon name="x" [size]="14"></app-icon> Clear filters
+      </button>
+    </div>
 
-  <!-- Loading State -->
-  <div *ngIf="loading" class="loading-state">
-    <p><i class="fas fa-spinner fa-spin"></i> Loading labs...</p>
-  </div>
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <label class="field field-search">
+        <span class="sr-only">Search labs</span>
+        <app-icon name="search" [size]="16" class="field-icon"></app-icon>
+        <input
+          type="text"
+          [(ngModel)]="searchQuery"
+          (input)="onFilterChange()"
+          placeholder="Search by name, code, email, city…"
+          autocomplete="off">
+        <button type="button" class="field-clear" *ngIf="searchQuery" (click)="searchQuery = ''; onFilterChange()" aria-label="Clear search">
+          <app-icon name="x" [size]="14"></app-icon>
+        </button>
+      </label>
 
-  <!-- Error State -->
-  <div *ngIf="error" class="error-alert">
-    <p><i class="fas fa-exclamation-triangle"></i> {{ error }}</p>
-  </div>
+      <label class="field field-select">
+        <span class="sr-only">Approval status</span>
+        <app-icon name="filter" [size]="16" class="field-icon"></app-icon>
+        <select [(ngModel)]="filterStatus" (change)="onFilterChange()">
+          <option value="all">All statuses</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+        <app-icon name="chevron-down" [size]="16" class="field-caret"></app-icon>
+      </label>
 
-  <!-- Card View -->
-  <div *ngIf="!loading && !error && viewMode === 'cards'" class="labs-cards-container">
-    <div class="labs-grid">
-      <div *ngFor="let lab of filteredLabs" class="lab-card">
-        <!-- Profile Picture Section -->
-        <div class="lab-card-header">
+      <label class="field field-select">
+        <span class="sr-only">Subscription plan</span>
+        <app-icon name="layers" [size]="16" class="field-icon"></app-icon>
+        <select [(ngModel)]="filterPlan" (change)="onFilterChange()">
+          <option value="all">All plans</option>
+          <option value="trial">Trial</option>
+          <option value="basic">Basic</option>
+          <option value="premium">Premium</option>
+        </select>
+        <app-icon name="chevron-down" [size]="16" class="field-caret"></app-icon>
+      </label>
+
+      <div class="toolbar-end">
+        <div class="seg" role="group" aria-label="View mode">
+          <button type="button" [class.on]="viewMode === 'cards'" [attr.aria-pressed]="viewMode === 'cards'"
+                  (click)="viewMode = 'cards'" title="Grid view" aria-label="Grid view">
+            <app-icon name="layout-grid" [size]="16"></app-icon>
+          </button>
+          <button type="button" [class.on]="viewMode === 'table'" [attr.aria-pressed]="viewMode === 'table'"
+                  (click)="viewMode = 'table'" title="List view" aria-label="List view">
+            <app-icon name="list" [size]="16"></app-icon>
+          </button>
+        </div>
+        <button type="button" class="icon-btn" (click)="refreshData()" [disabled]="loading"
+                title="Refresh" aria-label="Refresh labs">
+          <app-icon name="refresh-cw" [size]="16" [class.spinning]="loading"></app-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="truncated-note" *ngIf="!loading && serverTotal > labs.length">
+      <app-icon name="alert-triangle" [size]="16"></app-icon>
+      Showing the first {{ labs.length }} of {{ serverTotal }} labs. Statistics are based on the loaded labs.
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="state" aria-busy="true">
+      <div class="skeleton-grid">
+        <div class="skeleton skeleton-card" *ngFor="let s of [1,2,3,4]"></div>
+      </div>
+      <span class="sr-only">Loading labs…</span>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="!loading && error" class="state state-error" role="alert">
+      <span class="state-icon"><app-icon name="alert-triangle" [size]="22"></app-icon></span>
+      <h3>Couldn't load labs</h3>
+      <p>{{ error }}</p>
+      <button type="button" class="btn btn-primary" (click)="refreshData()">
+        <app-icon name="refresh-cw" [size]="16"></app-icon> Try again
+      </button>
+    </div>
+
+    <!-- Empty: no labs at all -->
+    <div *ngIf="!loading && !error && labs.length === 0" class="state">
+      <span class="state-icon"><app-icon name="building" [size]="22"></app-icon></span>
+      <h3>No labs registered yet</h3>
+      <p>Labs appear here as soon as they sign up using “Create Lab Account” on the login page.</p>
+    </div>
+
+    <!-- Empty: filters match nothing -->
+    <div *ngIf="!loading && !error && labs.length > 0 && filteredLabs.length === 0" class="state">
+      <span class="state-icon"><app-icon name="search" [size]="22"></app-icon></span>
+      <h3>No labs match your filters</h3>
+      <p>Try a different search term or clear the filters.</p>
+      <button type="button" class="btn btn-secondary" (click)="clearFilters()">Clear filters</button>
+    </div>
+
+    <!-- Grid view -->
+    <div *ngIf="!loading && !error && filteredLabs.length && viewMode === 'cards'" class="lab-grid">
+      <article *ngFor="let lab of pagedLabs; trackBy: trackLab" class="lab-card" (click)="viewLabProfile(lab._id)"
+               tabindex="0" (keydown.enter)="viewLabProfile(lab._id)" [attr.aria-label]="'Open ' + lab.labName">
+        <div class="lab-card-top">
           <div class="lab-avatar">
-            <img
-              *ngIf="getAdminProfilePicture(lab)"
-              [src]="getAdminProfilePicture(lab)"
-              [alt]="lab.labName"
-              class="avatar-img"
-            />
-            <div *ngIf="!getAdminProfilePicture(lab)" class="avatar-placeholder">
-              {{ getAdminInitials(lab) }}
-            </div>
+            <img *ngIf="getAdminProfilePicture(lab) as pic; else initialsTpl" [src]="pic" [alt]="lab.labName">
+            <ng-template #initialsTpl>{{ getAdminInitials(lab) }}</ng-template>
+          </div>
+          <div class="lab-ident">
+            <h3 [title]="lab.labName">{{ lab.labName }}</h3>
+            <span class="lab-code">{{ lab.labCode }}</span>
           </div>
         </div>
 
-        <!-- Lab Info -->
-        <div class="lab-card-body">
-          <h3 class="lab-name">{{ lab.labName }}</h3>
-          <p class="lab-location"><i class="fas fa-map-marker-alt"></i> {{ lab.city }}, {{ lab.state }}</p>
-
-          <!-- View More Button -->
-          <button class="btn-view-more" (click)="viewLabProfile(lab._id)">
-            <i class="fas fa-eye"></i> View More
-          </button>
+        <div class="lab-badges">
+          <span class="badge" [ngClass]="getStatusBadgeClass(lab.approvalStatus)">{{ lab.approvalStatus }}</span>
+          <span class="badge" [ngClass]="getPlanBadgeClass(lab.subscriptionPlan)">{{ lab.subscriptionPlan }}</span>
+          <span class="badge badge-danger-soft" *ngIf="isTrialExpiring(lab)">{{ getDaysLeft(lab.trialEndsAt || '') }}d left</span>
         </div>
-      </div>
-    </div>
 
-    <!-- Empty State -->
-    <div *ngIf="filteredLabs.length === 0" class="empty-state">
-      <p><i class="fas fa-inbox"></i> No labs found matching your filters.</p>
-    </div>
-  </div>
+        <ul class="lab-meta">
+          <li *ngIf="lab.city || lab.state"><app-icon name="map-pin" [size]="14"></app-icon><span class="truncate">{{ formatLocation(lab) }}</span></li>
+          <li><app-icon name="mail" [size]="14"></app-icon><span class="truncate" [title]="lab.email">{{ lab.email }}</span></li>
+        </ul>
 
-  <!-- Labs Table -->
-  <div *ngIf="!loading && !error && viewMode === 'table'" class="labs-table-container">
-    <table class="labs-table">
-      <thead>
-        <tr>
-          <th>Lab Code</th>
-          <th>Lab Name</th>
-          <th>Email</th>
-          <th>Location</th>
-          <th>Plan</th>
-          <th>Status</th>
-          <th>Trial Ends</th>
-          <th>Stats</th>
-          <th>Registered</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let lab of filteredLabs" [class.trial-expiring]="isTrialExpiring(lab)" (click)="viewLabProfile(lab._id)" style="cursor: pointer;">
-          <td><strong>{{ lab.labCode }}</strong></td>
-          <td>{{ lab.labName }}</td>
-          <td>{{ lab.email }}</td>
-          <td>{{ lab.city }}, {{ lab.state }}</td>
-          <td>
-            <span class="badge" [ngClass]="getPlanBadgeClass(lab.subscriptionPlan)">
-              {{ lab.subscriptionPlan | uppercase }}
-            </span>
-          </td>
-          <td>
-            <span class="badge" [ngClass]="getStatusBadgeClass(lab.approvalStatus)">
-              {{ lab.approvalStatus | uppercase }}
-            </span>
-          </td>
-          <td>
-            <span *ngIf="lab.subscriptionPlan === 'trial'">
-              {{ formatDate(lab.trialEndsAt || '') }}
-              <span *ngIf="isTrialExpiring(lab)" class="expiring-badge">
-                <i class="fas fa-exclamation-triangle"></i> {{ getDaysLeft(lab.trialEndsAt || '') }}d left
-              </span>
-            </span>
-            <span *ngIf="lab.subscriptionPlan !== 'trial'">-</span>
-          </td>
-          <td>
-            <div class="lab-stats">
-              <span title="Users"><i class="fas fa-users"></i> {{ lab.totalUsers }}</span>
-              <span title="Patients"><i class="fas fa-user-injured"></i> {{ lab.totalPatients }}</span>
-              <span title="Reports"><i class="fas fa-file-medical"></i> {{ lab.totalReports }}</span>
-            </div>
-          </td>
-          <td>{{ formatDate(lab.createdAt) }}</td>
-          <td (click)="$event.stopPropagation()">
-            <button class="btn btn-sm btn-primary" (click)="viewLabProfile(lab._id)">
-              <i class="fas fa-eye"></i> View
+        <div class="lab-usage">
+          <div><strong>{{ lab.totalUsers || 0 }}</strong><span>Users</span></div>
+          <div><strong>{{ lab.totalPatients || 0 }}</strong><span>Patients</span></div>
+          <div><strong>{{ lab.totalReports || 0 }}</strong><span>Reports</span></div>
+        </div>
+
+        <div class="lab-card-foot">
+          <ng-container *ngIf="lab.approvalStatus === 'pending'; else viewOnly">
+            <button type="button" class="btn btn-sm btn-success" [disabled]="busyLabId === lab._id" (click)="approveLab(lab._id, $event)">
+              <app-icon name="check" [size]="14"></app-icon> Approve
             </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
-    <!-- Empty State -->
-    <div *ngIf="filteredLabs.length === 0" class="empty-state">
-      <p><i class="fas fa-inbox"></i> No labs found matching your filters.</p>
+            <button type="button" class="btn btn-sm btn-ghost-danger" [disabled]="busyLabId === lab._id" (click)="rejectLab(lab._id, $event)">
+              <app-icon name="x" [size]="14"></app-icon> Reject
+            </button>
+          </ng-container>
+          <ng-template #viewOnly>
+            <span class="lab-date">Joined {{ formatDate(lab.createdAt) }}</span>
+            <span class="lab-open">View <app-icon name="chevron-right" [size]="14"></app-icon></span>
+          </ng-template>
+        </div>
+      </article>
     </div>
-  </div>
+
+    <!-- List view -->
+    <div *ngIf="!loading && !error && filteredLabs.length && viewMode === 'table'" class="table-wrap">
+      <table class="lab-table">
+        <thead>
+          <tr>
+            <th scope="col">Lab</th>
+            <th scope="col">Contact</th>
+            <th scope="col">Location</th>
+            <th scope="col">Plan</th>
+            <th scope="col">Status</th>
+            <th scope="col">Trial / Renewal</th>
+            <th scope="col" class="num">Users</th>
+            <th scope="col" class="num">Patients</th>
+            <th scope="col" class="num">Reports</th>
+            <th scope="col">Registered</th>
+            <th scope="col" class="actions-col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let lab of pagedLabs; trackBy: trackLab" [class.trial-expiring]="isTrialExpiring(lab)" (click)="viewLabProfile(lab._id)">
+            <td>
+              <div class="cell-lab">
+                <span class="lab-avatar sm">{{ getAdminInitials(lab) }}</span>
+                <span class="cell-stack">
+                  <strong [title]="lab.labName">{{ lab.labName }}</strong>
+                  <span class="muted">{{ lab.labCode }}</span>
+                </span>
+              </div>
+            </td>
+            <td>
+              <span class="cell-stack">
+                <span class="truncate" [title]="lab.email">{{ lab.email }}</span>
+                <span class="muted">{{ lab.phone || '—' }}</span>
+              </span>
+            </td>
+            <td>{{ lab.city || '—' }}<span class="muted" *ngIf="lab.state"><br>{{ lab.state }}</span></td>
+            <td><span class="badge" [ngClass]="getPlanBadgeClass(lab.subscriptionPlan)">{{ lab.subscriptionPlan }}</span></td>
+            <td>
+              <span class="cell-stack">
+                <span class="badge" [ngClass]="getStatusBadgeClass(lab.approvalStatus)">{{ lab.approvalStatus }}</span>
+                <span class="sub-status"><span class="dot" [ngClass]="getSubscriptionDotClass(lab)"></span>{{ lab.subscriptionStatus || 'unknown' }}</span>
+              </span>
+            </td>
+            <td>
+              <ng-container *ngIf="lab.subscriptionPlan === 'trial' && lab.trialEndsAt; else noTrial">
+                <span class="cell-stack">
+                  <span>{{ formatDate(lab.trialEndsAt || '') }}</span>
+                  <span class="muted" [class.text-danger]="isTrialExpiring(lab) || getDaysLeft(lab.trialEndsAt || '') < 0">
+                    {{ getDaysLeft(lab.trialEndsAt || '') < 0 ? 'Expired' : getDaysLeft(lab.trialEndsAt || '') + ' days left' }}
+                  </span>
+                </span>
+              </ng-container>
+              <ng-template #noTrial><span class="muted">—</span></ng-template>
+            </td>
+            <td class="num">{{ lab.totalUsers || 0 }}</td>
+            <td class="num">{{ lab.totalPatients || 0 }}</td>
+            <td class="num">{{ lab.totalReports || 0 }}</td>
+            <td class="nowrap">{{ formatDate(lab.createdAt) }}</td>
+            <td class="actions-col" (click)="$event.stopPropagation()">
+              <div class="row-actions">
+                <ng-container *ngIf="lab.approvalStatus === 'pending'">
+                  <button type="button" class="icon-btn sm success" [disabled]="busyLabId === lab._id"
+                          (click)="approveLab(lab._id, $event)" title="Approve" [attr.aria-label]="'Approve ' + lab.labName">
+                    <app-icon name="check" [size]="16"></app-icon>
+                  </button>
+                  <button type="button" class="icon-btn sm danger" [disabled]="busyLabId === lab._id"
+                          (click)="rejectLab(lab._id, $event)" title="Reject" [attr.aria-label]="'Reject ' + lab.labName">
+                    <app-icon name="x" [size]="16"></app-icon>
+                  </button>
+                </ng-container>
+                <button type="button" class="icon-btn sm" (click)="viewLabProfile(lab._id)" title="View details"
+                        [attr.aria-label]="'View ' + lab.labName">
+                  <app-icon name="eye" [size]="16"></app-icon>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <nav class="pager" *ngIf="!loading && !error && totalPages > 1" aria-label="Pagination">
+      <button type="button" class="icon-btn sm" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1" aria-label="Previous page">
+        <app-icon name="chevron-left" [size]="16"></app-icon>
+      </button>
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+      <button type="button" class="icon-btn sm" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages" aria-label="Next page">
+        <app-icon name="chevron-right" [size]="16"></app-icon>
+      </button>
+    </nav>
+  </section>
 </div>

@@ -15,83 +15,73 @@
     <a
       [routerLink]="getDashboardRoute()"
       routerLinkActive="sidebar-link-active"
-      class="sidebar-link">
-      <i class="fa-solid fa-chart-pie sidebar-link-icon"></i>
+      class="sidebar-link"
+      [title]="getDashboardLabel()">
+      <app-icon name="layout-dashboard" [size]="18" class="sidebar-link-icon"></app-icon>
       <span class="sidebar-link-text">{{ getDashboardLabel() }}</span>
     </a>
-    <!-- Lab Settings section removed from here - now in collapsible sections -->
+    <div class="sidebar-group-label">Menu</div>
 
 
     <!-- Collapsible Sections -->
     <div *ngFor="let section of getSidebarSections(); trackBy: trackSection" class="sidebar-section" [attr.data-section]="section.title">
       <!-- Section Header -->
       <button
+        type="button"
         (click)="toggleSection(section.title)"
         class="sidebar-section-header"
-        [class.expanded]="isSectionExpanded(section.title)">
+        [class.expanded]="isSectionExpanded(section.title)"
+        [class.has-active]="sectionHasActiveRoute(section)"
+        [attr.aria-expanded]="isSectionExpanded(section.title)"
+        [title]="section.title">
         <div class="sidebar-section-title">
-          <i [class]="section.icon + ' sidebar-section-icon'"></i>
+          <app-icon [name]="getSectionIcon(section.title)" [size]="18" class="sidebar-section-icon"></app-icon>
           <span class="sidebar-section-text">{{ section.title }}</span>
         </div>
-        <svg
-          class="sidebar-arrow"
-          [class.rotated]="isSectionExpanded(section.title)"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-        </svg>
+        <app-icon name="chevron-down" [size]="16" class="sidebar-arrow" [class.rotated]="isSectionExpanded(section.title)"></app-icon>
       </button>
 
       <!-- Section Children -->
       <div
         class="sidebar-children"
         [class.expanded]="isSectionExpanded(section.title)">
+        <div class="sidebar-children-inner">
         <a
           *ngFor="let child of section.children; trackBy: trackChild"
           [routerLink]="child.route"
           [queryParams]="child.queryParams || {}"
           routerLinkActive="sidebar-child-active"
           [routerLinkActiveOptions]="{ exact: false }"
-          class="sidebar-child-link">
+          class="sidebar-child-link"
+          [title]="child.label">
           {{ child.label }}
         </a>
+        </div>
       </div>
     </div>
   </nav>
 
-  <!-- User Info Section -->
-  <div class="sidebar-user-section" *ngIf="currentUser">
-    <div class="user-info">
+  <!-- User + Logout (compact) -->
+  <div class="sidebar-footer">
+    <div class="sidebar-user" *ngIf="currentUser">
       <div class="user-avatar">
         <img *ngIf="avatarUrl(); else initials" [src]="avatarUrl()" alt="avatar" />
         <ng-template #initials>
           <span class="user-initial">{{ getUserInitial() }}</span>
         </ng-template>
+        <span class="status-indicator" title="Online"></span>
       </div>
       <div class="user-details">
-        <p class="user-name">{{ currentUser.firstName }} {{ currentUser.lastName }}</p>
+        <p class="user-name" [title]="currentUser.firstName + ' ' + currentUser.lastName">
+          {{ currentUser.firstName }} {{ currentUser.lastName }}
+        </p>
         <p class="user-role">{{ currentUser.role }}</p>
       </div>
-    </div>
-  </div>
-
-  <!-- Sidebar Footer -->
-  <div class="sidebar-footer">
-    <div class="sidebar-footer-content">
-      <div class="sidebar-status">
-        <span class="status-indicator"></span>
-        <span class="status-text">Online</span>
-      </div>
-      <button class="logout-btn" (click)="openLogoutConfirm()" title="Logout">
-        <i class="fa-solid fa-right-from-bracket"></i>
-        <span>Logout</span>
+      <button type="button" class="logout-btn" (click)="openLogoutConfirm()" title="Logout" aria-label="Logout">
+        <app-icon name="log-out" [size]="16"></app-icon>
       </button>
     </div>
-    <!-- Footer Credit -->
-    <div class="sidebar-credit">
-      <span>Design and Developed by Sarthak Tech</span>
-    </div>
+    <div class="sidebar-credit">Design &amp; Developed by Sarthak Tech</div>
   </div>
 </div>
 

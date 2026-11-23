@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
@@ -79,7 +79,9 @@ export class LabProfileComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private http: HttpClient
+    private http: HttpClient,
+    // App is zoneless: async results must request a view update explicitly
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -98,17 +100,20 @@ export class LabProfileComponent implements OnInit {
     const token = localStorage.getItem('token');
 
     this.http.get<any>(apiUrl, {
-      headers: { Authorization: `Bearer ${token}` }
+      // no-cache: always show live status (e.g. right after approve/reject)
+      headers: { Authorization: `Bearer ${token}`, 'Cache-Control': 'no-cache' }
     }).subscribe({
       next: (response) => {
         console.log('✅ Lab profile loaded:', response);
         this.lab = response.lab;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         console.error('❌ Error loading lab profile:', error);
         this.error = error.error?.message || 'Failed to load lab profile';
         this.loading = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -122,6 +127,7 @@ export class LabProfileComponent implements OnInit {
       next: (response) => {
         console.log('✅ Lab users loaded:', response);
         this.users = response.users || [];
+        this.cdr.markForCheck();
       },
       error: (error) => {
         console.error('❌ Error loading lab users:', error);

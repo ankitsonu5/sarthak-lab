@@ -1,97 +1,119 @@
-<div class="search-container">
-  <!-- Header -->
-  <div class="search-header">
-    <div class="header-content">
-      <div class="header-left">
-        <div class="header-icon">👥</div>
-        <div class="header-text">
-          <h1 class="header-title">Role List / Users</h1>
-        </div>
-      </div>
-      <div class="header-right">
-        <p class="header-subtitle">Total: {{ users.length }} users | Showing: {{ filtered.length }}</p>
-        <button
-          *ngIf="canAdd"
-          type="button"
-          class="add-user-btn"
-          [routerLink]="['/roles/add']">
-          <i class="fa-solid fa-plus"></i>
-          Add User
-        </button>
-      </div>
+<div class="rl-page">
+  <!-- Page header -->
+  <header class="rl-head">
+    <div>
+      <nav class="rl-crumbs" aria-label="Breadcrumb">
+        <span>User Management</span>
+        <app-icon name="chevron-right" [size]="14"></app-icon>
+        <span class="current">Roles &amp; Permissions</span>
+      </nav>
+      <h1>Users &amp; Roles</h1>
+      <p>Manage user accounts, activation and module access.</p>
     </div>
-  </div>
+    <a *ngIf="canAdd" class="btn btn-primary" [routerLink]="['/roles/add']">
+      <app-icon name="user-plus" [size]="16"></app-icon> Add User
+    </a>
+  </header>
 
-  <!-- Search Section -->
-  <div class="search-section">
-    <div class="search-controls">
-      <div class="search-input-group">
+  <section class="panel">
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <label class="field">
+        <span class="sr-only">Search users</span>
+        <app-icon name="search" [size]="16" class="field-icon"></app-icon>
         <input
           type="text"
           [(ngModel)]="q"
           (input)="filter()"
-          placeholder="Search by name, email, role or phone..."
-          class="search-input" />
-      </div>
-      <button type="button" (click)="fetch()" class="refresh-btn">
-        <i class="fa-solid fa-rotate"></i> Refresh
+          placeholder="Search by name, email, role or phone…"
+          autocomplete="off" />
+        <button type="button" class="field-clear" *ngIf="q" (click)="q = ''; filter()" aria-label="Clear search">
+          <app-icon name="x" [size]="14"></app-icon>
+        </button>
+      </label>
+      <span class="count" *ngIf="!loading">
+        {{ filtered.length }} of {{ users.length }} users
+      </span>
+      <button type="button" class="icon-btn" (click)="fetch()" [disabled]="loading" title="Refresh" aria-label="Refresh users">
+        <app-icon name="refresh-cw" [size]="16" [class.spinning]="loading"></app-icon>
       </button>
     </div>
-  </div>
 
-  <div *ngIf="loading" class="loading">Loading users...</div>
+    <!-- Loading -->
+    <div *ngIf="loading" class="state" aria-busy="true">
+      <div class="skeleton-row" *ngFor="let s of [1,2,3,4]"></div>
+      <span class="sr-only">Loading users…</span>
+    </div>
 
-  <!-- Results Table -->
-  <div class="results-table" *ngIf="!loading">
-    <table class="table">
-      <thead>
-        <tr>
-          <th>Sr No</th>
-          <th>Created</th>
-          <th>Name</th>
-          <th>Email</th>
-          <th>Role</th>
-          <th>Phone</th>
-          <th>Active</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let u of filtered; let i = index">
-          <td>{{ i + 1 }}</td>
-          <td>
-            <div class="created-cell">
-              <div class="date">{{ u.createdAt | date:'dd-MMM-y' }}</div>
-              <div class="time">{{ u.createdAt | date:'h:mm a' }}</div>
-            </div>
-          </td>
-          <td>{{ (u.firstName || '') + (u.lastName ? (' ' + u.lastName) : '') || u.username }}</td>
-          <td>{{ u.email }}</td>
-          <td>{{ u.role }}</td>
-          <td>{{ u.phone }}</td>
-          <td>
-            <ng-container *ngIf="canToggle; else readonlyActive">
-              <label class="switch">
-                <input type="checkbox" [checked]="u.isActive" (change)="toggleActive(u)" [disabled]="updatingId===u._id" />
-                <span class="slider"></span>
-              </label>
-            </ng-container>
-            <ng-template #readonlyActive>
-              <span [class.on]="u.isActive" [class.off]="!u.isActive">{{ u.isActive ? 'Yes' : 'No' }}</span>
-            </ng-template>
-          </td>
-          <td>
-            <a class="btn btn-view" [routerLink]="['/roles/permissions', u._id]" title="Set Component Access">
-              <i class="fa-solid fa-eye"></i> grant permission
-            </a>
-            <button type="button" class="btn btn-delete" (click)="openDelete(u)" title="Delete user">
-              <i class="fa-solid fa-trash"></i>
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+    <!-- Empty -->
+    <div *ngIf="!loading && filtered.length === 0" class="state empty">
+      <span class="state-icon"><app-icon [name]="users.length ? 'search' : 'users'" [size]="22"></app-icon></span>
+      <h3>{{ users.length ? 'No users match your search' : 'No users yet' }}</h3>
+      <p>{{ users.length ? 'Try a different name, email, role or phone.' : 'Users you add will appear here.' }}</p>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap" *ngIf="!loading && filtered.length">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col" class="num">#</th>
+            <th scope="col">User</th>
+            <th scope="col">Role</th>
+            <th scope="col">Phone</th>
+            <th scope="col">Created</th>
+            <th scope="col">Active</th>
+            <th scope="col" class="actions-col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let u of filtered; let i = index">
+            <td class="num muted">{{ i + 1 }}</td>
+            <td>
+              <div class="user-cell">
+                <span class="avatar">{{ initials(u) }}</span>
+                <span class="stack">
+                  <strong>{{ displayName(u) }}</strong>
+                  <span class="muted truncate" [title]="u.email">{{ u.email }}</span>
+                </span>
+              </div>
+            </td>
+            <td><span class="role-badge" [attr.data-role]="u.role">{{ u.role }}</span></td>
+            <td class="nowrap">{{ u.phone || '—' }}</td>
+            <td class="nowrap">
+              <span class="stack">
+                <span>{{ u.createdAt | date:'dd MMM y' }}</span>
+                <span class="muted">{{ u.createdAt | date:'h:mm a' }}</span>
+              </span>
+            </td>
+            <td>
+              <ng-container *ngIf="canToggle; else readonlyActive">
+                <label class="switch" [title]="u.isActive ? 'Active — click to deactivate' : 'Inactive — click to activate'">
+                  <input type="checkbox" [checked]="u.isActive" (change)="toggleActive(u)" [disabled]="updatingId===u._id"
+                         [attr.aria-label]="(u.isActive ? 'Deactivate ' : 'Activate ') + displayName(u)" />
+                  <span class="slider"></span>
+                </label>
+              </ng-container>
+              <ng-template #readonlyActive>
+                <span class="status" [class.on]="u.isActive">{{ u.isActive ? 'Active' : 'Inactive' }}</span>
+              </ng-template>
+            </td>
+            <td class="actions-col">
+              <div class="row-actions">
+                <a class="btn btn-sm btn-secondary" [routerLink]="['/roles/permissions', u._id]" title="Set module access">
+                  <app-icon name="shield-check" [size]="14"></app-icon> Permissions
+                </a>
+                <button type="button" class="icon-btn sm danger" (click)="openDelete(u)" title="Delete user"
+                        [attr.aria-label]="'Delete ' + displayName(u)">
+                  <app-icon name="trash" [size]="16"></app-icon>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
   <!-- Delete Confirmation Modal -->
   <app-delete-confirmation-modal
@@ -113,4 +135,3 @@
     (closed)="onDeleteSuccessClosed()">
   </app-delete-success-modal>
 </div>
-

@@ -1,9 +1,11 @@
-import { Component } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { Component, HostListener, inject } from '@angular/core';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { filter } from 'rxjs/operators';
 import { Sidebar } from './sidebar/sidebar';
 import { Footer } from './footer/footer';
 import { CoreModule } from './core-module';
+import { LayoutService } from './services/layout.service';
 
 @Component({
   selector: 'app-protected-layout',
@@ -14,4 +16,16 @@ import { CoreModule } from './core-module';
   // NOTE: Removed OnPush to allow child components (Dashboard, etc.) to update automatically
   // when async data arrives. OnPush was blocking change detection propagation.
 })
-export class ProtectedLayoutComponent {}
+export class ProtectedLayoutComponent {
+  readonly layout = inject(LayoutService);
+
+  constructor(router: Router) {
+    // Close the mobile drawer after navigating
+    router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => this.layout.closeSidebar());
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.layout.closeSidebar();
+  }
+}

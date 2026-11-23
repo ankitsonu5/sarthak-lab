@@ -49,7 +49,7 @@ interface DashboardStats {
 })
 export class SuperAdminDashboardComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
-  private dataLoaded = false;
+  dataLoaded = false;
 
   stats: DashboardStats = {
     totalLabs: 0,
@@ -64,6 +64,7 @@ export class SuperAdminDashboardComponent implements OnInit, OnDestroy {
   filteredLabs: Lab[] = [];
   loading = false;
   error = '';
+  lastUpdated: Date | null = null;
 
   // Filters
   filterStatus: string = 'all'; // all, pending, approved, rejected
@@ -73,6 +74,16 @@ export class SuperAdminDashboardComponent implements OnInit, OnDestroy {
   // View mode
   viewMode: 'table' | 'cards' = 'cards'; // Default to cards view
 
+  // Client-side pagination
+  readonly pageSize = 12;
+  currentPage = 1;
+
+  // Lab id currently being approved/rejected (prevents double submits)
+  busyLabId: string | null = null;
+
+  // Total reported by the API (to detect a truncated list)
+  serverTotal = 0;
+
   constructor(
     private http: HttpClient,
     private router: Router,
@@ -81,11 +92,13 @@ export class SuperAdminDashboardComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnDestroy(): void {
+    clearTimeout(this.noticeTimer);
     this.destroy$.next();
     this.destroy$.complete();
   }
 
   ngOnInit(): void {
+    this.buildKpis();
     // Try to load from cache first for instant display
     const cached = sessionStorage.getItem('superadmin_labs');
     if (cached) {
@@ -102,11 +115,20 @@ export class SuperAdminDashboardComponent implements OnInit, OnDestroy {
       const filter = params['filter'];
       if (filter === 'all') {
         this.filterStatus = 'all';
+        this.filterPlan = 'all';
       } else if (filter === 'pending') {
         this.filterStatus = 'pending';
+        this.filterPlan = 'all';
       } else if (filter === 'active') {
         this.filterStatus = 'approved';
+        this.filterPlan = 'all';
       }
+
+      // Global header search (?q=term)
+      if (typeof params['q'] === 'string') {
+        this.searchQuery = params['q'];
+      }
+      this.currentPage = 1;
 
       // If we have cached data, just apply filters
       if (this.dataLoaded && this.labs.length > 0) {
@@ -130,20 +152,25 @@ export class SuperAdminDashboardComponent implements OnInit, OnDestroy {
     const token = localStorage.getItem('token');
 
     this.http.get<any>(apiUrl, {
-      headers: { Authorization: `Bearer ${token}` }
+      // no-cache: bypass the global CacheInterceptor so Refresh and post-approve/reject reloads get live data
+      headers: { Authorization: `Bearer ${token}`, 'Cache-Control': 'no-cache' },
+      // API defaults to 100 per page; stats are computed from this list, so load all labs
+      params: { limit: '1000' }
     }).pipe(
       timeout(10000), // 10 second timeout
       takeUntil(this.destroy$)
     ).subscribe({
       next: (response) => {
         this.labs = response.labs || [];
+        this.serverTotal = response.pagination?.total ?? this.labs.length;
         // Cache for instant load next time
         sessionStorage.setItem('superadmin_labs', JSON.stringify(this.labs));
         this.dataLoaded = true;
+        this.lastUpdated = new Date();
         this.calculateStats();
         this.applyFilters();
         this.loading = false;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       },
       error: (error) => {
         if (error.name === 'TimeoutError') {
@@ -152,7 +179,7 @@ export class SuperAdminDashboardComponent implements OnInit, OnDestroy {
           this.error = error.error?.message || error.message || 'Failed to load labs';
         }
         this.loading = false;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       }
     });
   }
@@ -169,6 +196,35 @@ export class SuperAdminDashboardComponent implements OnInit, OnDestroy {
     this.stats.trialLabs = this.labs.filter(l => l.subscriptionPlan === 'trial').length;
     this.stats.basicLabs = this.labs.filter(l => l.subscriptionPlan === 'basic').length;
     this.stats.premiumLabs = this.labs.filter(l => l.subscriptionPlan === 'premium').length;
+    this.buildKpis();
+  }
+
+  kpis: Array<{
+    key: string; label: string; icon: string; tone: string; value: number;
+    status: string; plan: string; hint: string;
+  }> = [];
+
+  private buildKpis(): void {
+    const s = this.stats;
+    const pct = (n: number) => `${this.share(n)}% of all labs`;
+    this.kpis = [
+      { key: 'total', label: 'Total Labs', icon: 'building', tone: 'blue', value: s.totalLabs, status: 'all', plan: 'all', hint: 'All registered labs' },
+      { key: 'pending', label: 'Pending Approvals', icon: 'clock', tone: 'amber', value: s.pendingApprovals, status: 'pending', plan: 'all', hint: s.pendingApprovals ? 'Needs your review' : 'Nothing to review' },
+      { key: 'active', label: 'Active Labs', icon: 'circle-check', tone: 'green', value: s.activeLabs, status: 'approved', plan: 'all', hint: pct(s.activeLabs) },
+      { key: 'trial', label: 'Trial Plans', icon: 'gift', tone: 'cyan', value: s.trialLabs, status: 'all', plan: 'trial', hint: pct(s.trialLabs) },
+      { key: 'basic', label: 'Basic Plans', icon: 'package', tone: 'indigo', value: s.basicLabs, status: 'all', plan: 'basic', hint: pct(s.basicLabs) },
+      { key: 'premium', label: 'Premium Plans', icon: 'crown', tone: 'gold', value: s.premiumLabs, status: 'all', plan: 'premium', hint: pct(s.premiumLabs) }
+    ];
+  }
+
+  trackKpi = (_: number, k: { key: string }) => k.key;
+
+  formatLocation(lab: Lab): string {
+    return [lab.city, lab.state].filter(Boolean).join(', ');
+  }
+
+  isKpiSelected(k: { status: string; plan: string }): boolean {
+    return this.filterStatus === k.status && this.filterPlan === k.plan;
   }
 
   applyFilters(): void {
@@ -196,34 +252,116 @@ export class SuperAdminDashboardComponent implements OnInit, OnDestroy {
     }
 
     this.filteredLabs = filtered;
+    if (this.currentPage > this.totalPages) {
+      this.currentPage = this.totalPages;
+    }
   }
 
   onFilterChange(): void {
+    this.currentPage = 1;
     this.applyFilters();
   }
 
-  approveLab(labId: string): void {
-    if (!confirm('Are you sure you want to approve this lab?')) {
+  quickFilter(status: string, plan: string): void {
+    this.filterStatus = status;
+    this.filterPlan = plan;
+    this.currentPage = 1;
+    this.applyFilters();
+  }
+
+  // ---------- Pagination ----------
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredLabs.length / this.pageSize));
+  }
+
+  get pagedLabs(): Lab[] {
+    const start = (this.currentPage - 1) * this.pageSize;
+    return this.filteredLabs.slice(start, start + this.pageSize);
+  }
+
+  get pageStart(): number {
+    return this.filteredLabs.length ? (this.currentPage - 1) * this.pageSize + 1 : 0;
+  }
+
+  get pageEnd(): number {
+    return Math.min(this.currentPage * this.pageSize, this.filteredLabs.length);
+  }
+
+  goToPage(page: number): void {
+    this.currentPage = Math.min(Math.max(1, page), this.totalPages);
+  }
+
+  // ---------- Filters ----------
+  get hasActiveFilters(): boolean {
+    return this.filterStatus !== 'all' || this.filterPlan !== 'all' || !!this.searchQuery.trim();
+  }
+
+  clearFilters(): void {
+    this.filterStatus = 'all';
+    this.filterPlan = 'all';
+    this.searchQuery = '';
+    this.currentPage = 1;
+    this.applyFilters();
+  }
+
+  /** Share of all labs in percent (real data only; 0 when there are no labs). */
+  share(count: number): number {
+    return this.stats.totalLabs ? Math.round((count / this.stats.totalLabs) * 100) : 0;
+  }
+
+  getSubscriptionDotClass(lab: Lab): string {
+    switch (lab.subscriptionStatus) {
+      case 'active': return 'dot-success';
+      case 'pending': return 'dot-warning';
+      case 'expired':
+      case 'cancelled': return 'dot-danger';
+      default: return 'dot-muted';
+    }
+  }
+
+  trackLab = (_: number, lab: Lab) => lab._id;
+
+  // Inline success/error feedback (replaces blocking alert())
+  notice: { type: 'success' | 'error'; text: string } | null = null;
+  private noticeTimer: any;
+
+  private showNotice(type: 'success' | 'error', text: string): void {
+    this.notice = { type, text };
+    clearTimeout(this.noticeTimer);
+    this.noticeTimer = setTimeout(() => { this.notice = null; this.cdr.markForCheck(); }, 4000);
+    this.cdr.markForCheck();
+  }
+
+  approveLab(labId: string, event?: Event): void {
+    event?.stopPropagation();
+    if (this.busyLabId || !confirm('Are you sure you want to approve this lab?')) {
       return;
     }
 
     const apiUrl = `${environment.apiUrl || 'http://localhost:3000/api'}/lab-management/labs/${labId}/approve`;
     const token = localStorage.getItem('token');
+    this.busyLabId = labId;
 
     this.http.put<any>(apiUrl, {}, {
       headers: { Authorization: `Bearer ${token}` }
     }).subscribe({
       next: () => {
-        alert('Lab approved successfully!');
-        this.loadDashboardData();
+        this.busyLabId = null;
+        this.showNotice('success', 'Lab approved successfully.');
+        this.refreshData();
       },
       error: (error) => {
-        alert(error.error?.message || 'Failed to approve lab');
+        this.busyLabId = null;
+        this.showNotice('error', error.error?.message || 'Failed to approve lab');
       }
     });
   }
 
-  rejectLab(labId: string): void {
+  rejectLab(labId: string, event?: Event): void {
+    event?.stopPropagation();
+    if (this.busyLabId) {
+      return;
+    }
     const reason = prompt('Enter rejection reason:');
     if (!reason) {
       return;
@@ -231,16 +369,19 @@ export class SuperAdminDashboardComponent implements OnInit, OnDestroy {
 
     const apiUrl = `${environment.apiUrl || 'http://localhost:3000/api'}/lab-management/labs/${labId}/reject`;
     const token = localStorage.getItem('token');
+    this.busyLabId = labId;
 
     this.http.put<any>(apiUrl, { reason }, {
       headers: { Authorization: `Bearer ${token}` }
     }).subscribe({
       next: () => {
-        alert('Lab rejected successfully!');
-        this.loadDashboardData();
+        this.busyLabId = null;
+        this.showNotice('success', 'Lab rejected.');
+        this.refreshData();
       },
       error: (error) => {
-        alert(error.error?.message || 'Failed to reject lab');
+        this.busyLabId = null;
+        this.showNotice('error', error.error?.message || 'Failed to reject lab');
       }
     });
   }
@@ -278,7 +419,11 @@ export class SuperAdminDashboardComponent implements OnInit, OnDestroy {
   }
 
   getAdminInitials(lab: Lab): string {
-    if (!lab.adminUser) return 'LA';
+    if (!lab.adminUser) {
+      // No lab admin yet: use the lab name's initials (e.g. "QA Test Lab" -> "QT")
+      const words = (lab.labName || '').trim().split(/\s+/).filter(Boolean);
+      return ((words[0]?.[0] || 'L') + (words[1]?.[0] || '')).toUpperCase();
+    }
     const firstName = lab.adminUser.firstName || '';
     const lastName = lab.adminUser.lastName || '';
     return (firstName.charAt(0) + lastName.charAt(0)).toUpperCase() || 'LA';

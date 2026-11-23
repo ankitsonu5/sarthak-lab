@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Subject } from 'rxjs';
 import { takeUntil, timeout } from 'rxjs/operators';
@@ -42,6 +42,11 @@ export class PlansManagementComponent implements OnInit, OnDestroy {
   isNewPlan = false;
   newFeature = '';
 
+  // App is zoneless: async results must request a view update explicitly
+
+  private readonly cdr = inject(ChangeDetectorRef);
+
+
   constructor(private http: HttpClient) {}
 
   ngOnInit(): void {
@@ -76,13 +81,13 @@ export class PlansManagementComponent implements OnInit, OnDestroy {
       timeout(15000),
       takeUntil(this.destroy$)
     ).subscribe({
-      next: (response) => {
+      next: (response) => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         this.plans = response.plans || [];
         // Cache for instant load next time
         sessionStorage.setItem('subscription_plans', JSON.stringify(this.plans));
         this.loading = false;
       },
-      error: (error) => {
+      error: (error) => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         if (error.name === 'TimeoutError') {
           this.error = 'Server is slow. Please try again.';
         } else {
@@ -154,15 +159,15 @@ export class PlansManagementComponent implements OnInit, OnDestroy {
       timeout(15000),
       takeUntil(this.destroy$)
     ).subscribe({
-      next: () => {
+      next: () => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         this.successMessage = this.isNewPlan ? 'Plan created successfully!' : 'Plan updated successfully!';
         this.closeModal();
         // Clear cache to force fresh load
         sessionStorage.removeItem('subscription_plans');
         this.loadPlans();
-        setTimeout(() => this.successMessage = '', 3000);
+        setTimeout(() => { this.successMessage = ''; this.cdr.markForCheck(); }, 3000);
       },
-      error: (error) => {
+      error: (error) => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         this.loading = false;
         if (error.name === 'TimeoutError') {
           this.error = 'Server is slow. Please try again.';
@@ -185,13 +190,13 @@ export class PlansManagementComponent implements OnInit, OnDestroy {
       timeout(15000),
       takeUntil(this.destroy$)
     ).subscribe({
-      next: () => {
+      next: () => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         this.successMessage = 'Plan deleted successfully!';
         sessionStorage.removeItem('subscription_plans');
         this.loadPlans();
-        setTimeout(() => this.successMessage = '', 3000);
+        setTimeout(() => { this.successMessage = ''; this.cdr.markForCheck(); }, 3000);
       },
-      error: (error) => {
+      error: (error) => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         this.error = error.error?.message || 'Failed to delete plan';
       }
     });
@@ -207,13 +212,13 @@ export class PlansManagementComponent implements OnInit, OnDestroy {
       timeout(15000),
       takeUntil(this.destroy$)
     ).subscribe({
-      next: () => {
+      next: () => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         plan.isActive = !plan.isActive;
         sessionStorage.removeItem('subscription_plans');
         this.successMessage = `Plan ${plan.isActive ? 'activated' : 'deactivated'}!`;
-        setTimeout(() => this.successMessage = '', 3000);
+        setTimeout(() => { this.successMessage = ''; this.cdr.markForCheck(); }, 3000);
       },
-      error: (error) => {
+      error: (error) => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         this.error = error.error?.message || 'Failed to update plan';
       }
     });
@@ -232,13 +237,13 @@ export class PlansManagementComponent implements OnInit, OnDestroy {
       timeout(15000),
       takeUntil(this.destroy$)
     ).subscribe({
-      next: () => {
+      next: () => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         this.successMessage = 'Default plans seeded!';
         sessionStorage.removeItem('subscription_plans');
         this.loadPlans();
-        setTimeout(() => this.successMessage = '', 3000);
+        setTimeout(() => { this.successMessage = ''; this.cdr.markForCheck(); }, 3000);
       },
-      error: (error) => {
+      error: (error) => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         this.loading = false;
         this.error = error.error?.message || 'Failed to seed plans';
       }

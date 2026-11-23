@@ -1,12 +1,14 @@
 import { Component, OnInit, OnDestroy, HostListener, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, Router } from '@angular/router';
+import { RouterModule, Router, NavigationEnd } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
 import { Auth, User } from '../services/auth';
 import { DeleteConfirmationModalComponent } from '../../shared/components/delete-confirmation-modal/delete-confirmation-modal.component';
 import { DeleteSuccessModalComponent } from '../../shared/components/delete-success-modal/delete-success-modal.component';
 import { LabSettingsService, LabSettings } from '../../setup/lab-setup/lab-settings.service';
 import { DefaultLabConfigService } from '../services/default-lab-config.service';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 @Component({
   selector: 'app-sidebar',
@@ -15,7 +17,8 @@ import { DefaultLabConfigService } from '../services/default-lab-config.service'
     CommonModule,
     RouterModule,
     DeleteConfirmationModalComponent,
-    DeleteSuccessModalComponent
+    DeleteSuccessModalComponent,
+    IconComponent
   ],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
@@ -55,7 +58,6 @@ export class Sidebar implements OnInit, OnDestroy {
   }
 
   isSettingsOpen = false;
-  private isAnimating = false; // Prevent multiple clicks during animation
 
 
   // Cached sections to avoid rebuilds during change detection
@@ -105,7 +107,16 @@ export class Sidebar implements OnInit, OnDestroy {
         this.currentUser = user;
         this.setDefaultExpandedSection();
         this.buildSidebarSections();
+        this.expandActiveSection();
         this.cdr.markForCheck(); // Trigger change detection for OnPush
+      })
+    );
+
+    // Keep the active section open/highlighted when navigating
+    this.subscription.add(
+      this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => {
+        this.expandActiveSection();
+        this.cdr.markForCheck();
       })
     );
   }
@@ -211,7 +222,7 @@ export class Sidebar implements OnInit, OnDestroy {
           icon: 'fa-solid fa-users',
           title: 'User Management',
           children: [
-            { label: 'Create User', route: '/auth/register' },
+            { label: 'Create User', route: '/super-admin/users/create' },
 	            { label: 'Manage Users', route: '/super-admin/users' },
 	            { label: 'Roles & Permissions', route: '/roles/list' }
           ]
@@ -278,7 +289,7 @@ export class Sidebar implements OnInit, OnDestroy {
         title: 'Billing / Payments',
         children: [
           { label: 'Receive Cash', route: '/cash-receipt/register-opt-ipd' },
-          { label: 'Invoices', route: '/billing' },
+          { label: 'Invoices', route: '/cash-receipt/edit-record' },
           { label: 'Receipts Edit History', route: '/cash-receipt/edit-history' }
         ]
       },
@@ -337,6 +348,9 @@ export class Sidebar implements OnInit, OnDestroy {
           // If /lab-setup is allowed, also allow its child Template Setup route
           if (c.route === '/lab-setup/template-setup' && allowedSet.has('/lab-setup')) return true;
 
+          // "Invoices" moved from the /billing placeholder to the real list; keep existing '/billing' permissions working
+          if (c.route === '/cash-receipt/edit-record' && allowedSet.has('/billing')) return true;
+
 	          // Always show subscription page for LabAdmin (lab owner), even if not in allowedRoutes yet
 	          if (forceSubscription && c.route === '/pathology/my-subscription') return true;
 	  
@@ -351,13 +365,43 @@ export class Sidebar implements OnInit, OnDestroy {
       return mapped.filter(s => (s.children || []).length > 0);
     };
 
+    // Hide links the role guard would reject (keep in sync with app-routing-module data.roles)
+    const ADMIN_ONLY_PREFIXES = ['/setup', '/lab-setup'];
+    const isLabOwner = !!this.currentUser && ['Admin', 'LabAdmin'].includes(this.currentUser.role);
+    const roleFiltered = isLabOwner
+      ? allSections
+      : allSections
+          .map(s => ({ ...s, children: s.children.filter((c: any) => !ADMIN_ONLY_PREFIXES.some(p => c.route === p || c.route.startsWith(p + '/'))) }))
+          .filter(s => s.children.length > 0);
+
     // Unified sidebar for all roles; allowedRoutes will trim items per user
-    this.sidebarSections = applyAllowedRoutes(allSections);
+    this.sidebarSections = applyAllowedRoutes(roleFiltered);
     return;
   }
 
   // Backward-compat shim for template usage
   getSidebarSections() { return this.sidebarSections; }
+
+  /** Consistent SVG icon per section (see shared/components/icon). */
+  private static readonly SECTION_ICONS: Record<string, string> = {
+    'Lab Management': 'building',
+    'Subscriptions': 'credit-card',
+    'Pricing & Plans': 'tag',
+    'User Management': 'users',
+    'Lab Settings': 'settings',
+    'Setup': 'sliders',
+    'Patients': 'heart-pulse',
+    'Tests / Lab Reports': 'flask',
+    'Appointments / Sample Collection': 'calendar-check',
+    'Billing / Payments': 'receipt',
+    'Inventory': 'boxes',
+    'Analytics / Reports': 'chart-line',
+    'Subscription': 'credit-card'
+  };
+
+  getSectionIcon(title: string): string {
+    return Sidebar.SECTION_ICONS[title] || 'layers';
+  }
 
   // Get dashboard route based on role
   getDashboardRoute(): string {
@@ -398,55 +442,40 @@ export class Sidebar implements OnInit, OnDestroy {
   }
 
   toggleSection(sectionTitle: string) {
-    // Prevent multiple clicks during animation
-    if (this.isAnimating) return;
+    const willOpen = !this.expandedSections[sectionTitle];
 
-    this.isAnimating = true;
-
-    // Smooth accordion with auto-scroll
-    const isCurrentlyExpanded = this.expandedSections[sectionTitle];
-
-    // Close all other sections first
+    // Accordion: only one section open at a time
     Object.keys(this.expandedSections).forEach(key => {
-      if (key !== sectionTitle) {
-        this.expandedSections[key] = false;
-      }
+      this.expandedSections[key] = false;
     });
+    this.expandedSections[sectionTitle] = willOpen;
 
-    // Toggle the clicked section
-    this.expandedSections[sectionTitle] = !isCurrentlyExpanded;
-
-    // Auto-scroll to show the opened section at top
-    if (!isCurrentlyExpanded) {
-      setTimeout(() => {
-        this.scrollToSection(sectionTitle);
-      }, 100); // Small delay to let DOM update
+    // After the expand transition, gently bring the opened group into view
+    // (only scrolls if it is actually cut off; never hides the items above)
+    if (willOpen) {
+      setTimeout(() => this.revealSection(sectionTitle), 260);
     }
-
-    // Reset animation flag after animation completes
-    setTimeout(() => {
-      this.isAnimating = false;
-    }, 600); // Match CSS animation duration
   }
 
-  private scrollToSection(sectionTitle: string) {
+  private revealSection(sectionTitle: string) {
     try {
-      // Find the section element
-      const sectionElement = document.querySelector(`[data-section="${sectionTitle}"]`);
-      if (sectionElement) {
-        // Scroll the sidebar nav container
-        const sidebarNav = document.querySelector('.sidebar-nav');
-        if (sidebarNav) {
-          const elementTop = (sectionElement as HTMLElement).offsetTop;
-          sidebarNav.scrollTo({
-            top: elementTop - 20, // 20px padding from top
-            behavior: 'smooth'
-          });
-        }
-      }
-    } catch (error) {
-      console.log('Scroll to section failed:', error);
-    }
+      const el = document.querySelector(`.sidebar-section[data-section="${CSS.escape(sectionTitle)}"]`);
+      (el as HTMLElement | null)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    } catch {}
+  }
+
+  /** True when the current URL belongs to one of the section's links */
+  sectionHasActiveRoute(section: { children: Array<{ route: string }> }): boolean {
+    const url = (this.router.url || '').split('?')[0];
+    return (section.children || []).some(c => url === c.route || url.startsWith(c.route + '/'));
+  }
+
+  /** Open the section that contains the current page (on load / navigation) */
+  private expandActiveSection(): void {
+    const active = this.sidebarSections.find(s => this.sectionHasActiveRoute(s));
+    if (!active) return;
+    Object.keys(this.expandedSections).forEach(key => (this.expandedSections[key] = false));
+    this.expandedSections[active.title] = true;
   }
 
   isSectionExpanded(sectionTitle: string): boolean {

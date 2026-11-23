@@ -772,7 +772,7 @@ background: linear-gradient(90deg, rgba(46, 47, 48, 1) 0%, rgba(41, 102, 133, 1)
   border-radius: 15px;
   max-height: 65vh;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: auto; /* was hidden: right-hand columns were cut off */
   box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
   border: 1px solid #e2e8f0;
 }

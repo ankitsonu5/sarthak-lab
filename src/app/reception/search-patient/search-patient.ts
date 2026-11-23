@@ -98,6 +98,11 @@ export class SearchPatient implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     console.log('🔄 SEARCH PATIENT: Component initialized - loading patients...');
+    // Prefill from the header's global search (?q=term)
+    const q = this.router.parseUrl(this.router.url).queryParams['q'];
+    if (typeof q === 'string' && q.trim()) {
+      this.searchTerm = q.trim();
+    }
     this.loadAllPatients();
     this.loadSelfRegisteredPatients(); // Load self-registered patients
 
@@ -134,6 +139,11 @@ export class SearchPatient implements OnInit, OnDestroy {
     ).subscribe((event: NavigationEnd) => {
       if (event.urlAfterRedirects && event.urlAfterRedirects.includes('/reception/search-patient')) {
         console.log('🔄 SEARCH PATIENT: Navigation detected - refreshing list');
+        const navQ = this.router.parseUrl(event.urlAfterRedirects).queryParams['q'];
+        if (typeof navQ === 'string') {
+          this.searchTerm = navQ.trim();
+          this.currentPage = 1;
+        }
         this.loadAllPatients();
       }
     });

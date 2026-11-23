@@ -10,11 +10,13 @@
 
 /* Sidebar: Fixed Width, Full Height, Independent Scroll */
 app-sidebar {
-  flex: 0 0 280px;
-  /* Rigid width */
-  width: 280px;
+  flex: 0 0 272px;
+  /* Rigid width (8px grid) */
+  width: 272px;
   height: 100%;
-  overflow-y: auto;
+  overflow: hidden;
+  /* the sidebar's own nav scrolls internally */
+  position: relative;
   z-index: 100;
   box-shadow: 4px 0 24px rgba(0, 0, 0, 0.05);
   background: linear-gradient(180deg, #0f172a 0%, #1e3a8a 100%);
@@ -30,23 +32,35 @@ app-sidebar {
   height: 100%;
   min-width: 0;
   background: var(--bg-body);
-  overflow-y: auto;
-  /* Content Scrolls here */
-  overflow-x: hidden;
+  overflow: hidden;
   position: relative;
 }
 
-/* Header: Sticky on Top of content */
+/* Header: its own fixed row (not part of the scroll area) */
 app-header {
-  position: sticky;
-  top: 0;
+  flex: 0 0 auto;
+  position: relative;
   z-index: 90;
   width: 100%;
+  background: #fff;
+}
+
+/* Scroll area below the header: content + footer */
+.protected-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  /* new stacking context: page z-indexes stay inside the scroll area */
+  isolation: isolate;
 }
 
 /* Inner Content Wrapper */
 .content-wrapper {
-  flex: 1;
+  flex: 1 0 auto;
   /* Pushes footer down if content is short */
   padding: 2rem;
   max-width: 100%;
@@ -75,28 +89,67 @@ app-footer {
   font-size: 0.85rem;
 }
 
-/* Responsive - Mobile behavior */
-@media (max-width: 768px) {
-  .protected-layout {
-    flex-direction: column;
-    height: auto;
-    /* Let it scroll naturally on mobile */
-    overflow-y: auto;
-  }
+/* Drawer backdrop (hidden on desktop) */
+.sidebar-backdrop {
+  display: none;
+}
 
+/* Tablet & mobile: sidebar becomes an off-canvas drawer */
+@media (max-width: 1023px) {
   app-sidebar {
-    width: 100%;
-    flex: none;
-    height: auto;
-    position: relative;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 272px;
+    max-width: 86vw;
+    z-index: 1000;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: none;
   }
 
-  .protected-content {
-    height: auto;
-    overflow: visible;
+  .protected-layout.sidebar-open app-sidebar {
+    transform: translateX(0);
+    box-shadow: 8px 0 32px rgba(15, 23, 42, 0.35);
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: rgba(15, 23, 42, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .protected-layout.sidebar-open .sidebar-backdrop {
+    opacity: 1;
+    pointer-events: auto;
   }
 
   .content-wrapper {
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .content-wrapper {
     padding: 1rem;
+  }
+
+  app-footer {
+    padding: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  app-sidebar,
+  .sidebar-backdrop,
+  .content-wrapper {
+    transition: none;
+    animation: none;
   }
 }

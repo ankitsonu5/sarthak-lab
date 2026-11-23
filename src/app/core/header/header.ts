@@ -4,6 +4,7 @@ import { Auth, User } from '../../core/services/auth';
 import { LabSettingsService, LabSettings } from '../../setup/lab-setup/lab-settings.service';
 import { DefaultLabConfigService } from '../services/default-lab-config.service';
 import { NotificationService, AppNotification } from '../services/notification.service';
+import { LayoutService } from '../services/layout.service';
 
 @Component({
   selector: 'app-header',
@@ -29,7 +30,8 @@ export class Header implements OnInit {
     private router: Router,
     private labService: LabSettingsService,
     public defaultLabConfig: DefaultLabConfigService,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private layout: LayoutService
   ) {}
 
   ngOnInit(): void {
@@ -87,7 +89,29 @@ export class Header implements OnInit {
   }
 
   toggleSidenav(): void {
+    this.layout.toggleSidebar();
     this.sidenavToggle.emit();
+  }
+
+  get isSuperAdmin(): boolean {
+    return this.currentUser?.role === 'SuperAdmin';
+  }
+
+  /** Must match the RoleGuard data on the /setup route (Admin, LabAdmin). */
+  get canOpenSettings(): boolean {
+    return ['Admin', 'LabAdmin'].includes(this.currentUser?.role || '');
+  }
+
+  get searchPlaceholder(): string {
+    return this.isSuperAdmin ? 'Search labs by name, code, email, city…' : 'Search patients…';
+  }
+
+  /** Global search: Super Admin → lab search on dashboard; lab users → patient search. */
+  submitSearch(event: Event, raw: string): void {
+    event.preventDefault();
+    const q = (raw || '').trim();
+    const target = this.isSuperAdmin ? '/super-admin/dashboard' : '/reception/search-patient';
+    this.router.navigate([target], { queryParams: q ? { q } : {} });
   }
 
   onNotificationMenuOpened(): void {

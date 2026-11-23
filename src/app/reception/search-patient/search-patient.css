@@ -23,7 +23,8 @@ background: linear-gradient(90deg, rgba(112, 84, 214, 1) 0%, rgba(87, 158, 199, 
 .page-title {
   font-size: 28px;
   font-weight: 700;
-  color: #1e293b;
+  color: #ffffff; /* was #1e293b: unreadable on the purple→teal banner */
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   margin: 0;
   display: flex;
   align-items: center;

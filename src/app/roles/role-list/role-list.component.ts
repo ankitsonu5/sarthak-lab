@@ -8,12 +8,13 @@ import { AlertService } from '../../shared/services/alert.service';
 import { DeleteConfirmationModalComponent } from '../../shared/components/delete-confirmation-modal/delete-confirmation-modal.component';
 import { DeleteSuccessModalComponent } from '../../shared/components/delete-success-modal/delete-success-modal.component';
 import { finalize } from 'rxjs/operators';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 
 @Component({
   selector: 'app-role-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, DeleteConfirmationModalComponent, DeleteSuccessModalComponent],
+  imports: [CommonModule, FormsModule, RouterModule, DeleteConfirmationModalComponent, DeleteSuccessModalComponent, IconComponent],
   templateUrl: './role-list.component.html',
   styleUrls: ['./role-list.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -65,6 +66,16 @@ export class RoleListComponent implements OnInit {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  displayName(u: AppUser): string {
+    const full = `${u.firstName || ''} ${u.lastName || ''}`.trim();
+    return full || u.username || u.email;
+  }
+
+  initials(u: AppUser): string {
+    const parts = this.displayName(u).split(/\s+/).filter(Boolean);
+    return ((parts[0]?.[0] || 'U') + (parts[1]?.[0] || '')).toUpperCase();
   }
 
   filter(): void {

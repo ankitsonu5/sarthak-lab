@@ -2,6 +2,11 @@ const express = require('express');
 const router = express.Router();
 const ServiceHead = require('../models/ServiceHead');
 
+// Default service heads to seed into an empty collection.
+// NOTE: the original default list is missing from the codebase (the seed route crashed with
+// "defaultServiceHeads is not defined" → HTTP 500 on every "Receive Cash" page load).
+// Left empty on purpose: add real defaults here if needed — do not invent pricing data.
+const defaultServiceHeads = [];
 
 
 // Seeding function
@@ -18,6 +23,14 @@ const seedServiceHeads = async () => {
         success: true,
         message: 'Service heads already exist',
         count: existingCount
+      };
+    }
+
+    if (defaultServiceHeads.length === 0) {
+      return {
+        success: true,
+        message: 'No default service heads configured; nothing to seed',
+        count: 0
       };
     }
 

@@ -1,20 +1,18 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { Login } from './login/login';
-import { Register } from './register/register';
 import { ForgotPassword } from './forgot-password/forgot-password';
 import { ResetPasswordComponent } from './reset-password/reset-password';
 import { LabRegisterComponent } from './lab-register/lab-register.component';
 import { CreatePasswordComponent } from './create-password/create-password';
-import { RoleGuard } from '../core/guards/role.guard';
 
 const routes: Routes = [
   { path: '', redirectTo: '/auth/login', pathMatch: 'full' },
   { path: 'login', component: Login },
   // Public lab registration
   { path: 'lab-register', component: LabRegisterComponent },
-  // Only SuperAdmin can access user registration
-  { path: 'register', component: Register, canActivate: [RoleGuard], data: { roles: ['SuperAdmin'] } },
+  // User creation now renders inside the app layout; keep the old URL working
+  { path: 'register', redirectTo: '/super-admin/users/create', pathMatch: 'full' },
   { path: 'forgot-password', component: ForgotPassword },
 	  { path: 'reset-password', component: ResetPasswordComponent },
 	  { path: 'create-password', component: CreatePasswordComponent }

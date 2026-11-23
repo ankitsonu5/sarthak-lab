@@ -1,10 +1,15 @@
-<div class="protected-layout">
+<div class="protected-layout" [class.sidebar-open]="layout.sidebarOpen()">
   <app-sidebar></app-sidebar>
+  <!-- Mobile/tablet drawer backdrop -->
+  <div class="sidebar-backdrop" (click)="layout.closeSidebar()" aria-hidden="true"></div>
   <div class="protected-content">
     <app-header></app-header>
-    <div class="content-wrapper">
-      <router-outlet></router-outlet>
-    </div>
-    <app-footer></app-footer>
+    <!-- Only this area scrolls, so page content can never slide under the header -->
+    <main class="protected-scroll">
+      <div class="content-wrapper">
+        <router-outlet></router-outlet>
+      </div>
+      <app-footer></app-footer>
+    </main>
   </div>
 </div>

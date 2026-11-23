@@ -104,7 +104,7 @@ export class ReferenceRangesComponent implements OnInit, OnDestroy {
             // Pull latest data fresh
             this.loadTestCategories();
             this.loadTestDefinitions(true);
-            this.loadTestParameters();
+            // loadTestParameters() removed: backend has no /pathology-master/parameters route (404) and the data is unused
           }
         })
     );
@@ -131,7 +131,7 @@ export class ReferenceRangesComponent implements OnInit, OnDestroy {
   private loadInitialData(): void {
     this.loadTestCategories();
     this.loadTestDefinitions(true);
-    this.loadTestParameters();
+    // loadTestParameters() removed: backend has no /pathology-master/parameters route (404) and the data is unused
   }
 
   loadTestCategories(): void {

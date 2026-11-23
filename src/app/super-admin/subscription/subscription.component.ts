@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -64,6 +64,11 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
   expiredTrialLabs = 0;
   activePaidLabs = 0;
 
+  // App is zoneless: async results must request a view update explicitly
+
+  private readonly cdr = inject(ChangeDetectorRef);
+
+
   constructor(
     private http: HttpClient,
     private route: ActivatedRoute
@@ -127,12 +132,12 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
       timeout(15000),
       takeUntil(this.destroy$)
     ).subscribe({
-      next: (response) => {
+      next: (response) => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         this.plans = response.plans || [];
         sessionStorage.setItem('subscription_plans_public', JSON.stringify(this.plans));
         this.plansLoading = false;
       },
-      error: () => {
+      error: () => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         this.plansLoading = false;
         // Only use fallback if no cached data
         if (this.plans.length === 0) {
@@ -156,12 +161,13 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
     const token = localStorage.getItem('token');
 
     this.http.get<any>(apiUrl, {
-      headers: { Authorization: `Bearer ${token}` }
+      // no-cache: bypass the global CacheInterceptor so Refresh / post-action reloads are live
+      headers: { Authorization: `Bearer ${token}`, 'Cache-Control': 'no-cache' }
     }).pipe(
       timeout(15000),
       takeUntil(this.destroy$)
     ).subscribe({
-      next: (response) => {
+      next: (response) => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         const labs = response.labs || [];
         // Cache for instant load next time
         sessionStorage.setItem('superadmin_labs', JSON.stringify(labs));
@@ -171,7 +177,7 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
         this.applyFilters();
         this.loading = false;
       },
-      error: (error) => {
+      error: (error) => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         if (error.name === 'TimeoutError') {
           this.error = 'Server is slow. Please try again.';
         } else {
@@ -264,11 +270,11 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
     this.http.post<any>(apiUrl, {}, {
       headers: { Authorization: `Bearer ${token}` }
     }).subscribe({
-      next: () => {
+      next: () => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         alert('Notification sent successfully!');
         lab.notificationSent = true;
       },
-      error: (error) => {
+      error: (error) => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         alert(error.error?.message || 'Failed to send notification');
       }
     });
@@ -284,11 +290,11 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
     this.http.put<any>(apiUrl, { days: Number(days) }, {
       headers: { Authorization: `Bearer ${token}` }
     }).subscribe({
-      next: () => {
+      next: () => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         alert('Trial extended successfully!');
         this.loadSubscriptions();
       },
-      error: (error) => {
+      error: (error) => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         alert(error.error?.message || 'Failed to extend trial');
       }
     });
@@ -307,11 +313,11 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
     this.http.put<any>(apiUrl, { plan, durationMonths: 12 }, {
       headers: { Authorization: `Bearer ${token}` }
     }).subscribe({
-      next: () => {
+      next: () => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         alert('Lab upgraded successfully!');
         this.loadSubscriptions();
       },
-      error: (error) => {
+      error: (error) => { this.cdr.markForCheck(); // zoneless: refresh view after async result
         alert(error.error?.message || 'Failed to upgrade lab');
       }
     });

@@ -1,74 +1,101 @@
 <header class="app-header-container">
-  <!-- Left Section: Greeting/Context -->
+  <!-- Left: menu (tablet/mobile) + greeting -->
   <div class="header-left">
-    <span class="header-greeting">Welcome back,</span>
-    <span class="header-title">{{ currentUser?.firstName || 'User' }}</span>
+    <button type="button" class="hdr-icon-btn menu-btn" (click)="toggleSidenav()" aria-label="Open navigation menu">
+      <app-icon name="menu" [size]="20"></app-icon>
+    </button>
+    <div class="header-greeting-block">
+      <span class="header-greeting">Welcome back,</span>
+      <span class="header-title">{{ currentUser?.firstName || 'User' }}</span>
+    </div>
   </div>
 
-  <!-- Right Section: Actions -->
+  <!-- Right: search, notifications, profile -->
   <div class="header-right">
-    <!-- Global Search -->
-    <div class="header-search">
-      <i class="fas fa-search search-icon"></i>
-      <input type="text" placeholder="Search patients, tests..." class="search-input">
-    </div>
+    <form class="header-search" role="search" (submit)="submitSearch($event, searchBox.value)">
+      <app-icon name="search" [size]="16" class="search-icon"></app-icon>
+      <input
+        #searchBox
+        type="search"
+        class="search-input"
+        [placeholder]="searchPlaceholder"
+        [attr.aria-label]="searchPlaceholder"
+        autocomplete="off"
+        (keydown.escape)="searchBox.value = ''; searchBox.blur()">
+      <kbd class="search-hint" aria-hidden="true">Enter</kbd>
+    </form>
 
-    <!-- Notification Bell -->
-    <button class="notification-btn" [matMenuTriggerFor]="notificationMenu" (menuOpened)="onNotificationMenuOpened()">
-      <i class="fas fa-bell bell-icon" [class.animate-swing]="unreadCount > 0"></i>
-      <span class="badge-count" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+    <button type="button" class="hdr-icon-btn mobile-search-btn" (click)="submitSearch($event, '')"
+            [attr.aria-label]="searchPlaceholder">
+      <app-icon name="search" [size]="20"></app-icon>
     </button>
 
-    <!-- User Profile Trigger -->
-    <div class="user-profile-preview" [matMenuTriggerFor]="profileMenu">
-      <div class="user-meta">
+    <button type="button" class="hdr-icon-btn notification-btn" [matMenuTriggerFor]="notificationMenu"
+            (menuOpened)="onNotificationMenuOpened()"
+            [attr.aria-label]="unreadCount ? unreadCount + ' unread notifications' : 'Notifications'">
+      <app-icon name="bell" [size]="20"></app-icon>
+      <span class="badge-count" *ngIf="unreadCount > 0">{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
+    </button>
+
+    <button type="button" class="user-profile-preview" [matMenuTriggerFor]="profileMenu" aria-label="Account menu">
+      <span class="user-meta">
         <span class="user-name">{{ currentUser?.firstName }} {{ currentUser?.lastName }}</span>
         <span class="user-role">{{ currentUser?.role }}</span>
-      </div>
-      <div class="avatar-circle">
-        {{ (currentUser?.firstName | slice:0:1) || 'U' }}
-      </div>
-    </div>
+      </span>
+      <span class="avatar-circle">{{ (currentUser?.firstName | slice:0:1) || 'U' }}</span>
+      <app-icon name="chevron-down" [size]="16" class="profile-caret"></app-icon>
+    </button>
   </div>
 </header>
 
 <!-- Notification Menu -->
-<mat-menu #notificationMenu="matMenu" class="premium-menu">
-  <div class="menu-header px-4 py-2 border-b">
-    <span class="font-bold text-sm">Notifications</span>
+<mat-menu #notificationMenu="matMenu" class="premium-menu notif-menu" xPosition="before">
+  <div class="pm-head" (click)="$event.stopPropagation()">
+    <span class="pm-title">Notifications</span>
+    <span class="pm-pill" *ngIf="notifications.length">{{ notifications.length }}</span>
   </div>
   <ng-container *ngIf="notifications.length; else noNotifs">
-    <button mat-menu-item *ngFor="let n of notifications | slice:0:7" (click)="openNotification(n)">
-      <mat-icon class="text-primary-600">{{ getNotificationIcon(n) }}</mat-icon>
-      <div class="ml-2 flex flex-col">
-        <span class="font-medium text-sm">{{ n.title }}</span>
-        <span class="text-xs text-gray-500" *ngIf="n.message">{{ n.message }}</span>
-      </div>
-      <span class="ml-auto text-xs text-blue-500" *ngIf="!n.read">•</span>
-    </button>
-    <mat-divider></mat-divider>
-    <button mat-menu-item (click)="clearNotifications()">
-      <span class="text-xs text-gray-500 w-full text-center">Clear all</span>
-    </button>
+    <div class="pm-list">
+      <button mat-menu-item class="pm-notif" *ngFor="let n of notifications | slice:0:7" (click)="openNotification(n)">
+        <span class="pm-notif-icon"><mat-icon>{{ getNotificationIcon(n) }}</mat-icon></span>
+        <span class="pm-notif-body">
+          <span class="pm-notif-title">{{ n.title }}</span>
+          <span class="pm-notif-msg" *ngIf="n.message">{{ n.message }}</span>
+        </span>
+        <span class="pm-unread" *ngIf="!n.read"></span>
+      </button>
+    </div>
+    <button class="pm-foot-btn" (click)="clearNotifications()">Clear all</button>
   </ng-container>
   <ng-template #noNotifs>
-    <div class="p-4 text-center text-sm text-gray-500">No new notifications</div>
+    <div class="pm-empty" (click)="$event.stopPropagation()">
+      <span class="pm-empty-icon"><app-icon name="bell-off" [size]="22"></app-icon></span>
+      <span class="pm-empty-title">You're all caught up</span>
+      <span class="pm-empty-sub">No new notifications</span>
+    </div>
   </ng-template>
 </mat-menu>
 
 <!-- Profile Menu -->
-<mat-menu #profileMenu="matMenu" class="premium-menu">
+<mat-menu #profileMenu="matMenu" class="premium-menu profile-menu" xPosition="before">
+  <div class="pm-user" (click)="$event.stopPropagation()">
+    <div class="pm-user-avatar">{{ (currentUser?.firstName | slice:0:1) || 'U' }}</div>
+    <div class="pm-user-meta">
+      <span class="pm-user-name">{{ currentUser?.firstName }} {{ currentUser?.lastName }}</span>
+      <span class="pm-user-email">{{ currentUser?.email }}</span>
+    </div>
+  </div>
   <button mat-menu-item routerLink="/profile">
-    <mat-icon>person</mat-icon>
+    <app-icon name="user" [size]="18" class="pm-item-icon"></app-icon>
     <span>My Profile</span>
   </button>
-  <button mat-menu-item routerLink="/setup" *ngIf="['Admin','SuperAdmin'].includes(currentUser?.role || '')">
-    <mat-icon>settings</mat-icon>
+  <button mat-menu-item routerLink="/setup" *ngIf="canOpenSettings">
+    <app-icon name="settings" [size]="18" class="pm-item-icon"></app-icon>
     <span>Settings</span>
   </button>
-  <mat-divider></mat-divider>
-  <button mat-menu-item (click)="logout()" class="text-red-600">
-    <mat-icon color="warn">logout</mat-icon>
+  <div class="pm-sep"></div>
+  <button mat-menu-item (click)="logout()" class="pm-danger">
+    <app-icon name="log-out" [size]="18" class="pm-item-icon"></app-icon>
     <span>Logout</span>
   </button>
 </mat-menu>
