@@ -128,9 +128,10 @@ const userSchema = new mongoose.Schema({
     updatedAt: { type: Date }
   },
 
-  // Password reset fields
-  passwordResetToken: { type: String },
-  passwordResetExpires: { type: Date }
+  // Password reset / invite fields (Phase 2: SHA-256 digest only, purpose-bound, never selected by default)
+  passwordResetToken: { type: String, select: false },
+  passwordResetPurpose: { type: String, enum: ['reset', 'invite'], select: false },
+  passwordResetExpires: { type: Date, select: false }
 }, {
   timestamps: true
 });
@@ -245,6 +246,10 @@ userSchema.methods.canAccessResource = function(resourceOwnerId, requiredPermiss
 userSchema.methods.toJSON = function() {
   const userObject = this.toObject();
   delete userObject.password;
+  // Phase 2 (BUG-017/BUG-028): never serialise token material
+  delete userObject.passwordResetToken;
+  delete userObject.passwordResetPurpose;
+  delete userObject.passwordResetExpires;
   return userObject;
 };
 

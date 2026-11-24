@@ -1,3 +1,4 @@
+require('dotenv').config();
 /*
   One-time helper to mark test receipts as CANCELLED so they are ignored by reports.
   Usage:
@@ -36,7 +37,7 @@ async function main() {
   if (!uri) {
     console.warn('No MONGODB_URI found in environment. Falling back to default ONLY if you confirm in code.');
     // If you want a hardcoded fallback for local testing, uncomment and edit the line below:
-    // const fallback = 'mongodb+srv://<user>:<pass>@<cluster>/<db>?retryWrites=true&w=majority';
+    // const fallback = process.env.MONGODB_URI /* Phase 2: hardcoded Atlas URI removed */;
     // throw new Error('Set MONGODB_URI env or add a fallback string.');
   }
 

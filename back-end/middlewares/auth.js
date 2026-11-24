@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../security/config'); // Phase 2 BUG-033: no fallback secret
 const User = require('../models/User');
 
 // Middleware to authenticate token and load user
@@ -11,7 +12,7 @@ const authenticateToken = async (req, res, next) => {
       return res.status(401).json({ message: 'Access token required' });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'hospital_management_secret_key_2025_secure_token');
+    const decoded = jwt.verify(token, getJwtSecret());
 
     // Load full user data including permissions
     const user = await User.findById(decoded.userId).select('-password');

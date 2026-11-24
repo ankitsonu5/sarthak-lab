@@ -5,6 +5,7 @@ const User = require('../models/User');
 const Patient = require('../models/Patient');
 const PathologyRegistration = require('../models/PathologyRegistration');
 const { authenticateToken } = require('../middlewares/auth');
+const { PURPOSES, buildTokenFields } = require('../security/tokens');
 const { sendEmail } = require('../utils/mailer');
 const crypto = require('crypto');
 
@@ -116,8 +117,8 @@ router.post('/register', async (req, res) => {
 
 	    // Create lab admin user with invite-style password setup
 	    const tempPassword = crypto.randomBytes(32).toString('hex');
-	    const inviteToken = crypto.randomBytes(32).toString('hex');
-	    const inviteExpires = new Date(Date.now() + 1000 * 60 * 60 * 24); // 24 hours
+	    // Phase 2 (BUG-028): purpose-bound invite token stored as SHA-256 digest only
+	    const { raw: inviteToken, fields: inviteFields } = buildTokenFields(PURPOSES.INVITE, 1000 * 60 * 60 * 24); // 24 hours
 
 	    const adminUser = new User({
 	      labId: lab._id,
@@ -130,8 +131,7 @@ router.post('/register', async (req, res) => {
 	      phone: adminPhone || phone,
 	      isActive: false, // Activate only after they create their own password
 	      allowedRoutes: defaultLabAdminRoutes,
-	      passwordResetToken: inviteToken,
-	      passwordResetExpires: inviteExpires
+	      ...inviteFields
 	    });
 
 	    await adminUser.save();

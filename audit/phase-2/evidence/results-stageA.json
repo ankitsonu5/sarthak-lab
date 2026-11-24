@@ -1,0 +1,276 @@
+{
+  "suite": "stageA",
+  "ranAt": "2026-11-24T08:45:44.911Z",
+  "results": [
+    {
+      "id": "A-01",
+      "suite": "stageA",
+      "bug": "BUG-003",
+      "title": "forgot-password response identical for known/unknown email",
+      "expected": "identical 200",
+      "actual": "200 {\"message\":\"If the email exists, a reset link has been sent\"} | 200 {\"message\":\"If the email exists, a reset link has been sent\"}",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-02",
+      "suite": "stageA",
+      "bug": "BUG-028",
+      "title": "issued reset token stored as SHA-256 digest with purpose and 15-min expiry",
+      "expected": "64-hex digest, purpose=reset, expiry<=15min",
+      "actual": "digestLen=64 purpose=reset expiresInMin=15.0",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-03",
+      "suite": "stageA",
+      "bug": "BUG-003",
+      "title": "NoSQL operator token on /reset-password cannot reset SuperAdmin (Phase 1 TC-AUTH-016)",
+      "expected": "400; old password still valid; attacker password invalid",
+      "actual": "$ne -> 400 {\"message\":\"Invalid request\"}; $gt -> 400; attacker login=false; legit login=true",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-04",
+      "suite": "stageA",
+      "bug": "BUG-003",
+      "title": "NoSQL operator token on /create-password rejected",
+      "expected": "400",
+      "actual": "400 {\"message\":\"Invalid request\"}",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-05",
+      "suite": "stageA",
+      "bug": "BUG-003",
+      "title": "malformed token types rejected (number, array, short string, uppercase, 65 chars)",
+      "expected": "all 400",
+      "actual": "400,400,400,400,400,400,400",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-06",
+      "suite": "stageA",
+      "bug": "BUG-003",
+      "title": "valid reset token works once; replay rejected",
+      "expected": "200 then 400; login with new password",
+      "actual": "first=200 replay=400 {\"message\":\"Invalid or expired token\"} newLogin=true tokenClearedAfterUse=true",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-07",
+      "suite": "stageA",
+      "bug": "BUG-003",
+      "title": "token purpose binding (invite token not usable for reset and vice versa)",
+      "expected": "400 both",
+      "actual": "invite@reset=400 reset@create=400",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-08",
+      "suite": "stageA",
+      "bug": "BUG-003",
+      "title": "expired token rejected",
+      "expected": "400",
+      "actual": "400",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-09",
+      "suite": "stageA",
+      "bug": "BUG-003",
+      "title": "legacy plaintext token (pre-Phase-2 format) no longer accepted",
+      "expected": "400",
+      "actual": "400",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-10",
+      "suite": "stageA",
+      "bug": "BUG-003",
+      "title": "weak new password rejected on reset",
+      "expected": "400",
+      "actual": "400 {\"message\":\"Password must be at least 8 characters\"}; token preserved (not consumed by invalid request)=true",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-11",
+      "suite": "stageA",
+      "bug": "BUG-004",
+      "title": "unauthenticated /reset-admin-password removed (Phase 1 TC-AUTH-014)",
+      "expected": "410, no password change",
+      "actual": "noKey=410 literalKey=410 hashUnchanged=true",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-12",
+      "suite": "stageA",
+      "bug": "BUG-015",
+      "title": "public /users-open and /__routes removed (Phase 1 TC-AUTH-017)",
+      "expected": "410 / 404, no user data",
+      "actual": "users-open=410 __routes=404",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-13",
+      "suite": "stageA",
+      "bug": "BUG-017",
+      "title": "GET /users never returns token/password material",
+      "expected": "no passwordResetToken/password fields",
+      "actual": "200 users=8 containsTokenField=false containsPassword=false",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-14-SuperAdmin",
+      "suite": "stageA",
+      "bug": "BUG-017",
+      "title": "LabAdmin cannot invite/register role SuperAdmin",
+      "expected": "403 both, no user created",
+      "actual": "invite=403 register=403 created=0",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-14-LabAdmin",
+      "suite": "stageA",
+      "bug": "BUG-017",
+      "title": "LabAdmin cannot invite/register role LabAdmin",
+      "expected": "403 both, no user created",
+      "actual": "invite=403 register=403 created=0",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-14-Admin",
+      "suite": "stageA",
+      "bug": "BUG-017",
+      "title": "LabAdmin cannot invite/register role Admin",
+      "expected": "403 both, no user created",
+      "actual": "invite=403 register=403 created=0",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-15",
+      "suite": "stageA",
+      "bug": "BUG-017",
+      "title": "/register no longer returns a session token for the created user",
+      "expected": "201 without token",
+      "actual": "201 tokenReturned=false",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-16",
+      "suite": "stageA",
+      "bug": "BUG-033",
+      "title": "token forged with former hardcoded fallback secret rejected",
+      "expected": "403",
+      "actual": "403,403,403",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-17",
+      "suite": "stageA",
+      "bug": "BUG-033",
+      "title": "expired and tampered tokens rejected",
+      "expected": "401/403",
+      "actual": "expired=403 tampered=403",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-18",
+      "suite": "stageA",
+      "bug": "RBAC-007",
+      "title": "deactivated user token rejected by /api/auth/* (local verifier now checks DB)",
+      "expected": "401",
+      "actual": "profile=401 login=401 {\"message\":\"Account is deactivated\"}",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-19",
+      "suite": "stageA",
+      "bug": "BUG-003",
+      "title": "login does not disclose deactivated state without the correct password",
+      "expected": "identical 401 \"Invalid credentials\"",
+      "actual": "401 {\"message\":\"Invalid credentials\"}",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-20",
+      "suite": "stageA",
+      "bug": "BUG-003",
+      "title": "login NoSQL injection and $-key body stripped",
+      "expected": "400/401",
+      "actual": "401,401",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-21",
+      "suite": "stageA",
+      "bug": "BUG-003",
+      "title": "login rate limited (11th attempt in window)",
+      "expected": "429",
+      "actual": "401,401,401,401,401,401,401,401,401,401,429",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-22",
+      "suite": "stageA",
+      "bug": "BUG-003",
+      "title": "forgot-password rate limited per email (6th request/hour)",
+      "expected": "429",
+      "actual": "200,200,200,200,200,429",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-23",
+      "suite": "stageA",
+      "bug": "BUG-003",
+      "title": "request-reset-approval constant response",
+      "expected": "identical",
+      "actual": "200 {\"message\":\"If the email exists, an approval request was sent\"} | 200 {\"message\":\"If the email exists, an approval request was sent\"}",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-24",
+      "suite": "stageA",
+      "bug": "BUG-016/045",
+      "title": "no default Pathology/Admin users seeded at startup",
+      "expected": "0 lab-less Pathology/Admin users",
+      "actual": "lab-less Pathology/Admin users=0",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "A-25",
+      "suite": "stageA",
+      "bug": "-",
+      "title": "change-password enforces active user + password policy",
+      "expected": "400 for weak, 200 for strong",
+      "actual": "weak=400 strong=200",
+      "status": "PASS",
+      "evidence": ""
+    }
+  ]
+}

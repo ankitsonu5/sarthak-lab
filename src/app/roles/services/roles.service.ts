@@ -39,7 +39,8 @@ export class RolesService {
 	    }
 	  }
 
-  // Fetch users; try secure endpoint first, then fall back to public users-open if needed.
+  // Fetch users from the authenticated endpoint only.
+  // Phase 2 (BUG-015): the public /users-open fallback was removed server-side.
   getUsers(nocache = true): Observable<{ users: AppUser[]; total: number }> {
     const params = nocache ? new HttpParams().set('_', Date.now()) : (undefined as any);
 
@@ -51,8 +52,7 @@ export class RolesService {
     };
 
     return this.http.get<any>(`${this.apiUrl}/users`, { params }).pipe(
-      map(normalize),
-      catchError(() => this.http.get<any>(`${this.apiUrl}/users-open`, { params }).pipe(map(normalize)))
+      map(normalize)
     );
   }
 

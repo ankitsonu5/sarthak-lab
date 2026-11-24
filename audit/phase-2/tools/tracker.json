@@ -1,0 +1,398 @@
+[
+ {
+  "id": "BUG-001",
+  "sev": "P0",
+  "title": "Production secrets committed to git",
+  "class": "Approved for implementation",
+  "stage": "A",
+  "scope": "Remove hardcoded credentials from tracked scripts; .env.example; .gitignore. Untracking .env (owner action: would delete .env on servers that deploy via git pull), live rotation and history purge = owner actions (CREDENTIAL_ROTATION_CHECKLIST.md)"
+ },
+ {
+  "id": "BUG-002",
+  "sev": "P0",
+  "title": "Hardcoded Gmail SMTP credentials",
+  "class": "Approved for implementation",
+  "stage": "A",
+  "scope": "Remove dead placeholder transporter (TLS verification disabled); env/DB-configured SMTP only; outbound email kill-switch"
+ },
+ {
+  "id": "BUG-003",
+  "sev": "P0",
+  "title": "NoSQL injection in password reset -> account takeover",
+  "class": "Approved for implementation",
+  "stage": "A",
+  "scope": "String-typed, hashed, purpose-bound, single-use tokens; rate limit"
+ },
+ {
+  "id": "BUG-004",
+  "sev": "P0",
+  "title": "Unauthenticated admin password reset",
+  "class": "Approved for implementation",
+  "stage": "A",
+  "scope": "Disable endpoint"
+ },
+ {
+  "id": "BUG-005",
+  "sev": "P0",
+  "title": "Anonymous patient update/delete",
+  "class": "Approved for implementation",
+  "stage": "B",
+  "scope": "Global auth gate + tenant scoping"
+ },
+ {
+  "id": "BUG-006",
+  "sev": "P0",
+  "title": "Pathology reports CRUD unauthenticated",
+  "class": "Approved for implementation",
+  "stage": "B",
+  "scope": "Auth + labId on reports"
+ },
+ {
+  "id": "BUG-007",
+  "sev": "P0",
+  "title": "Cross-lab read by receipt number",
+  "class": "Approved for implementation",
+  "stage": "B",
+  "scope": "Tenant filter on all lookups"
+ },
+ {
+  "id": "BUG-008",
+  "sev": "P0",
+  "title": "Inventory shared across labs",
+  "class": "Approved for implementation",
+  "stage": "B",
+  "scope": "labId on inventory models"
+ },
+ {
+  "id": "BUG-009",
+  "sev": "P0",
+  "title": "Dashboard public and cross-lab",
+  "class": "Approved for implementation",
+  "stage": "B",
+  "scope": "Auth + tenant-scoped aggregates"
+ },
+ {
+  "id": "BUG-010",
+  "sev": "P0",
+  "title": "Test master anonymous write and shared",
+  "class": "Approved for implementation",
+  "stage": "B",
+  "scope": "Auth + labId on master models; global units/sample types read-only"
+ },
+ {
+  "id": "BUG-011",
+  "sev": "P0",
+  "title": "Fake order_demo_ payment upgrades plan",
+  "class": "Approved for implementation",
+  "stage": "D",
+  "scope": "Remove demo bypass; server-side verification architecture with mock provider"
+ },
+ {
+  "id": "BUG-012",
+  "sev": "P0",
+  "title": "No verification workflow; unconditional Electronically Verified",
+  "class": "Approved for implementation",
+  "stage": "C",
+  "scope": "Report lifecycle + role-gated verify/release; conditional stamp"
+ },
+ {
+  "id": "BUG-013",
+  "sev": "P0",
+  "title": "Missing range flagged normal",
+  "class": "Approved for implementation",
+  "stage": "C",
+  "scope": "Not Evaluated state; server-side flag computation from configured ranges"
+ },
+ {
+  "id": "BUG-014",
+  "sev": "P0",
+  "title": "Self-registration PHI readable anonymously",
+  "class": "Approved for implementation",
+  "stage": "E",
+  "scope": "Auth + tenant scope on read endpoints"
+ },
+ {
+  "id": "BUG-015",
+  "sev": "P0",
+  "title": "Public user directory /users-open",
+  "class": "Approved for implementation",
+  "stage": "A",
+  "scope": "Remove/protect"
+ },
+ {
+  "id": "BUG-016",
+  "sev": "P0",
+  "title": "Startup resets passwords; dev on production DB",
+  "class": "Approved for implementation",
+  "stage": "A",
+  "scope": "No password reset on boot; explicit bootstrap script; env separation docs"
+ },
+ {
+  "id": "BUG-017",
+  "sev": "P0",
+  "title": "LabAdmin->Admin escalation; tokens listed",
+  "class": "Approved for implementation",
+  "stage": "A",
+  "scope": "Assignable-role whitelist; strip sensitive fields"
+ },
+ {
+  "id": "BUG-018",
+  "sev": "P1",
+  "title": "Labs auto-approved; no reject/suspend",
+  "class": "Approved for implementation",
+  "stage": "B",
+  "scope": "Owner decision: manual approval. Pending default; reject/suspend/reactivate endpoints"
+ },
+ {
+  "id": "BUG-019",
+  "sev": "P1",
+  "title": "Lab registration not atomic",
+  "class": "Approved for implementation",
+  "stage": "E",
+  "scope": "Pre-validate + compensating cleanup"
+ },
+ {
+  "id": "BUG-020",
+  "sev": "P1",
+  "title": "Expiry not enforced on most APIs",
+  "class": "Approved for implementation",
+  "stage": "B",
+  "scope": "Global tenant gate"
+ },
+ {
+  "id": "BUG-021",
+  "sev": "P1",
+  "title": "Payments unusable (Lab not found)",
+  "class": "Approved for implementation",
+  "stage": "D",
+  "scope": "Resolve lab from req.user.labId"
+ },
+ {
+  "id": "BUG-022",
+  "sev": "P1",
+  "title": "Reports in hardcoded separate DB",
+  "class": "Approved for implementation",
+  "stage": "E",
+  "scope": "Make DB name configurable (default unchanged to avoid hiding existing production reports); consolidation = migration requiring approval"
+ },
+ {
+  "id": "BUG-023",
+  "sev": "P1",
+  "title": "Report author 'Current User'",
+  "class": "Approved for implementation",
+  "stage": "C",
+  "scope": "Server-side author from req.user"
+ },
+ {
+  "id": "BUG-024",
+  "sev": "P1",
+  "title": "Print not branded; wrong patient ID",
+  "class": "Approved for implementation",
+  "stage": "F",
+  "scope": "Lab name + UHID on print (no redesign)"
+ },
+ {
+  "id": "BUG-025",
+  "sev": "P1",
+  "title": "Hardcoded SHALYA CHIKITSA default",
+  "class": "Approved for implementation",
+  "stage": "F",
+  "scope": "Remove hardcoded default"
+ },
+ {
+  "id": "BUG-026",
+  "sev": "P1",
+  "title": "Gender pre-selected Female",
+  "class": "Approved for implementation",
+  "stage": "F",
+  "scope": "No default; required"
+ },
+ {
+  "id": "BUG-027",
+  "sev": "P2",
+  "title": "No duplicate patient detection",
+  "class": "Requires business decision",
+  "stage": "-",
+  "scope": "Matching rules (name/phone/DOB/Aadhaar) and block-vs-warn policy needed"
+ },
+ {
+  "id": "BUG-028",
+  "sev": "P1",
+  "title": "Reset tokens plaintext",
+  "class": "Approved for implementation",
+  "stage": "A",
+  "scope": "SHA-256 digest storage"
+ },
+ {
+  "id": "BUG-029",
+  "sev": "P1",
+  "title": "Self-registrations in tracked JSON file",
+  "class": "Approved for implementation",
+  "stage": "E",
+  "scope": "MongoDB model; legacy file left untouched; migration dry-run only"
+ },
+ {
+  "id": "BUG-030",
+  "sev": "P1",
+  "title": "Prod frontend HTTP raw IP; prod env file unused",
+  "class": "Requires business decision",
+  "stage": "-",
+  "scope": "Needs domain + TLS + deployment decision; changing build replacement would switch live API URL"
+ },
+ {
+  "id": "BUG-031",
+  "sev": "P1",
+  "title": "Global ID sequences",
+  "class": "Approved for implementation",
+  "stage": "E",
+  "scope": "Per-lab counters for new labs; index changes on existing data = migration plan + dry run, execution needs approval"
+ },
+ {
+  "id": "BUG-032",
+  "sev": "P1",
+  "title": "Custom role permissions not enforced server-side",
+  "class": "Approved for implementation",
+  "stage": "B",
+  "scope": "Server-side role + module gating now; fine-grained custom permission editor enforcement deferred"
+ },
+ {
+  "id": "BUG-033",
+  "sev": "P1",
+  "title": "Hardcoded JWT fallback",
+  "class": "Approved for implementation",
+  "stage": "A",
+  "scope": "Fail fast at startup"
+ },
+ {
+  "id": "BUG-034",
+  "sev": "P1",
+  "title": "Uploads unrestricted/public",
+  "class": "Approved for implementation",
+  "stage": "B",
+  "scope": "MIME/size whitelist; no SVG"
+ },
+ {
+  "id": "BUG-035",
+  "sev": "P1",
+  "title": "XSS in print windows; token in localStorage",
+  "class": "Approved for implementation",
+  "stage": "F",
+  "scope": "Escape print HTML now; httpOnly cookie migration deferred to Phase 3"
+ },
+ {
+  "id": "BUG-036",
+  "sev": "P1",
+  "title": "PHI in logs",
+  "class": "Approved for implementation",
+  "stage": "F",
+  "scope": "Stop logging request bodies with PHI in backend; frontend console cleanup deferred Phase 3"
+ },
+ {
+  "id": "BUG-037",
+  "sev": "P1",
+  "title": "Response cache not cleared on logout",
+  "class": "Approved for implementation",
+  "stage": "F",
+  "scope": "Clear cache on logout"
+ },
+ {
+  "id": "BUG-038",
+  "sev": "P1",
+  "title": "Hardcoded clinical fallback ranges",
+  "class": "Approved for implementation",
+  "stage": "C",
+  "scope": "Remove invented fallbacks"
+ },
+ {
+  "id": "BUG-039",
+  "sev": "P1",
+  "title": "No configurable critical values",
+  "class": "Requires clinical validation",
+  "stage": "-",
+  "scope": "Needs approved critical limits; feature deferred to future phase"
+ },
+ {
+  "id": "BUG-040",
+  "sev": "P2",
+  "title": "Cash receipt writes on load; broken calls",
+  "class": "Approved for implementation",
+  "stage": "F",
+  "scope": "Stop side-effect writes; fix URLs"
+ },
+ {
+  "id": "BUG-041",
+  "sev": "P2",
+  "title": "Search page consumes counters",
+  "class": "Approved for implementation",
+  "stage": "F",
+  "scope": "Peek instead of increment"
+ },
+ {
+  "id": "BUG-042",
+  "sev": "P2",
+  "title": "Invalid login spinner",
+  "class": "Approved for implementation",
+  "stage": "F",
+  "scope": "Show error, reset loading"
+ },
+ {
+  "id": "BUG-043",
+  "sev": "P2",
+  "title": "invoiceRef points to registration",
+  "class": "Approved for implementation",
+  "stage": "C",
+  "scope": "Correct linkage"
+ },
+ {
+  "id": "BUG-044",
+  "sev": "P2",
+  "title": "Routed pages render Not Found",
+  "class": "Approved for implementation",
+  "stage": "F",
+  "scope": "Hide dead routes from navigation (no deletion)"
+ },
+ {
+  "id": "BUG-045",
+  "sev": "P2",
+  "title": "Lab-less default Pathology user",
+  "class": "Approved for implementation",
+  "stage": "A",
+  "scope": "Stop auto-seeding"
+ },
+ {
+  "id": "BUG-046",
+  "sev": "P2",
+  "title": "Hard deletes; money as strings",
+  "class": "Deferred to Phase 3",
+  "stage": "-",
+  "scope": "Schema change of financial fields needs migration; patient delete restricted to LabAdmin + audit in Phase 2"
+ },
+ {
+  "id": "BUG-047",
+  "sev": "P3",
+  "title": "Dead code and stray files",
+  "class": "Deferred to Phase 3",
+  "stage": "-",
+  "scope": "Only secret-bearing files sanitized in Phase 2"
+ },
+ {
+  "id": "BUG-048",
+  "sev": "P3",
+  "title": "Inconsistent branding/naming",
+  "class": "Deferred to Phase 3",
+  "stage": "-",
+  "scope": "UI/UX phase"
+ },
+ {
+  "id": "BUG-049",
+  "sev": "P0",
+  "title": "Patient data (PHI) and database files committed to git",
+  "class": "Approved for implementation",
+  "stage": "A",
+  "module": "Privacy / Repository",
+  "expected": "No patient data or DB files in VCS",
+  "actual": "tmp_reports.json (50 reports with names, phones, addresses, Aadhaar fields) and mongodb-data/ (207 MB WiredTiger files) are tracked",
+  "source": "tmp_reports.json; mongodb-data/",
+  "scope": ".gitignore rules added. Untracking/history purge is an owner action (would delete files on servers that deploy via git pull); listed in CREDENTIAL_ROTATION_CHECKLIST.md"
+ }
+]

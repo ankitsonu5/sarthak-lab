@@ -1,8 +1,9 @@
+require('dotenv').config();
 const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
 
 // MongoDB connection string
-const mongoURI = 'mongodb+srv://HospitalManagementSystem:sarthak123@cluster0.vbwumpm.mongodb.net/hospital_management?retryWrites=true&w=majority';
+const mongoURI = process.env.MONGODB_URI /* Phase 2: hardcoded Atlas URI removed */;
 
 // User Schema
 const userSchema = new mongoose.Schema({

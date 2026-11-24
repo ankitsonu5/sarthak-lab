@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 require('dotenv').config();
 
 // MongoDB connection
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://HospitalManagementSystem:sarthak123@cluster0.vbwumpm.mongodb.net/hospital_management?retryWrites=true&w=majority';
+const MONGODB_URI = process.env.MONGODB_URI /* Phase 2: hardcoded Atlas URI removed */;
 
 async function initPatientCounter() {
   try {

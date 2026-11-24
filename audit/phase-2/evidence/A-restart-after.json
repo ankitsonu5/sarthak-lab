@@ -1,0 +1,13 @@
+{
+  count: 8,
+  users: {
+    'super@p2.test': '418e8f39174e26b8',
+    'admin-a@p2.test': '02dc99af5602959a',
+    'admin-b@p2.test': '384225a7f88390a7',
+    'tech-a@p2.test': 'a0012165fa5eec41',
+    'patho-a@p2.test': 'f021f57e576844c2',
+    'recep-a@p2.test': '4de2054601c59fe4',
+    'tech-b@p2.test': '34d4efe69fb24cec',
+    'reg-staff@p2.test': 'f11b6ab3f5dfaf45'
+  }
+}

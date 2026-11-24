@@ -1,8 +1,9 @@
+require('dotenv').config();
 const mongoose = require('mongoose');
 const User = require('./back-end/models/User');
 
 // MongoDB connection string
-const MONGODB_URI = 'mongodb+srv://HospitalManagementSystem:sarthak123@cluster0.vbwumpm.mongodb.net/hospital_management?retryWrites=true&w=majority';
+const MONGODB_URI = process.env.MONGODB_URI /* Phase 2: hardcoded Atlas URI removed */;
 
 async function checkUsers() {
   try {

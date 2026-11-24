@@ -1,6 +1,7 @@
+require('dotenv').config();
 const { MongoClient } = require('mongodb');
 
-const mongoUri = 'mongodb+srv://HospitalManagementSystem:sarthak123@cluster0.vbwumpm.mongodb.net/hospital_management';
+const mongoUri = process.env.MONGODB_URI /* Phase 2: hardcoded Atlas URI removed */;
 
 async function checkCorrectDatabase() {
   try {

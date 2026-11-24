@@ -7,7 +7,27 @@ const crypto = require('crypto');
 const User = require('../models/User');
 const Lab = require('../models/Lab');
 const { sendEmail } = require('../utils/mailer');
+const { getJwtSecret, getJwtExpiry } = require('../security/config');
+const { PURPOSES, buildTokenFields, consumeToken, validateNewPassword } = require('../security/tokens');
+const { rateLimit } = require('../security/rateLimit');
 const router = express.Router();
+
+// Phase 2 (BUG-003/BUG-017): brute-force and abuse protection for unauthenticated auth endpoints
+const loginLimiter = rateLimit({ name: 'login', windowMs: 15 * 60 * 1000, max: 10, keyFn: req => req.body && typeof req.body.email === 'string' ? req.body.email : '' , message: 'Too many login attempts. Please try again later.' });
+const resetRequestLimiter = rateLimit({ name: 'reset-request', windowMs: 60 * 60 * 1000, max: 5, keyFn: req => req.body && typeof req.body.email === 'string' ? req.body.email : '' });
+// Tokens are 256-bit random values, so this limiter is abuse control rather than brute-force defence;
+// sized so a clinic behind one NAT IP can onboard several staff at once.
+const tokenUseLimiter = rateLimit({ name: 'token-use', windowMs: 15 * 60 * 1000, max: 30 });
+
+// Phase 2 (BUG-017): roles that a lab-level administrator may never assign
+const PLATFORM_OR_ADMIN_ROLES = ['SuperAdmin', 'LabAdmin', 'Admin'];
+const ROLE_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9 _-]{1,40}$/;
+function roleAssignmentError(actorRole, role) {
+  if (typeof role !== 'string' || !ROLE_NAME_PATTERN.test(role)) return 'Invalid role name';
+  if (actorRole === 'SuperAdmin') return null;
+  if (PLATFORM_OR_ADMIN_ROLES.includes(role)) return 'Lab administrators cannot create SuperAdmin, LabAdmin or Admin accounts';
+  return null;
+}
 
 // Ensure uploads directory exists
 const uploadDir = path.join(__dirname, '..', 'uploads', 'users');
@@ -50,15 +70,13 @@ router.post('/register', authenticateToken, async (req, res) => {
     const roleNorm = String(role || '').trim();
     const phoneNorm = String(phone || '').trim();
 
-    // Lab Admin can create any custom role EXCEPT SuperAdmin or LabAdmin
-    if (isLabAdmin) {
-      const restrictedRoles = ['SuperAdmin', 'LabAdmin'];
-      if (restrictedRoles.includes(roleNorm)) {
-        return res.status(403).json({
-          message: 'Lab Admin cannot create SuperAdmin or LabAdmin accounts'
-        });
-      }
+    // Phase 2 (BUG-017): lab admins can only assign staff/custom roles
+    const roleErr = roleAssignmentError(actor.role, roleNorm);
+    if (roleErr) {
+      return res.status(403).json({ message: roleErr });
     }
+    const pwErr = validateNewPassword(password);
+    if (pwErr) return res.status(400).json({ message: pwErr });
 
     // Check if user already exists by email or phone (username can duplicate by role policy)
     const orConds = [{ email: emailNorm }];
@@ -177,16 +195,10 @@ router.post('/register', authenticateToken, async (req, res) => {
       emailSent = false;
     }
 
-    // For /register we keep returning token (legacy behaviour)
-    const token = jwt.sign(
-      { userId: user._id, role: user.role },
-      (process.env.JWT_SECRET || 'hospital_management_secret_key_2025_secure_token'),
-      { expiresIn: (process.env.JWT_EXPIRES_IN || '24h') }
-    );
-
+    // Phase 2: no longer return a session token for the *created* user to the creating admin
+    // (impersonation risk). The new user logs in with their own credentials.
     res.status(201).json({
       message: 'User registered successfully',
-      token,
       user,
       emailSent: typeof emailSent !== 'undefined' ? !!emailSent : undefined
     });
@@ -231,14 +243,10 @@ router.post('/invite-user', authenticateToken, async (req, res) => {
       return res.status(400).json({ message: 'Email and role are required' });
     }
 
-    // Lab Admin can create any custom role EXCEPT SuperAdmin or LabAdmin
-    if (isLabAdmin) {
-      const restrictedRoles = ['SuperAdmin', 'LabAdmin'];
-      if (restrictedRoles.includes(roleNorm)) {
-        return res.status(403).json({
-          message: 'Lab Admin cannot create SuperAdmin or LabAdmin accounts'
-        });
-      }
+    // Phase 2 (BUG-017): lab admins can only assign staff/custom roles
+    const roleErr = roleAssignmentError(actor.role, roleNorm);
+    if (roleErr) {
+      return res.status(403).json({ message: roleErr });
     }
 
     // Check if user already exists by email or phone
@@ -301,9 +309,8 @@ router.post('/invite-user', authenticateToken, async (req, res) => {
     // Generate a random placeholder password (never shown to user)
     const tempPassword = crypto.randomBytes(32).toString('hex');
 
-    // Generate an invite token reusing the reset-password mechanism
-    const token = crypto.randomBytes(32).toString('hex');
-    const tokenExpires = new Date(Date.now() + 1000 * 60 * 60 * 24); // 24 hours
+    // Phase 2 (BUG-028): purpose-bound invite token, stored as SHA-256 digest only
+    const { raw: token, fields: tokenFields } = buildTokenFields(PURPOSES.INVITE, 1000 * 60 * 60 * 24); // 24 hours
 
     // Create new user (SuperAdmin: global, LabAdmin/Admin: lab-scoped)
     const user = new User({
@@ -315,8 +322,7 @@ router.post('/invite-user', authenticateToken, async (req, res) => {
       lastName,
       phone: phoneNorm,
       labId: isLabAdmin && lab ? lab._id : null,
-      passwordResetToken: token,
-      passwordResetExpires: tokenExpires
+      ...tokenFields
     });
 
     await user.save();
@@ -380,7 +386,7 @@ router.post('/invite-user', authenticateToken, async (req, res) => {
 });
 
 // Login user
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
     console.log('🔄 Login attempt for:', email);
@@ -406,19 +412,16 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
-    // Check if user is active
-    if (!user.isActive) {
-      console.log('❌ User account is deactivated');
-      return res.status(401).json({ message: 'Account is deactivated' });
-    }
-
-    // Verify password
-    console.log('🔐 Verifying password...');
+    // Verify password first so account state is only disclosed to the credential holder (no enumeration)
     const isPasswordValid = await user.comparePassword(passwordNorm);
-    console.log('🔐 Password valid:', isPasswordValid ? 'YES' : 'NO');
 
     if (!isPasswordValid) {
       return res.status(401).json({ message: 'Invalid credentials' });
+    }
+
+    // Check if user is active
+    if (!user.isActive) {
+      return res.status(401).json({ message: 'Account is deactivated' });
     }
 
     // Check lab approval status (for non-SuperAdmin users)
@@ -470,9 +473,9 @@ router.post('/login', async (req, res) => {
     user.lastLogin = new Date();
     await user.save();
 
-    // Generate JWT token with fallback secret
-    const jwtSecret = process.env.JWT_SECRET || 'hospital_management_secret_key_2025_secure_token';
-    const jwtExpires = process.env.JWT_EXPIRES_IN || '24h';
+    // Generate JWT token (Phase 2 BUG-033: no fallback secret)
+    const jwtSecret = getJwtSecret();
+    const jwtExpires = getJwtExpiry();
 
     console.log('🔑 Generating JWT token...');
     const token = jwt.sign(
@@ -613,14 +616,21 @@ function authenticateToken(req, res, next) {
     return res.status(401).json({ message: 'Access token required' });
   }
 
-  // Use the same fallback secret used during login to avoid token mismatch in dev
-  jwt.verify(token, process.env.JWT_SECRET || 'hospital_management_secret_key_2025_secure_token', (err, user) => {
-    if (err) {
-      return res.status(403).json({ message: 'Invalid or expired token' });
-    }
-    req.user = user;
-    next();
-  });
+  // Phase 2 (BUG-033, RBAC-007): verify with mandatory secret AND re-check the user's current
+  // status/role/lab from the database instead of trusting the token payload alone.
+  let decoded;
+  try {
+    decoded = jwt.verify(token, getJwtSecret());
+  } catch (err) {
+    return res.status(403).json({ message: 'Invalid or expired token' });
+  }
+  User.findById(decoded.userId).select('role labId isActive email').lean()
+    .then((u) => {
+      if (!u || !u.isActive) return res.status(401).json({ message: 'User not found or inactive' });
+      req.user = { userId: String(u._id), role: u.role, labId: u.labId ? String(u.labId) : undefined, email: u.email };
+      next();
+    })
+    .catch(() => res.status(500).json({ message: 'Server error' }));
 }
 
 // Change Password
@@ -633,13 +643,17 @@ router.put('/change-password', async (req, res) => {
       return res.status(401).json({ message: 'Access denied. No token provided.' });
     }
 
-    // Verify token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'hospital_management_secret_key_2025_secure_token');
+    // Verify token (Phase 2: mandatory secret, active-user check)
+    let decoded;
+    try { decoded = jwt.verify(token, getJwtSecret()); } catch { return res.status(403).json({ message: 'Invalid or expired token' }); }
     const user = await User.findById(decoded.userId);
 
-    if (!user) {
-      return res.status(404).json({ message: 'User not found' });
+    if (!user || !user.isActive) {
+      return res.status(401).json({ message: 'User not found or inactive' });
     }
+    if (typeof currentPassword !== 'string') return res.status(400).json({ message: 'Current password is required' });
+    const pwErr = validateNewPassword(newPassword);
+    if (pwErr) return res.status(400).json({ message: pwErr });
 
     // Verify current password
     const isCurrentPasswordValid = await user.comparePassword(currentPassword);
@@ -669,130 +683,112 @@ router.put('/change-password', async (req, res) => {
 });
 
 // Forgot password - send email with token
-router.post('/forgot-password', async (req, res) => {
+// Phase 2 (BUG-003/BUG-028): constant response (no enumeration), string-typed input,
+// SHA-256 digest storage, purpose 'reset', 15-minute expiry, rate limited.
+const GENERIC_RESET_MSG = 'If the email exists, a reset link has been sent';
+router.post('/forgot-password', resetRequestLimiter, async (req, res) => {
   try {
-    const { email } = req.body;
-    if (!email) return res.status(400).json({ message: 'Email is required' });
-    const user = await User.findOne({ email });
-    if (!user) return res.status(200).json({ message: 'If the email exists, a reset link has been sent' });
+    const { email } = req.body || {};
+    if (typeof email !== 'string' || !email.trim()) return res.status(400).json({ message: 'Email is required' });
+    const emailNorm = email.trim().toLowerCase();
+    const user = await User.findOne({ email: emailNorm });
+    if (!user || !user.isActive) return res.status(200).json({ message: GENERIC_RESET_MSG });
 
-    // generate token
-    const token = require('crypto').randomBytes(20).toString('hex');
-    user.passwordResetToken = token;
-    user.passwordResetExpires = new Date(Date.now() + 1000 * 60 * 15); // 15 min
-    await user.save();
+    const { raw, fields } = buildTokenFields(PURPOSES.RESET, 1000 * 60 * 15); // 15 min
+    await User.updateOne({ _id: user._id }, { $set: fields });
 
-    const resetUrl = `${process.env.PUBLIC_URL || ''}/auth/reset-password?token=${token}`;
+    const resetUrl = `${process.env.PUBLIC_URL || ''}/auth/reset-password?token=${raw}`;
     const html = `<div style="font-family:Arial;color:#111">
       <p>We received a request to reset your password.</p>
       <p><a href="${resetUrl}">Click here</a> to reset your password. This link will expire in 15 minutes.</p>
       <p>If you did not request this, you can safely ignore this email.</p>
     </div>`;
-    await sendEmail({ to: email, subject: 'Reset your HMS password', text: `Reset link: ${resetUrl}`, html });
+    try {
+      await sendEmail({ to: emailNorm, subject: 'Reset your password', text: `Reset link: ${resetUrl}`, html });
+    } catch (e) {
+      console.warn('Forgot password: email send failed');
+    }
 
-    res.json({ message: 'If the email exists, a reset link has been sent' });
+    res.json({ message: GENERIC_RESET_MSG });
   } catch (error) {
-    console.error('Forgot password error:', error);
+    console.error('Forgot password error:', error?.message);
     res.status(500).json({ message: 'Server error' });
   }
 });
 
+// Shared consumer for reset/invite tokens (single-use, purpose-bound, atomic)
+async function applyTokenPassword(req, res, purpose, successMessage) {
+  const { token, newPassword } = req.body || {};
+  if (typeof token !== 'string' || typeof newPassword !== 'string') {
+    return res.status(400).json({ message: 'Invalid request' });
+  }
+  const pwErr = validateNewPassword(newPassword);
+  if (pwErr) return res.status(400).json({ message: pwErr });
+
+  const consumed = await consumeToken(User, token, purpose);
+  if (!consumed) return res.status(400).json({ message: 'Invalid or expired token' });
+
+  const user = await User.findById(consumed._id);
+  if (!user) return res.status(400).json({ message: 'Invalid or expired token' });
+  user.password = newPassword;
+  if (purpose === PURPOSES.INVITE) user.isActive = true; // invited user becomes active once they set a password
+  await user.save();
+  return res.json({ message: successMessage });
+}
+
 // Reset password with token (used by "Forgot password")
-router.post('/reset-password', async (req, res) => {
+router.post('/reset-password', tokenUseLimiter, async (req, res) => {
   try {
-    const { token, newPassword } = req.body;
-    if (!token || !newPassword) return res.status(400).json({ message: 'Invalid request' });
-    const user = await User.findOne({ passwordResetToken: token, passwordResetExpires: { $gt: new Date() } });
-    if (!user) return res.status(400).json({ message: 'Invalid or expired token' });
-    user.password = newPassword;
-    user.passwordResetToken = undefined;
-    user.passwordResetExpires = undefined;
-    await user.save();
-    res.json({ message: 'Password reset successfully' });
+    return await applyTokenPassword(req, res, PURPOSES.RESET, 'Password reset successfully');
   } catch (error) {
-    console.error('Reset password error:', error);
+    console.error('Reset password error:', error?.message);
     res.status(500).json({ message: 'Server error' });
   }
 });
 
 // Create password with invite token (first-time setup for invited users)
-router.post('/create-password', async (req, res) => {
+router.post('/create-password', tokenUseLimiter, async (req, res) => {
   try {
-    const { token, newPassword } = req.body;
-    if (!token || !newPassword) return res.status(400).json({ message: 'Invalid request' });
-    const user = await User.findOne({ passwordResetToken: token, passwordResetExpires: { $gt: new Date() } });
-    if (!user) return res.status(400).json({ message: 'Invalid or expired token' });
-
-    user.password = newPassword;
-    user.passwordResetToken = undefined;
-    user.passwordResetExpires = undefined;
-    user.isActive = true; // ensure invited user is active after setting password
-    await user.save();
-
-    res.json({ message: 'Password created successfully. You can now log in.' });
+    return await applyTokenPassword(req, res, PURPOSES.INVITE, 'Password created successfully. You can now log in.');
   } catch (error) {
-    console.error('Create password error:', error);
+    console.error('Create password error:', error?.message);
     res.status(500).json({ message: 'Server error' });
   }
 });
 
 // Request SuperAdmin approval for password reset (sends email)
-router.post('/request-reset-approval', async (req, res) => {
+// Phase 2: constant response (no enumeration), rate limited, escaped user-controlled values.
+const escHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+router.post('/request-reset-approval', resetRequestLimiter, async (req, res) => {
+  const GENERIC = 'If the email exists, an approval request was sent';
   try {
-    const { email } = req.body;
-    if (!email) return res.status(400).json({ message: 'Email is required' });
-    const user = await User.findOne({ email });
-    if (!user) return res.status(200).json({ message: 'If the email exists, an approval request was sent' });
+    const { email } = req.body || {};
+    if (typeof email !== 'string' || !email.trim()) return res.status(400).json({ message: 'Email is required' });
+    const user = await User.findOne({ email: email.trim().toLowerCase() });
+    if (!user) return res.status(200).json({ message: GENERIC });
 
-    // Find a SuperAdmin recipient
     const superAdmin = await User.findOne({ role: 'SuperAdmin' });
-    const to = superAdmin?.email || process.env.SUPERADMIN_EMAIL || process.env.EMAIL_USER;
-
-    const html = `<div style="font-family:Arial;color:#111">
-      <p>User <b>${user.firstName || user.username}</b> (${user.email}) requested permission to reset password.</p>
-      <p>If you approve, reply to this email or contact the user and perform reset from admin panel.</p>
-    </div>`;
-    await sendEmail({ to, subject: 'Password reset approval request', text: `Approval requested by ${user.email}`, html });
-
-    res.json({ message: 'Request sent to SuperAdmin for approval' });
+    const to = superAdmin?.email || process.env.SUPERADMIN_EMAIL;
+    if (to) {
+      const html = `<div style="font-family:Arial;color:#111">
+        <p>User <b>${escHtml(user.firstName || user.username)}</b> (${escHtml(user.email)}) requested permission to reset password.</p>
+        <p>If you approve, contact the user and perform the reset from the admin panel.</p>
+      </div>`;
+      try { await sendEmail({ to, subject: 'Password reset approval request', text: `Approval requested by ${user.email}`, html }); } catch { /* ignore */ }
+    }
+    res.json({ message: GENERIC });
   } catch (error) {
-    console.error('request-reset-approval error:', error);
+    console.error('request-reset-approval error:', error?.message);
     res.status(500).json({ message: 'Server error' });
   }
 });
 
 // Reset Admin Password (Emergency use only)
-router.post('/reset-admin-password', async (req, res) => {
-  try {
-    const { newPassword, adminKey } = req.body;
-
-    // Security check - only allow with special admin key
-    if (adminKey !== process.env.ADMIN_RESET_KEY && adminKey !== 'EMERGENCY_RESET_2024') {
-      return res.status(403).json({ message: 'Unauthorized admin reset attempt' });
-    }
-
-    // Find admin user
-    const adminUser = await User.findOne({ role: 'Admin' });
-
-    if (!adminUser) {
-      return res.status(404).json({ message: 'Admin user not found' });
-    }
-
-
-    // Update admin password
-    adminUser.password = newPassword;
-    adminUser.updatedAt = new Date();
-    await adminUser.save();
-
-    return res.json({
-      message: 'Admin password reset successfully',
-      email: adminUser.email
-    });
-
-  } catch (error) {
-    console.error('Admin password reset error:', error);
-    return res.status(500).json({ message: 'Server error' });
-  }
+// Phase 2 (BUG-004): REMOVED. It allowed unauthenticated password reset (missing key compared equal to
+// an unset env var, plus a hardcoded literal key). Use the forgot-password flow or the
+// explicit bootstrap script (back-end/scripts/bootstrap-superadmin.js) on the server instead.
+router.post('/reset-admin-password', (req, res) => {
+  return res.status(410).json({ message: 'This endpoint has been removed.' });
 });
 
 // ================= SUPERADMIN USER MANAGEMENT =================
@@ -833,32 +829,26 @@ router.get('/users', authenticateToken, async (req, res) => {
       return res.status(401).json({ message: 'Unauthorized' });
     }
 
-    if (actor.role === 'SuperAdmin' || actor.role === 'Admin') {
+    // Phase 2 (BUG-017): only SuperAdmin (platform admin) sees all users. Legacy "Admin" is lab-scoped like LabAdmin.
+    // Token/password fields are excluded by schema (select:false) and toJSON.
+    if (actor.role === 'SuperAdmin') {
       const users = await User.find({}).sort({ createdAt: -1 });
       return res.json({ users, total: users.length });
     }
 
-    if (actor.role === 'LabAdmin' && actor.labId) {
+    if ((actor.role === 'LabAdmin' || actor.role === 'Admin') && actor.labId) {
       const users = await User.find({ labId: actor.labId }).sort({ createdAt: -1 });
       return res.json({ users, total: users.length });
     }
 
-    return res.status(403).json({ message: 'Access denied. Only SuperAdmin/Admin or LabAdmin can view users.' });
+    return res.status(403).json({ message: 'Access denied. Only SuperAdmin or Lab Admin can view users.' });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 });
 
-// Public: List users with limited fields (DEV/temporary)
-// NOTE: Do not expose sensitive fields. Use only for read-only listing on All Roles page
-router.get('/users-open', async (req, res) => {
-  try {
-    const users = await User.find({}, 'username email role firstName lastName phone isActive createdAt').sort({ createdAt: -1 });
-    res.json({ users, total: users.length });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-});
+// Public user directory REMOVED in Phase 2 (BUG-015). Use authenticated GET /users.
+router.get('/users-open', (req, res) => res.status(410).json({ message: 'This endpoint has been removed. Use GET /api/auth/users with authentication.' }));
 
 
 // Update user (SuperAdmin only)
@@ -870,7 +860,17 @@ router.put('/users/:id', authenticateToken, async (req, res) => {
     const { id } = req.params;
 
     // Prepare update; allow SuperAdmin to set password explicitly
-    const update = { ...req.body };
+    // Phase 2: explicit field whitelist (no mass assignment of token/security fields)
+    const UPDATABLE = ['username', 'email', 'firstName', 'lastName', 'phone', 'role', 'isActive', 'labId', 'allowedRoutes', 'permissions', 'password', 'department', 'designation'];
+    const update = {};
+    for (const k of UPDATABLE) if (req.body && Object.prototype.hasOwnProperty.call(req.body, k)) update[k] = req.body[k];
+    if (update.role !== undefined && (typeof update.role !== 'string' || !ROLE_NAME_PATTERN.test(update.role))) {
+      return res.status(400).json({ message: 'Invalid role name' });
+    }
+    if (update.password !== undefined) {
+      const pwErr = validateNewPassword(update.password);
+      if (pwErr) return res.status(400).json({ message: pwErr });
+    }
     const plainPassword = update.password ? String(update.password) : null;
     if (update.password) delete update.password; // we will set on doc to trigger hashing
 
@@ -1049,42 +1049,6 @@ router.post('/users/:id/profile-picture', authenticateToken, upload.single('imag
 
 
 
-// Safety re-register: Users list routes (in case earlier registration is skipped)
-router.get('/users', authenticateToken, async (req, res) => {
-  try {
-    if (!req.user || (req.user.role !== 'SuperAdmin' && req.user.role !== 'Admin')) {
-      return res.status(403).json({ message: 'Only SuperAdmin/Admin can view users' });
-    }
-    const users = await User.find({}).sort({ createdAt: -1 });
-    res.json({ users, total: users.length });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-});
-
-router.get('/users-open', async (req, res) => {
-  try {
-    const users = await User.find(
-      {},
-      'username email role firstName lastName phone isActive createdAt'
-    ).sort({ createdAt: -1 });
-    res.json({ users, total: users.length });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-});
-
-
-// Debug: list registered auth routes (temporary helper)
-router.get('/__routes', (req, res) => {
-  try {
-    const list = (router.stack || [])
-      .filter((l) => l.route)
-      .map((l) => ({ path: l.route.path, methods: Object.keys(l.route.methods) }));
-    res.json({ routes: list });
-  } catch (e) {
-    res.status(500).json({ error: e?.message || 'failed to list routes' });
-  }
-});
+// Phase 2: removed shadowed duplicate GET /users, public GET /users-open and debug GET /__routes (BUG-015).
 
 module.exports = router;

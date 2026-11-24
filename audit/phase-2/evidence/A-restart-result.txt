@@ -1,0 +1,3 @@
+RESTART: all password hashes + active flags identical
+login after restart: 200
+old default SuperAdmin@123: 401

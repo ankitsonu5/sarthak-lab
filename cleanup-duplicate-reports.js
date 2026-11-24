@@ -1,3 +1,4 @@
+require('dotenv').config();
 /**
  * Cleanup Script for Duplicate Pathology Reports
  * 
@@ -7,7 +8,7 @@
 
 const { MongoClient } = require('mongodb');
 
-const mongoUri = process.env.MONGODB_URI || 'mongodb+srv://HospitalManagementSystem:sarthak123@cluster0.vbwumpm.mongodb.net/hospital_management';
+const mongoUri = process.env.MONGODB_URI /* Phase 2: hardcoded Atlas URI removed */;
 const dbName = 'hospital_management';
 
 async function cleanupDuplicateReports() {

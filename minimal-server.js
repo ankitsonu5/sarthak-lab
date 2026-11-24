@@ -7,7 +7,14 @@ require('dotenv').config();
 const path = require('path');
 const fs = require('fs');
 
+// Phase 2 (BUG-033): fail closed when mandatory security configuration is missing
+const { assertSecurityConfig } = require('./back-end/security/config');
+assertSecurityConfig();
+const { sanitizeRequest } = require('./back-end/security/sanitize');
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+
 const app = express();
+app.disable('x-powered-by');
 // Allow overriding port from .env (defaults to 3000 to match Angular proxy)
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -22,6 +29,8 @@ app.use(cors());
 const BODY_LIMIT = process.env.BODY_LIMIT || '10mb';
 app.use(express.json({ limit: BODY_LIMIT }));
 app.use(express.urlencoded({ extended: true, limit: BODY_LIMIT }));
+// Phase 2 (BUG-003): strip MongoDB operator keys from request bodies/params (NoSQL injection defence)
+app.use(sanitizeRequest);
 
 // Serve static files for uploads
 app.use('/uploads', express.static('uploads'));
@@ -53,7 +62,8 @@ if (!staticRoot) {
 app.use(express.static(staticRoot));
 
 // Debug route to verify static root and file existence
-app.get('/__static-check', (req, res) => {
+app.get('/__static-check', (req, res, next) => {
+  if (IS_PRODUCTION) return next(); // Phase 2: debug endpoint disabled in production
   const sampleChunk = 'chunk-RQB2JUQQ.js';
   const exists = fs.existsSync(path.join(staticRoot, sampleChunk));
   res.json({ staticRoot, sampleChunk, exists, indexExists: fs.existsSync(path.join(staticRoot, 'index.html')) });
@@ -136,7 +146,8 @@ app.get('/api/health', (req, res) => {
 });
 
 // Test route
-app.get('/test', (req, res) => {
+app.get('/test', (req, res, next) => {
+  if (IS_PRODUCTION) return next(); // Phase 2: debug endpoint disabled in production
   console.log('🧪 Test route accessed');
   res.json({
     message: 'Test successful!',

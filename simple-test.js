@@ -1,8 +1,9 @@
+require('dotenv').config();
 console.log('🔍 Simple Test Starting...');
 
 const { MongoClient } = require('mongodb');
 
-const mongoUri = 'mongodb+srv://HospitalManagementSystem:sarthak123@cluster0.vbwumpm.mongodb.net/?retryWrites=true&w=majority&connectTimeoutMS=60000&socketTimeoutMS=60000&serverSelectionTimeoutMS=60000';
+const mongoUri = process.env.MONGODB_URI /* Phase 2: hardcoded Atlas URI removed */;
 
 async function simpleTest() {
   try {

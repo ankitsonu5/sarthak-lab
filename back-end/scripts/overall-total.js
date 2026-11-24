@@ -1,3 +1,4 @@
+require('dotenv').config();
 /* Read-only script: prints overall total revenue from PathologyInvoice (all-time)
  * Logic: sum final test-line totals (netAmount -> else amount/cost * quantity - discount)
  * Filters: paymentStatus in PAID/paid; status != CANCELLED
@@ -7,7 +8,7 @@ const path = require('path');
 const modelPath = path.join(__dirname, '..', 'models', 'PathologyInvoice');
 const PathologyInvoice = require(modelPath);
 
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://HospitalManagementSystem:sarthak123@cluster0.vbwumpm.mongodb.net/hospital_management?retryWrites=true&w=majority';
+const MONGODB_URI = process.env.MONGODB_URI /* Phase 2: hardcoded Atlas URI removed */;
 
 (async () => {
   try {

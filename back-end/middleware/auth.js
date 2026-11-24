@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 // const { query } = require('../config/postgres'); // ❌ Not using PostgreSQL - using MongoDB
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
+const { getJwtSecret } = require('../security/config'); // Phase 2 BUG-033: no fallback secret
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '24h';
 
 /**
@@ -17,7 +17,7 @@ const generateToken = (user, lab = null) => {
     subscriptionPlan: lab?.subscription_plan || null
   };
 
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: JWT_EXPIRES_IN });
 };
 
 /**
@@ -25,7 +25,7 @@ const generateToken = (user, lab = null) => {
  */
 const verifyToken = (token) => {
   try {
-    return jwt.verify(token, JWT_SECRET);
+    return jwt.verify(token, getJwtSecret());
   } catch (error) {
     return null;
   }

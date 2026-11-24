@@ -59,3 +59,15 @@ Thumbs.db
 # build outputs
 back-end/dist/
 dist/
+
+# ---- Phase 2 security: secrets and data must never be committed ----
+# NOTE: .env, mongodb-data/ and tmp_reports.json are still TRACKED from earlier commits.
+# Untracking them is an owner action (see audit/phase-2/CREDENTIAL_ROTATION_CHECKLIST.md),
+# because `git rm --cached` would delete these files on any server that deploys via `git pull`.
+.env
+.env.*
+!.env.example
+mongodb-data/
+tmp_*.json
+*.stackdump
+back-end/database/self-registrations.json

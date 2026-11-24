@@ -1,0 +1,3 @@
+[audit-preload] active: local DB only, email captured, external HTTP blocked
+❌ [security] JWT_SECRET is missing
+❌ [security] Startup aborted: mandatory security configuration missing.

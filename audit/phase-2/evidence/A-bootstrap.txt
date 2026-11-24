@@ -1,0 +1,12 @@
+## bootstrap without --confirm
+Refusing to run without --confirm
+exit=2
+## bootstrap weak password
+BOOTSTRAP_SUPERADMIN_PASSWORD must be at least 12 characters
+exit=2
+## bootstrap valid
+SuperAdmin created for super@p2.test. Store the password securely; it is not printed.
+exit=0
+## bootstrap again (must refuse)
+Refusing: 1 SuperAdmin account(s) already exist. No changes made.
+exit=3

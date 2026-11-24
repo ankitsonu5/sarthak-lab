@@ -4,43 +4,34 @@
 
 const { decrypt } = require('./secure');
 
-const nodemailer = require("nodemailer");
-
-// Transporter here
-const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  port: 587,
-  secure: false,
-  auth: {
-    user: "your@gmail.com",
-    pass: "your-app-password"
-  },
-  tls: {
-    rejectUnauthorized: false
-  }
-});
-
-// Function to send email
-async function sendRegistrationMail(req, res) {
-  const { labEmail, patientName } = req.body;
-
-  try {
-    await transporter.sendMail({
-      from: "your@gmail.com",
-      to: labEmail,
-      subject: "New Patient Registered",
-      text: `A new patient (${patientName}) has registered. Please collect sample.`
-    });
-
-    res.status(200).send({ message: "Mail sent!" });
-  } catch (error) {
-    console.log(error);
-    res.status(500).send({ error: "Email failed" });
-  }
+// Phase 2 (BUG-002): removed module-level placeholder Gmail transporter (it used placeholder
+// credentials and disabled TLS verification). All mail goes through sendEmail(), which uses only
+// DB-stored per-user SMTP settings or environment configuration.
+//
+// Outbound safety switch: OUTBOUND_EMAIL_MODE = live | disabled
+//   default: live only when NODE_ENV=production, otherwise disabled (nothing is sent; metadata logged).
+function outboundEmailMode() {
+  const m = String(process.env.OUTBOUND_EMAIL_MODE || '').toLowerCase();
+  if (m === 'live' || m === 'disabled') return m;
+  return process.env.NODE_ENV === 'production' ? 'live' : 'disabled';
 }
 
+// Legacy helper kept for API compatibility (not mounted on any route). Delegates to sendEmail().
+async function sendRegistrationMail(req, res) {
+  const { labEmail, patientName } = req.body || {};
+  const ok = await sendEmail({
+    to: labEmail,
+    subject: 'New Patient Registered',
+    text: `A new patient (${String(patientName || '').slice(0, 100)}) has registered. Please collect sample.`
+  });
+  return ok ? res.status(200).send({ message: 'Mail sent!' }) : res.status(500).send({ error: 'Email failed' });
+}
 
 async function sendEmail({ to, subject, text = '', html = '', fromUser = null }) {
+  if (outboundEmailMode() !== 'live') {
+    console.log('📭 Email suppressed (OUTBOUND_EMAIL_MODE=' + outboundEmailMode() + '): subject="' + String(subject || '').slice(0, 80) + '"');
+    return false;
+  }
   // 1) Try to require nodemailer at runtime so app doesn't crash if not installed
   let nodemailer;
   try {

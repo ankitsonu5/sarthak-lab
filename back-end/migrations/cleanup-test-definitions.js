@@ -1,8 +1,9 @@
+require('dotenv').config();
 const mongoose = require('mongoose');
 const TestDefinition = require('../models/TestDefinition');
 
 // Connect to MongoDB
-mongoose.connect('mongodb+srv://cluster0.vbwumpm.mongodb.net/hospital_management', {
+mongoose.connect(process.env.MONGODB_URI /* Phase 2: hardcoded Atlas URI removed */, {
   useNewUrlParser: true,
   useUnifiedTopology: true
 });
