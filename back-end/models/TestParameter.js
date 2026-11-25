@@ -88,4 +88,7 @@ testParameterSchema.index({ categoryId: 1 });
 testParameterSchema.index({ isActive: 1 });
 testParameterSchema.index({ sampleType: 1 });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+testParameterSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('TestParameter', testParameterSchema);

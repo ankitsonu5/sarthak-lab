@@ -160,4 +160,7 @@ patientSchema.index({ createdAt: -1 });
 patientSchema.index({ phone: 1 });
 
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+patientSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('Patient', patientSchema);

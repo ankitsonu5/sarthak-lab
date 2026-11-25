@@ -14,7 +14,13 @@ const crypto = require('crypto');
  * @desc    Register a new lab (public endpoint)
  * @access  Public
  */
-router.post('/register', async (req, res) => {
+// Phase 2: rate limit public lab registration (abuse / enumeration protection)
+const { rateLimit } = require('../security/rateLimit');
+const { recordLabAudit } = require('../utils/audit');
+const labRegisterLimiter = rateLimit({ name: 'lab-register', windowMs: 60 * 60 * 1000, max: 10 });
+const TRIAL_DAYS = Math.max(1, parseInt(process.env.LAB_TRIAL_DAYS || '10', 10) || 10);
+
+router.post('/register', labRegisterLimiter, async (req, res) => {
   try {
     const {
       labName,
@@ -62,14 +68,8 @@ router.post('/register', async (req, res) => {
     // Generate unique lab code
     const labCode = await Lab.generateLabCode();
 
-    // Calculate trial end date (10 days from now)
-    const trialEndsAt = new Date();
-    trialEndsAt.setDate(trialEndsAt.getDate() + 10);
-
-    // Calculate subscription end date (same as trial for now)
-    const subscriptionEndsAt = new Date(trialEndsAt);
-
-    // Create lab with auto-approval and active trial
+    // Phase 2 (BUG-018, owner decision): new laboratories require manual SuperAdmin approval.
+    // No trial runs while pending; the trial starts when the lab is approved.
     const lab = new Lab({
       labCode,
       labName,
@@ -81,11 +81,8 @@ router.post('/register', async (req, res) => {
       country: country || 'India',
       pincode,
       subscriptionPlan: 'trial',
-      subscriptionStatus: 'active', // Auto-activate trial
-      trialEndsAt,
-      subscriptionEndsAt,
-      approvalStatus: 'approved', // Auto-approve new registrations
-      approvedAt: new Date(),
+      subscriptionStatus: 'pending',
+      approvalStatus: 'pending',
       totalUsers: 1 // Will be created below
     });
 
@@ -167,12 +164,11 @@ router.post('/register', async (req, res) => {
 	      console.warn('📭 Lab admin invite email send skipped:', err?.message || err);
 	    }
 
-    console.log('✅ Lab registered successfully:', labCode);
-    console.log('🎉 Auto-approved with 10-day free trial');
+    console.log('✅ Lab registered (pending approval):', labCode);
 
 	    res.status(201).json({
 	      success: true,
-	      message: 'Lab registered successfully! Your 10-day free trial has started. A link has been emailed to the admin to create their password.',
+	      message: `Lab registered successfully and is pending approval by the platform administrator. A link has been emailed to the admin to create their password. Your ${TRIAL_DAYS}-day free trial starts when the lab is approved.`,
       lab: {
         id: lab._id,
         labCode: lab.labCode,
@@ -190,9 +186,8 @@ router.post('/register', async (req, res) => {
         role: adminUser.role
       },
       trial: {
-        duration: '10 days',
-        endsAt: lab.trialEndsAt,
-        daysRemaining: 10
+        duration: `${TRIAL_DAYS} days`,
+        startsOn: 'approval'
       }
     });
 
@@ -352,16 +347,22 @@ router.put('/labs/:id/approve', authenticateToken, async (req, res) => {
 
     const labId = req.params.id;
 
-    const lab = await Lab.findOneAndUpdate(
-      { _id: labId, approvalStatus: 'pending' },
-      {
-        approvalStatus: 'approved',
-        subscriptionStatus: 'active',
-        approvedBy: user.userId,
-        approvedAt: new Date()
-      },
-      { new: true }
-    );
+    // Phase 2 (BUG-018): the trial starts at approval. A lab that already has a paid plan keeps it.
+    const existing = await Lab.findOne({ _id: labId, approvalStatus: 'pending' });
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Lab not found or already processed' });
+    }
+    const set = { approvalStatus: 'approved', approvedBy: user._id, approvedAt: new Date() };
+    if (existing.subscriptionPlan === 'trial') {
+      const trialEndsAt = new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000);
+      Object.assign(set, { subscriptionStatus: 'active', trialEndsAt, subscriptionEndsAt: trialEndsAt, subscriptionStartedAt: new Date() });
+    }
+    const lab = await Lab.findOneAndUpdate({ _id: labId, approvalStatus: 'pending' }, { $set: set }, { new: true });
+    if (lab) {
+      await recordLabAudit({ req, labId: lab._id, action: 'APPROVE', meta: { labCode: lab.labCode, trialEndsAt: lab.trialEndsAt } });
+      try { await require('../utils/default-category-heads').ensureDefaultCategoryHeads(lab._id); }
+      catch (e) { console.warn('Default category heads not created for', lab.labCode, e.message); }
+    }
 
     if (!lab) {
       return res.status(404).json({
@@ -416,12 +417,13 @@ router.put('/labs/:id/reject', authenticateToken, async (req, res) => {
       { _id: labId, approvalStatus: 'pending' },
       {
         approvalStatus: 'rejected',
-        rejectionReason: reason || 'No reason provided',
-        approvedBy: user.userId,
+        rejectionReason: String(reason || 'No reason provided').slice(0, 1000),
+        approvedBy: user._id,
         approvedAt: new Date()
       },
       { new: true }
     );
+    if (lab) await recordLabAudit({ req, labId: lab._id, action: 'REJECT', meta: { labCode: lab.labCode, reason: lab.rejectionReason } });
 
     if (!lab) {
       return res.status(404).json({
@@ -454,6 +456,73 @@ router.put('/labs/:id/reject', authenticateToken, async (req, res) => {
   }
 });
 
+// ---------------------------------------------------------------------------------------------
+// Phase 2 (BUG-018): suspend / reactivate / module configuration (SuperAdmin only, audited)
+// ---------------------------------------------------------------------------------------------
+function requireSuperAdmin(req, res) {
+  if (!req.user || req.user.role !== 'SuperAdmin') {
+    res.status(403).json({ success: false, message: 'Access denied. Super Admin only.' });
+    return false;
+  }
+  return true;
+}
+
+router.put('/labs/:id/suspend', authenticateToken, async (req, res) => {
+  try {
+    if (!requireSuperAdmin(req, res)) return;
+    const reason = String((req.body && req.body.reason) || '').trim().slice(0, 1000);
+    if (!reason) return res.status(400).json({ success: false, message: 'A suspension reason is required' });
+    const lab = await Lab.findOneAndUpdate(
+      { _id: req.params.id, approvalStatus: 'approved' },
+      { $set: { approvalStatus: 'suspended', suspendedAt: new Date(), suspendedBy: req.user._id, suspensionReason: reason } },
+      { new: true }
+    );
+    if (!lab) return res.status(404).json({ success: false, message: 'Lab not found or not in approved state' });
+    await recordLabAudit({ req, labId: lab._id, action: 'SUSPEND', meta: { labCode: lab.labCode, reason } });
+    res.json({ success: true, message: 'Lab suspended', lab: { id: lab._id, labCode: lab.labCode, approvalStatus: lab.approvalStatus } });
+  } catch (error) {
+    console.error('❌ Error suspending lab:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to suspend lab' });
+  }
+});
+
+router.put('/labs/:id/reactivate', authenticateToken, async (req, res) => {
+  try {
+    if (!requireSuperAdmin(req, res)) return;
+    const lab = await Lab.findOneAndUpdate(
+      { _id: req.params.id, approvalStatus: 'suspended' },
+      { $set: { approvalStatus: 'approved' }, $unset: { suspendedAt: 1, suspendedBy: 1, suspensionReason: 1 } },
+      { new: true }
+    );
+    if (!lab) return res.status(404).json({ success: false, message: 'Lab not found or not suspended' });
+    await recordLabAudit({ req, labId: lab._id, action: 'REACTIVATE', meta: { labCode: lab.labCode } });
+    res.json({ success: true, message: 'Lab reactivated', lab: { id: lab._id, labCode: lab.labCode, approvalStatus: lab.approvalStatus } });
+  } catch (error) {
+    console.error('❌ Error reactivating lab:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to reactivate lab' });
+  }
+});
+
+router.put('/labs/:id/modules', authenticateToken, async (req, res) => {
+  try {
+    if (!requireSuperAdmin(req, res)) return;
+    const { ALL_MODULES } = require('../security/policy');
+    const mods = req.body && req.body.enabledModules;
+    if (!Array.isArray(mods) || mods.some((m) => typeof m !== 'string' || !ALL_MODULES.includes(m))) {
+      return res.status(400).json({ success: false, message: `enabledModules must be an array of: ${ALL_MODULES.join(', ')}` });
+    }
+    const enabledModules = Array.from(new Set(['pathology', ...mods]));
+    const before = await Lab.findById(req.params.id).select('enabledModules labCode').lean();
+    if (!before) return res.status(404).json({ success: false, message: 'Lab not found' });
+    await Lab.updateOne({ _id: req.params.id }, { $set: { enabledModules } });
+    await recordLabAudit({ req, labId: req.params.id, action: 'MODULES', diff: { enabledModules: { before: before.enabledModules || null, after: enabledModules } }, meta: { labCode: before.labCode } });
+    res.json({ success: true, message: 'Modules updated', enabledModules });
+  } catch (error) {
+    console.error('❌ Error updating lab modules:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to update modules' });
+  }
+});
+
 /**
  * @route   GET /api/lab-management/labs/:id
  * @desc    Get single lab profile (Super Admin only)
@@ -483,15 +552,18 @@ router.get('/labs/:id', authenticateToken, async (req, res) => {
 
     // Get usage stats
     // Note: Multi-tenant labId filtering will be added when models are updated
-    const totalUsers = await User.countDocuments({ labId: lab.labCode }).catch(() => 0);
-    const totalPatients = await Patient.countDocuments({}).catch(() => 0); // No labId field yet
-    const totalReports = await PathologyRegistration.countDocuments({}).catch(() => 0); // No labId field yet
+    // Phase 2 Stage B: aggregate counts only, filtered by THIS lab (previously counted every lab's records).
+    // SuperAdmin may count (platform statistics) but cannot read individual records (tenant plugin).
+    const totalUsers = await User.countDocuments({ labId: lab._id }).catch(() => 0);
+    const totalPatients = await Patient.countDocuments({ labId: lab._id }).catch(() => 0);
+    const totalReports = await PathologyRegistration.countDocuments({ labId: lab._id }).catch(() => 0);
 
     // Get monthly reports (current month)
     const startOfMonth = new Date();
     startOfMonth.setDate(1);
     startOfMonth.setHours(0, 0, 0, 0);
     const monthlyReports = await PathologyRegistration.countDocuments({
+      labId: lab._id,
       createdAt: { $gte: startOfMonth }
     }).catch(() => 0);
 

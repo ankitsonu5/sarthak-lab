@@ -107,8 +107,20 @@ const labSchema = new mongoose.Schema({
   // Approval
   approvalStatus: {
     type: String,
-    enum: ['pending', 'approved', 'rejected'],
+    // Phase 2 (BUG-018): manual approval; 'suspended' blocks all operational access (backend-enforced by authGate)
+    enum: ['pending', 'approved', 'rejected', 'suspended'],
     default: 'pending'
+  },
+  suspendedAt: { type: Date },
+  suspendedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  suspensionReason: { type: String },
+
+  // Phase 2 (Stage B): module configuration. Missing/empty => default pathology-only set
+  // (see back-end/security/policy.js DEFAULT_MODULES). 'hospital' (OPD/IPD/appointments/prescriptions)
+  // is hidden unless the platform administrator enables it for this lab.
+  enabledModules: {
+    type: [{ type: String, enum: ['pathology', 'inventory', 'reporting', 'hospital'] }],
+    default: undefined
   },
   approvedBy: {
     type: mongoose.Schema.Types.ObjectId,

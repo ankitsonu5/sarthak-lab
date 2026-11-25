@@ -19,5 +19,8 @@ const unitSchema = new mongoose.Schema({
   timestamps: true
 });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+unitSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'hybrid' });
+
 module.exports = mongoose.model('Unit', unitSchema);
 

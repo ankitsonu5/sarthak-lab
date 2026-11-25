@@ -198,4 +198,7 @@ pathologyTestSchema.pre('save', async function(next) {
   }
 });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+pathologyTestSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('PathologyTest', pathologyTestSchema);

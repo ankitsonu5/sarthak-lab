@@ -37,4 +37,7 @@ roomSchema.pre('save', function(next) {
   next();
 });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+roomSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('Room', roomSchema);

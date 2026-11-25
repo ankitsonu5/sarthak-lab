@@ -1,13 +1,221 @@
 {
- "BUG-001": {"status": "PARTIALLY FIXED", "verification": "STATIC+RUNTIME", "evidence": "grep: no credentialed MongoDB URI remains in tracked source except .env; A-16 (no fallback secret)", "files": "16 root/back-end scripts; .gitignore; .env.example", "notes": "Code side done. .env remains tracked and its values remain in git history: untracking + rotation + history purge are OWNER actions (CREDENTIAL_ROTATION_CHECKLIST.md). Release blocker until rotated."},
- "BUG-002": {"status": "FIXED", "sev2": "P3", "verification": "STATIC+RUNTIME", "evidence": "utils/mailer.js; mailer suppression check", "files": "back-end/utils/mailer.js", "notes": "CORRECTION: Phase 1 reported real Gmail credentials. Re-inspection shows placeholder values (your@gmail.com / your-app-password) - the Phase 1 redaction hid them and they were not verified. Real exposure: none. Dead placeholder transporter with TLS verification disabled removed; OUTBOUND_EMAIL_MODE kill-switch added. Severity corrected P0 -> P3."},
- "BUG-003": {"status": "FIXED", "verification": "RUNTIME", "evidence": "results-stageA.json A-01..A-10, A-20..A-23", "files": "back-end/security/tokens.js, sanitize.js, rateLimit.js; back-end/routes/auth.js; minimal-server.js"},
- "BUG-004": {"status": "FIXED", "verification": "RUNTIME", "evidence": "results-stageA.json A-11", "files": "back-end/routes/auth.js"},
- "BUG-015": {"status": "FIXED", "verification": "RUNTIME", "evidence": "results-stageA.json A-12", "files": "back-end/routes/auth.js; src/app/roles/services/roles.service.ts"},
- "BUG-016": {"status": "FIXED", "verification": "RUNTIME", "evidence": "evidence/A-restart-*.json/txt; A-bootstrap.txt; A-24", "files": "back-end/utils/ensure-default-users.js; back-end/scripts/bootstrap-superadmin.js", "notes": "Startup never creates/updates users. Environment separation documented; NODE_ENV=production is set globally in the owner's shell (observed) - owner action."},
- "BUG-017": {"status": "FIXED", "verification": "RUNTIME", "evidence": "results-stageA.json A-13, A-14-*, A-15", "files": "back-end/routes/auth.js; back-end/models/User.js"},
- "BUG-028": {"status": "FIXED", "verification": "RUNTIME", "evidence": "results-stageA.json A-02, A-09", "files": "back-end/security/tokens.js; back-end/models/User.js; back-end/routes/auth.js; back-end/routes/labManagement.js", "notes": "Outstanding pre-Phase-2 plaintext tokens become invalid on deploy (users must request a new link)."},
- "BUG-033": {"status": "FIXED", "verification": "RUNTIME", "evidence": "evidence/A-failclosed-jwt.txt; A-16, A-17", "files": "back-end/security/config.js; middlewares/auth.js; middleware/auth.js; routes/auth.js, lab-settings.js, smtp-settings.js; utils/secure.js; minimal-server.js"},
- "BUG-045": {"status": "FIXED", "verification": "RUNTIME", "evidence": "results-stageA.json A-24", "files": "back-end/utils/ensure-default-users.js"},
- "BUG-049": {"status": "PARTIALLY FIXED", "verification": "STATIC", "evidence": ".gitignore", "files": ".gitignore", "notes": "Prevention only. Untracking and purge are owner actions (see checklist). Release blocker."}
+ "BUG-001": {
+  "status": "PARTIALLY FIXED",
+  "verification": "STATIC+RUNTIME",
+  "evidence": "grep: no credentialed MongoDB URI remains in tracked source except .env; A-16 (no fallback secret)",
+  "files": "16 root/back-end scripts; .gitignore; .env.example",
+  "notes": "Code side done. .env remains tracked and its values remain in git history: untracking + rotation + history purge are OWNER actions (CREDENTIAL_ROTATION_CHECKLIST.md). Release blocker until rotated."
+ },
+ "BUG-002": {
+  "status": "FIXED",
+  "sev2": "P3",
+  "verification": "STATIC+RUNTIME",
+  "evidence": "utils/mailer.js; mailer suppression check",
+  "files": "back-end/utils/mailer.js",
+  "notes": "CORRECTION: Phase 1 reported real Gmail credentials. Re-inspection shows placeholder values (your@gmail.com / your-app-password) - the Phase 1 redaction hid them and they were not verified. Real exposure: none. Dead placeholder transporter with TLS verification disabled removed; OUTBOUND_EMAIL_MODE kill-switch added. Severity corrected P0 -> P3."
+ },
+ "BUG-003": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "results-stageA.json A-01..A-10, A-20..A-23",
+  "files": "back-end/security/tokens.js, sanitize.js, rateLimit.js; back-end/routes/auth.js; minimal-server.js"
+ },
+ "BUG-004": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "results-stageA.json A-11",
+  "files": "back-end/routes/auth.js"
+ },
+ "BUG-015": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "results-stageA.json A-12",
+  "files": "back-end/routes/auth.js; src/app/roles/services/roles.service.ts"
+ },
+ "BUG-016": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "evidence/A-restart-*.json/txt; A-bootstrap.txt; A-24",
+  "files": "back-end/utils/ensure-default-users.js; back-end/scripts/bootstrap-superadmin.js",
+  "notes": "Startup never creates/updates users. Environment separation documented; NODE_ENV=production is set globally in the owner's shell (observed) - owner action."
+ },
+ "BUG-017": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "results-stageA.json A-13, A-14-*, A-15",
+  "files": "back-end/routes/auth.js; back-end/models/User.js"
+ },
+ "BUG-028": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "results-stageA.json A-02, A-09",
+  "files": "back-end/security/tokens.js; back-end/models/User.js; back-end/routes/auth.js; back-end/routes/labManagement.js",
+  "notes": "Outstanding pre-Phase-2 plaintext tokens become invalid on deploy (users must request a new link)."
+ },
+ "BUG-033": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "evidence/A-failclosed-jwt.txt; A-16, A-17",
+  "files": "back-end/security/config.js; middlewares/auth.js; middleware/auth.js; routes/auth.js, lab-settings.js, smtp-settings.js; utils/secure.js; minimal-server.js"
+ },
+ "BUG-045": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "results-stageA.json A-24",
+  "files": "back-end/utils/ensure-default-users.js"
+ },
+ "BUG-049": {
+  "status": "PARTIALLY FIXED",
+  "verification": "STATIC",
+  "evidence": ".gitignore",
+  "files": ".gitignore",
+  "notes": "Prevention only. Untracking and purge are owner actions (see checklist). Release blocker."
+ },
+ "BUG-005": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "results-stageB-gate.json B-G-01 (anon 401 on all 243 protected endpoints); results-stageB-tenant.json B-T-06 (cross-lab PUT/DELETE patient => 404, DB unchanged); B-G-06 (Technician DELETE => 403)",
+  "files": "back-end/security/authGate.js, policy.js; minimal-server.js; back-end/security/tenantPlugin.js, context.js; 26 models + SelfRegistration",
+  "notes": "Patient delete restricted to LabAdmin/Admin (tracker decision). Delete audit trail beyond existing DeletedRecord: Stage F/BUG-046."
+ },
+ "BUG-006": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "B-G-01; B-T-02/03/06/07; stageB-plugin P-18, P-21",
+  "files": "back-end/security/authGate.js, policy.js; minimal-server.js; back-end/security/tenantCollection.js; back-end/routes/pathologyReports.js",
+  "notes": "Authentication + tenant scoping only. Report verification/approval lifecycle and the \"Electronically Verified\" stamp are Stage C (BUG-012) — NOT safe yet."
+ },
+ "BUG-007": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "B-T-03 (invoice/registration/report by Lab B receipt number => 404 or exists:false; no Lab B markers in any response)",
+  "files": "back-end/security/tenantPlugin.js, context.js; 26 models + SelfRegistration",
+  "notes": "Receipt/registration numbers are now per lab (B-T-01); lookups resolve within the caller lab only."
+ },
+ "BUG-008": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "B-T-04, B-T-06 (PUT/DELETE/batch/consume on Lab B item), B-T-08; P-M-InventoryItem, P-M-InventoryBatch",
+  "files": "back-end/security/tenantPlugin.js, context.js; 26 models + SelfRegistration; models/InventoryItem.js, InventoryBatch.js"
+ },
+ "BUG-009": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "B-G-01 (dashboard 401 anonymous); B-T-05 (per-lab totals equal per-lab DB counts)",
+  "files": "back-end/security/authGate.js, policy.js; minimal-server.js; back-end/security/tenantPlugin.js, context.js; 26 models + SelfRegistration"
+ },
+ "BUG-010": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "B-G-01, B-G-06 (Technician master writes => 403), B-T-00/04/06, P-16 (Units/TestCategories hybrid: global read-only + lab-own)",
+  "files": "back-end/security/authGate.js, policy.js; minimal-server.js; back-end/security/tenantPlugin.js, context.js; 26 models + SelfRegistration",
+  "notes": "Global vocabulary (Unit, TestCategory with labId null) is read-only for labs. Existing production master data has no labId: see BUG-051."
+ },
+ "BUG-014": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "results-stageB-selfreg.json B-S-07, B-S-08, B-S-09",
+  "files": "back-end/routes/selfRegistration.js; models/SelfRegistration.js"
+ },
+ "BUG-018": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "results-stageB-lifecycle.json B-L-01..10; B-ui-flow.json steps 01-04; B-G-07-C/D/E",
+  "files": "back-end/routes/labManagement.js, routes/auth.js (login), models/Lab.js, models/AuditLog.js, utils/audit.js, security/authGate.js",
+  "notes": "Owner decision applied: manual approval. Trial starts at approval (LAB_TRIAL_DAYS, default 10). Suspend (reason required) / reactivate endpoints; all audited. Frontend has no Suspend/Reactivate buttons yet (API only) - UI in Stage F/Phase 3."
+ },
+ "BUG-020": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "B-G-08 (expired lab: all 233 non-exempt protected endpoints => 403 SUBSCRIPTION_INACTIVE), B-L-08",
+  "files": "back-end/security/authGate.js, policy.js; minimal-server.js",
+  "notes": "Renewal (payments, plans) and account endpoints remain reachable. Payment flow itself is Stage D."
+ },
+ "BUG-022": {
+  "status": "PARTIALLY FIXED",
+  "verification": "STATIC+RUNTIME",
+  "evidence": "REPORTS_DB_NAME used by all report tests (lab_p2_reports)",
+  "files": "back-end/routes/pathologyReports.js",
+  "notes": "DB name configurable (default unchanged). Consolidation into the main DB is a data migration (Stage E, needs approval)."
+ },
+ "BUG-029": {
+  "status": "PARTIALLY FIXED",
+  "verification": "RUNTIME",
+  "evidence": "B-S-01..B-S-11 (Mongo storage, validation, duplicates, rate limit, tenant scoping; tracked file SHA-256 unchanged)",
+  "files": "back-end/routes/selfRegistration.js; models/SelfRegistration.js; security/policy.js",
+  "notes": "New submissions never touch the Git-tracked file. Migration of the records already in that file: dry-run + approval in Stage E. Untracking/purging the file is an owner action (BUG-049)."
+ },
+ "BUG-031": {
+  "status": "PARTIALLY FIXED",
+  "verification": "RUNTIME",
+  "evidence": "B-T-01, P-06, P-20 (per-lab counters and per-lab compound unique indexes on a fresh DB)",
+  "files": "back-end/security/tenantPlugin.js, context.js; 26 models + SelfRegistration",
+  "notes": "Existing production DBs keep their old global unique indexes; they must be replaced by the per-lab ones in an approved migration (BUG-051 / Stage E)."
+ },
+ "BUG-032": {
+  "status": "PARTIALLY FIXED",
+  "verification": "RUNTIME",
+  "evidence": "B-G-06, B-R-01..B-R-03, B-A-01",
+  "files": "back-end/security/policy.js, authGate.js",
+  "notes": "Destructive actions verified: a custom role granted every page cannot delete any record, reset counters, read audit logs, manage users/roles/modules or suspend labs (23 actions, all 403); built-in non-admin roles likewise. All DELETEs in lab areas are LabAdmin/Admin only; page grants authorise only create/edit of master data and result entry. Full per-page permission mapping for every endpoint remains Stage F."
+ },
+ "BUG-034": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "B-U-01..B-U-06, B-T-11, B-UI-FLOW 19b",
+  "files": "back-end/security/upload.js, media.js; routes/auth.js (login cookie, /logout), doctors.js, lab-settings.js; minimal-server.js; src/app/core/services/auth.ts",
+  "notes": "Raster images only, size limit, random names, nosniff. /uploads is no longer static: HttpOnly SameSite=Strict media cookie (path=/uploads) or Bearer required; file served only if referenced by a record of the caller lab (doctor photos) or a same-lab user (profile pictures; SuperAdmin may view user pictures). Anonymous 401, other lab/SuperAdmin doctor photos 404, traversal 404, deactivated user 401, logout clears cookie."
+ },
+ "BUG-050": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "B-R-04; B-G-05 (no 5xx)",
+  "files": "back-end/models/CategoryHead.js",
+  "notes": "findByCategory implemented (tenant-scoped exact match on legacy category type or name); unknown type returns [] instead of 500."
+ },
+ "BUG-051": {
+  "status": "OPEN",
+  "verification": "RUNTIME (synthetic only)",
+  "evidence": "results-stageB-migration.json M-01..M-11; BUG-051_MIGRATION_RUNBOOK.md",
+  "files": "back-end/scripts/migrate-tenant-labid.js",
+  "notes": "PRODUCTION DEPLOYMENT BLOCKER. Migration script with dry run, journaled apply and rollback prepared and verified on synthetic local data only. Remains OPEN until the real migration is approved, executed against a verified backup and verified."
+ },
+ "BUG-052": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "B-ui-crawl.json superadmin /reception/search-patient -> /unauthorized",
+  "files": "src/app/app-routing-module.ts",
+  "notes": "Laboratory routes (reception, billing, cash-receipt, reporting) guarded with ModuleGuard (SuperAdmin -> /unauthorized); SuperAdmin removed from cash-receipt roles."
+ },
+ "BUG-053": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "B-L-04b; B-ui-crawl.json (cash-receipt pages)",
+  "files": "back-end/utils/default-category-heads.js; routes/labManagement.js; routes/categoryHeads.js"
+ },
+ "BUG-054": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "B-G-05 (no 5xx), P-21",
+  "files": "back-end/security/tenantCollection.js; routes/pathologyReports.js"
+ },
+ "BUG-055": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "B-ui-flow.json step 04/05 (no 403 on settings/me/lab)",
+  "files": "back-end/security/policy.js"
+ },
+ "BUG-056": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "B-S-05",
+  "files": "back-end/routes/selfRegistration.js"
+ },
+ "BUG-057": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "B-TLS-01",
+  "files": "back-end/security/config.js; .env.example",
+  "notes": "The variable was found in this development session environment (not in Windows user/machine variables, shell profiles, VS Code settings or the repository). Owner action: make sure no server or service definition sets it."
+ }
 }

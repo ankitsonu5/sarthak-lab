@@ -1,0 +1,30 @@
+Model,Collection,Tenant mode,find/findOne (own only),findById cross-lab,countDocuments,distinct,aggregate,updateOne cross-lab matched,updateMany matched (own),deleteOne cross-lab deleted,bulkWrite cross-lab deleted,SuperAdmin read,SuperAdmin count,No context,API-level coverage,Result
+Appointment,appointments,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,model-level (P-M-*),PASS
+AuditLog,auditlogs,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,"B-T-04, B-L-04..09",PASS
+CategoryHead,categoryheads,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,"B-T-02/03, B-L-04b",PASS
+Counter,counters,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,B-T-01/04,PASS
+DeletedRecord,deletedrecords,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,model-level (P-M-*),PASS
+Department,departments,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,B-T-02/03,PASS
+Doctor,doctors,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,"B-T-02/03/06, B-U-01",PASS
+DoctorRoomDirectory,doctorroomdirectories,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,model-level (P-M-*),PASS
+InventoryBatch,inventorybatches,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,B-T-06/08,PASS
+InventoryItem,inventoryitems,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,B-T-02/03/06/07,PASS
+PathologyBooking,pathologybookings,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,model-level (P-M-*),PASS
+PathologyInvoice,pathologyinvoices,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,B-T-02/03/04/06,PASS
+PathologyRegistration,pathologyregistration,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,B-T-02/03/06/08,PASS
+PathologyTest,pathologytests,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,model-level (P-M-*),PASS
+Patient,patients,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,B-T-02/03/06/07,PASS
+PatientTestEntry,patienttestentries,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,model-level (P-M-*),PASS
+Prefix,prefixes,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,B-T-00/04,PASS
+Prescription,prescriptions,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,model-level (P-M-*),PASS
+Report,reports,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,model-level (P-M-*),PASS
+Room,rooms,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,B-H-01/02,PASS
+SelfRegistration,selfregistrations,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,B-S-01..09,PASS
+ServiceHead,serviceheads,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,B-T-00/04,PASS
+TestCategory,testcategories,hybrid,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,B-T-00/04,PASS
+TestDefinition,testdefinitions,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,B-T-02/03/06,PASS
+TestParameter,testparameters,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,model-level only (no API route),PASS
+TestReferenceRange,testreferenceranges,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,model-level only (no API route),PASS
+TestTemplate,testtemplates,tenant,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,model-level (P-M-*),PASS
+Unit,units,hybrid,true,blocked,1,1,1,0,1,0,0,PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED,1,TENANT_CONTEXT_MISSING,P-16,PASS
+(raw) reports,reports (REPORTS_DB_NAME),tenant (wrapper),true,blocked,1,-,1,0,-,0,-,denied,allowed,TENANT_CONTEXT_MISSING,"P-18, P-21, B-T-02/03/06/07",PASS

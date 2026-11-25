@@ -211,4 +211,7 @@ pathologyRegistrationSchema.index({ 'patient.registrationNumber': 1 });
 pathologyRegistrationSchema.index({ bookingDate: 1 });
 pathologyRegistrationSchema.index({ status: 1 });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+pathologyRegistrationSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('PathologyRegistration', pathologyRegistrationSchema, 'pathologyregistration');

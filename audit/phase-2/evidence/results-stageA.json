@@ -1,6 +1,6 @@
 {
   "suite": "stageA",
-  "ranAt": "2026-11-24T08:45:44.911Z",
+  "ranAt": "2026-11-25T07:15:32.802Z",
   "results": [
     {
       "id": "A-01",
@@ -118,7 +118,7 @@
       "bug": "BUG-015",
       "title": "public /users-open and /__routes removed (Phase 1 TC-AUTH-017)",
       "expected": "410 / 404, no user data",
-      "actual": "users-open=410 __routes=404",
+      "actual": "users-open=410 __routes=401",
       "status": "PASS",
       "evidence": ""
     },
@@ -128,7 +128,7 @@
       "bug": "BUG-017",
       "title": "GET /users never returns token/password material",
       "expected": "no passwordResetToken/password fields",
-      "actual": "200 users=8 containsTokenField=false containsPassword=false",
+      "actual": "200 users=7 containsTokenField=false containsPassword=false",
       "status": "PASS",
       "evidence": ""
     },
@@ -178,7 +178,7 @@
       "bug": "BUG-033",
       "title": "token forged with former hardcoded fallback secret rejected",
       "expected": "403",
-      "actual": "403,403,403",
+      "actual": "401,401,401",
       "status": "PASS",
       "evidence": ""
     },
@@ -188,7 +188,7 @@
       "bug": "BUG-033",
       "title": "expired and tampered tokens rejected",
       "expected": "401/403",
-      "actual": "expired=403 tampered=403",
+      "actual": "expired=401 tampered=401",
       "status": "PASS",
       "evidence": ""
     },

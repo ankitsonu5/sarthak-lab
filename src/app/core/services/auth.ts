@@ -130,6 +130,8 @@ export class Auth {
   }
 
   logout(): void {
+    // Phase 2 (BUG-034): clear the HttpOnly media-session cookie used for private /uploads images
+    this.http.post(`${this.apiUrl}/logout`, {}).subscribe({ error: () => {} });
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     this.currentUserSubject.next(null);

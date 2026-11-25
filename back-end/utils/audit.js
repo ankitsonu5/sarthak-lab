@@ -61,5 +61,27 @@ async function recordAudit({ req, entityType, entityId, action, beforeDoc, after
   }
 }
 
-module.exports = { recordAudit, buildDiff };
+/**
+ * Phase 2: audit record for a platform (SuperAdmin) or system action that concerns one laboratory.
+ * Written under that lab's labId so the lab's own audit trail shows platform actions on its account.
+ */
+async function recordLabAudit({ req, labId, entityType = 'Lab', entityId, action, meta, diff }) {
+  try {
+    const { runAsSystem } = require('../security/context');
+    await runAsSystem(() => AuditLog.create({
+      labId,
+      entityType,
+      entityId: String(entityId || labId || ''),
+      action,
+      by: actorFromReq(req || {}),
+      diff: diff || {},
+      meta: { ...(meta || {}), host: os.hostname() },
+      at: new Date(),
+    }), 'platform-audit');
+  } catch (e) {
+    console.warn('⚠️ Lab audit record failed:', e?.message);
+  }
+}
+
+module.exports = { recordAudit, recordLabAudit, buildDiff };
 

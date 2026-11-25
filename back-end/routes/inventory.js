@@ -142,6 +142,10 @@ router.post('/consume', async (req, res) => {
     const { itemId, quantity, batchId } = req.body;
     if (!itemId || !quantity || Number(quantity) <= 0) return res.status(400).json({ success: false, message: 'itemId and positive quantity required' });
 
+    // Phase 2 Stage B: the item must exist in the caller's lab (tenant-scoped lookup)
+    const item = await InventoryItem.findById(itemId).select('_id').lean();
+    if (!item) return res.status(404).json({ success: false, message: 'Item not found' });
+
     let remaining = Number(quantity);
     const consumption = [];
 

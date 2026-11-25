@@ -17,5 +17,8 @@ inventoryItemSchema.index({ name: 1 }, { unique: false });
 inventoryItemSchema.index({ type: 1 });
 inventoryItemSchema.index({ isActive: 1 });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+inventoryItemSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('InventoryItem', inventoryItemSchema);
 

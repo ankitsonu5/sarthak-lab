@@ -38,5 +38,8 @@ prefixSchema.pre('findOneAndUpdate', function(next) {
 
 prefixSchema.index({ name: 1 }, { unique: true });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+prefixSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('Prefix', prefixSchema);
 

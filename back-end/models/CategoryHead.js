@@ -63,4 +63,16 @@ categoryHeadSchema.statics.findAll = function() {
   return this.find({}).sort({ createdAt: -1 });
 };
 
+// Phase 2 (BUG-050): used by GET /api/category-heads/category/:categoryType but never defined (500 at baseline).
+// Matches the legacy `category` type (present on older documents / sent by the UI) or the category name.
+// Exact, case-insensitive match on a bounded string; tenant-scoped by the plugin.
+categoryHeadSchema.statics.findByCategory = function (categoryType) {
+  const t = String(categoryType || '').trim().toUpperCase().slice(0, 50);
+  if (!t) return this.find({ _id: null });
+  return this.find({ $or: [{ category: t }, { categoryName: t }] }).sort({ categoryName: 1 });
+};
+
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+categoryHeadSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('CategoryHead', categoryHeadSchema);

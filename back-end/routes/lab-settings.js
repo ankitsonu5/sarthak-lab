@@ -40,6 +40,11 @@ router.post('/me/lab', requireAuth, async (req, res) => {
     }
 
     const incoming = req.body?.lab || req.body || {};
+    // Phase 2 (BUG-034): logo/signature must be raster image data URLs (no SVG/HTML payloads)
+    const { isSafeImageDataUrl } = require('../security/upload');
+    if (!isSafeImageDataUrl(incoming.logoDataUrl) || !isSafeImageDataUrl(incoming.signatureDataUrl)) {
+      return res.status(400).json({ message: 'Logo and signature must be PNG, JPG, WEBP or GIF images (max 2 MB)' });
+    }
 
     // Basic sanitize and shape
     const now = new Date();

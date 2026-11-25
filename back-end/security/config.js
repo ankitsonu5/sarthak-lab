@@ -31,6 +31,14 @@ function assertSecurityConfig({ exitOnError = true } = {}) {
   }
   if (!process.env.MONGODB_URI) problems.push('MONGODB_URI is missing');
 
+  // Phase 2 (Stage B closure): TLS certificate verification must never be disabled globally.
+  // NODE_TLS_REJECT_UNAUTHORIZED=0 makes every outbound TLS connection (SMTP, payment gateway, Atlas)
+  // accept forged certificates. Production refuses to start; elsewhere verification is re-enabled for this
+  // process unless ALLOW_INSECURE_TLS=true is set explicitly for local debugging.
+  const tls = enforceTlsVerification();
+  if (tls.problem) problems.push(tls.problem);
+  if (tls.warning) warnings.push(tls.warning);
+
   warnings.forEach(w => console.warn('⚠️  [security] ' + w));
   if (problems.length) {
     problems.forEach(p => console.error('❌ [security] ' + p));
@@ -42,4 +50,16 @@ function assertSecurityConfig({ exitOnError = true } = {}) {
   return { problems, warnings };
 }
 
-module.exports = { getJwtSecret, getJwtExpiry, assertSecurityConfig, MIN_SECRET_LENGTH };
+function enforceTlsVerification(env = process.env) {
+  if (env.NODE_TLS_REJECT_UNAUTHORIZED !== '0') return {};
+  if (env.NODE_ENV === 'production') {
+    return { problem: 'NODE_TLS_REJECT_UNAUTHORIZED=0 (TLS certificate verification disabled) is not allowed in production' };
+  }
+  if (env.ALLOW_INSECURE_TLS === 'true') {
+    return { warning: 'TLS certificate verification is DISABLED (NODE_TLS_REJECT_UNAUTHORIZED=0, ALLOW_INSECURE_TLS=true). Local debugging only.' };
+  }
+  env.NODE_TLS_REJECT_UNAUTHORIZED = '1'; // Node reads this per connection: verification is restored for this process
+  return { warning: 'NODE_TLS_REJECT_UNAUTHORIZED=0 was set in the environment; TLS certificate verification has been re-enabled for this process. Remove the variable from the environment.' };
+}
+
+module.exports = { getJwtSecret, getJwtExpiry, assertSecurityConfig, enforceTlsVerification, MIN_SECRET_LENGTH };

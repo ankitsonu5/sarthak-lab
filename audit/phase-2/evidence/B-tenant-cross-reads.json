@@ -1,0 +1,215 @@
+{
+ "bMarkers": [
+  "bp2t949196",
+  "6b068b1145b658ecd33348f8",
+  "6b068b2637dfc2173e08a22d",
+  "6b068b2637dfc2173e08a286",
+  "6b068b2637dfc2173e08a297",
+  "6b068b260d082a2d41d187ca",
+  "6b068b2637dfc2173e08a25c",
+  "6b068b2637dfc2173e08a23f",
+  "6b068b2637dfc2173e08a237",
+  "6b068b2637dfc2173e08a24d",
+  "6b068b2637dfc2173e08a26a"
+ ],
+ "ownOk": [
+  {
+   "label": "patient by id",
+   "path": "/api/patients/6b068b2537dfc2173e08a1c8",
+   "status": 200,
+   "ownDataReturned": true
+  },
+  {
+   "label": "patient by registration no",
+   "path": "/api/patients/registration/1",
+   "status": 200,
+   "ownDataReturned": true
+  },
+  {
+   "label": "invoice by receipt",
+   "path": "/api/pathology-invoice/receipt/1",
+   "status": 200,
+   "ownDataReturned": true
+  },
+  {
+   "label": "invoice linked by receipt",
+   "path": "/api/pathology-invoice/receipt/1/linked",
+   "status": 200,
+   "ownDataReturned": false
+  },
+  {
+   "label": "registration by receipt",
+   "path": "/api/pathology-registration/receipt/1",
+   "status": 200,
+   "ownDataReturned": true
+  },
+  {
+   "label": "registration check-receipt",
+   "path": "/api/pathology-registration/check-receipt/1",
+   "status": 200,
+   "ownDataReturned": false
+  },
+  {
+   "label": "report by id",
+   "path": "/api/pathology-reports/6b068b260d082a2d41d187c9",
+   "status": 200,
+   "ownDataReturned": true
+  },
+  {
+   "label": "report by receipt",
+   "path": "/api/pathology-reports/by-receipt/1",
+   "status": 200,
+   "ownDataReturned": true
+  },
+  {
+   "label": "report exists",
+   "path": "/api/pathology-reports/exists?receiptNo=1",
+   "status": 200,
+   "ownDataReturned": false
+  },
+  {
+   "label": "test definition by id",
+   "path": "/api/pathology-master/test-definitions/6b068b2637dfc2173e08a1f7",
+   "status": 200,
+   "ownDataReturned": true
+  },
+  {
+   "label": "doctor by id",
+   "path": "/api/doctors/6b068b2637dfc2173e08a1da",
+   "status": 200,
+   "ownDataReturned": true
+  },
+  {
+   "label": "department by id",
+   "path": "/api/departments/6b068b2537dfc2173e08a1d2",
+   "status": 200,
+   "ownDataReturned": true
+  },
+  {
+   "label": "category head by id",
+   "path": "/api/category-heads/6b068b2637dfc2173e08a1e8",
+   "status": 200,
+   "ownDataReturned": true
+  },
+  {
+   "label": "inventory batches of item",
+   "path": "/api/inventory/items/6b068b2637dfc2173e08a205/batches",
+   "status": 200,
+   "ownDataReturned": false
+  }
+ ],
+ "crossRes": [
+  {
+   "label": "patient by id",
+   "path": "/api/patients/6b068b2637dfc2173e08a22d",
+   "status": 404,
+   "leaked": false,
+   "markers": [],
+   "body": "{\"success\":false,\"message\":\"Patient not found\"}"
+  },
+  {
+   "label": "patient by registration no",
+   "path": "/api/patients/registration/1",
+   "status": 200,
+   "leaked": false,
+   "markers": [],
+   "body": "{\"success\":true,\"patient\":{\"_id\":\"6b068b2537dfc2173e08a1c8\",\"patientId\":\"PAT000001\",\"registrationNumber\":1,\"firstName\":\"Synthap2t949196\",\"lastName\":\"Testpatient\",\"age\":30,\"gender\":\"Female\",\"contact\":\""
+  },
+  {
+   "label": "invoice by receipt",
+   "path": "/api/pathology-invoice/receipt/2",
+   "status": 404,
+   "leaked": false,
+   "markers": [],
+   "body": "{\"success\":false,\"message\":\"Pathology invoice not found for receipt number\",\"availableReceipts\":[1]}"
+  },
+  {
+   "label": "invoice linked by receipt",
+   "path": "/api/pathology-invoice/receipt/2/linked",
+   "status": 200,
+   "leaked": false,
+   "markers": [],
+   "body": "{\"linked\":false}"
+  },
+  {
+   "label": "registration by receipt",
+   "path": "/api/pathology-registration/receipt/2",
+   "status": 404,
+   "leaked": false,
+   "markers": [],
+   "body": "{\"success\":false,\"message\":\"Pathology registration not found for receipt: 2\",\"availableReceipts\":[1],\"searchedFor\":{\"original\":\"2\",\"numeric\":2,\"type\":\"string\"}}"
+  },
+  {
+   "label": "registration check-receipt",
+   "path": "/api/pathology-registration/check-receipt/2",
+   "status": 200,
+   "leaked": false,
+   "markers": [],
+   "body": "{\"success\":true,\"exists\":false,\"receiptNumber\":2}"
+  },
+  {
+   "label": "report by id",
+   "path": "/api/pathology-reports/6b068b260d082a2d41d187ca",
+   "status": 404,
+   "leaked": false,
+   "markers": [],
+   "body": "{\"success\":false,\"message\":\"Pathology report not found\"}"
+  },
+  {
+   "label": "report by receipt",
+   "path": "/api/pathology-reports/by-receipt/2",
+   "status": 404,
+   "leaked": false,
+   "markers": [],
+   "body": "{\"success\":false,\"message\":\"No reports found for this receipt number\"}"
+  },
+  {
+   "label": "report exists",
+   "path": "/api/pathology-reports/exists?receiptNo=2",
+   "status": 200,
+   "leaked": false,
+   "markers": [],
+   "body": "{\"success\":true,\"exists\":false}"
+  },
+  {
+   "label": "test definition by id",
+   "path": "/api/pathology-master/test-definitions/6b068b2637dfc2173e08a25c",
+   "status": 404,
+   "leaked": false,
+   "markers": [],
+   "body": "{\"success\":false,\"message\":\"Test definition not found\"}"
+  },
+  {
+   "label": "doctor by id",
+   "path": "/api/doctors/6b068b2637dfc2173e08a23f",
+   "status": 404,
+   "leaked": false,
+   "markers": [],
+   "body": "{\"message\":\"Doctor not found\"}"
+  },
+  {
+   "label": "department by id",
+   "path": "/api/departments/6b068b2637dfc2173e08a237",
+   "status": 404,
+   "leaked": false,
+   "markers": [],
+   "body": "{\"message\":\"Department not found\"}"
+  },
+  {
+   "label": "category head by id",
+   "path": "/api/category-heads/6b068b2637dfc2173e08a24d",
+   "status": 404,
+   "leaked": false,
+   "markers": [],
+   "body": "{\"message\":\"Category head not found\"}"
+  },
+  {
+   "label": "inventory batches of item",
+   "path": "/api/inventory/items/6b068b2637dfc2173e08a26a/batches",
+   "status": 200,
+   "leaked": false,
+   "markers": [],
+   "body": "{\"success\":true,\"batches\":[]}"
+  }
+ ]
+}

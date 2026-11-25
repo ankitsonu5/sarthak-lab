@@ -908,7 +908,7 @@ router.put('/receipt/:receiptNumber/cash-edit', async (req, res) => {
     try {
       const candidates = [receiptNumber];
       if (!Number.isNaN(numericReceipt)) candidates.push(numericReceipt);
-      const found = await mongoose.connection.db.collection('reports').findOne({
+      const found = await require('../security/tenantCollection').tenantRawCollection('reports').findOne({
         reportType: 'pathology',
         $or: [ { receiptNo: { $in: candidates } }, { receiptNumber: { $in: candidates } } ]
       }, { projection: { _id: 1 } });
@@ -987,7 +987,7 @@ router.delete('/receipt/:receiptNumber', async (req, res) => {
     try {
       const candidates = [receiptNumber];
       if (!Number.isNaN(numericReceipt)) candidates.push(numericReceipt);
-      const found = await mongoose.connection.db.collection('reports').findOne(
+      const found = await require('../security/tenantCollection').tenantRawCollection('reports').findOne(
         {
           reportType: 'pathology',
           $or: [

@@ -7,15 +7,20 @@ require('dotenv').config();
 // MongoDB connection string
 const mongoUri = process.env.MONGODB_URI;
 if (!mongoUri) { throw new Error('MONGODB_URI environment variable is required'); }
-const dbName = 'hospital_management';
+// Phase 2 (BUG-022): database name is configurable. Default unchanged so existing deployments keep
+// reading the reports they already have; consolidation into the main DB is a migration (needs approval).
+const dbName = process.env.REPORTS_DB_NAME || 'hospital_management';
+const { wrapDb } = require('../security/tenantCollection');
 
-let db;
+let db;     // tenant-scoped wrapper (Phase 2 Stage B): every query is filtered by the caller's labId
+let rawDb;  // native handle, used only for index management
 
 // Connect to MongoDB
 MongoClient.connect(mongoUri)
   .then(async client => {
     console.log('✅ Connected to MongoDB for Pathology Reports');
-    db = client.db(dbName);
+    rawDb = client.db(dbName);
+    db = wrapDb(rawDb, ObjectId);
 
     // ⚡ Ensure high-impact indexes for fast queries (idempotent)
     try {
@@ -25,7 +30,9 @@ MongoClient.connect(mongoUri)
         { key: { reportType: 1, receiptNumber: 1 }, name: 'reportType_receiptNumber' },
         { key: { reportType: 1, labYearlyNo: 1 }, name: 'reportType_labYearlyNo' },
         { key: { reportType: 1, reportDate: 1 }, name: 'reportType_reportDate' },
-        { key: { reportType: 1, 'patientData.fullName': 1 }, name: 'reportType_patientFullName' }
+        { key: { reportType: 1, 'patientData.fullName': 1 }, name: 'reportType_patientFullName' },
+        { key: { labId: 1, reportType: 1, createdAt: -1 }, name: 'labId_reportType_createdAt' },
+        { key: { labId: 1, receiptNo: 1 }, name: 'labId_receiptNo' }
       ]);
       await db.collection('pathologyinvoices').createIndexes([
         { key: { receiptNumber: 1 }, name: 'receiptNumber' }
@@ -452,7 +459,7 @@ router.post('/', async (req, res) => {
         break; // success
       } catch (e) {
         if (e && e.code === 11000) {
-          const key = (e && e.keyPattern && Object.keys(e.keyPattern)[0]) || '';
+          const key = (e && e.keyPattern && Object.keys(e.keyPattern).find((k) => k !== 'labId')) || '';
           const msg = (e && e.message ? e.message.toLowerCase() : '');
           const isReceiptDup = key === 'receiptNo' || msg.includes('receiptno') || msg.includes('receipt_number') || msg.includes('receiptnumber');
           const isReportIdDup = key === 'reportId' || msg.includes('reportid');

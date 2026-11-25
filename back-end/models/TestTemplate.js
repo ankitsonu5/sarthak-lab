@@ -71,4 +71,7 @@ testTemplateSchema.index({ name: 1 });
 testTemplateSchema.index({ category: 1 });
 testTemplateSchema.index({ isActive: 1 });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+testTemplateSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('TestTemplate', testTemplateSchema);

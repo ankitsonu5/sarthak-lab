@@ -1,0 +1,126 @@
+[
+  {
+    "n": "Counter",
+    "mode": "tenant"
+  },
+  {
+    "n": "Appointment",
+    "mode": "tenant"
+  },
+  {
+    "n": "AuditLog",
+    "mode": "tenant"
+  },
+  {
+    "n": "CategoryHead",
+    "mode": "tenant"
+  },
+  {
+    "n": "DeletedRecord",
+    "mode": "tenant"
+  },
+  {
+    "n": "Department",
+    "mode": "tenant"
+  },
+  {
+    "n": "Doctor",
+    "mode": "tenant"
+  },
+  {
+    "n": "DoctorRoomDirectory",
+    "mode": "tenant"
+  },
+  {
+    "n": "InventoryBatch",
+    "mode": "tenant"
+  },
+  {
+    "n": "InventoryItem",
+    "mode": "tenant"
+  },
+  {
+    "n": "Lab",
+    "mode": null
+  },
+  {
+    "n": "PathologyBooking",
+    "mode": "tenant"
+  },
+  {
+    "n": "PathologyInvoice",
+    "mode": "tenant"
+  },
+  {
+    "n": "PathologyRegistration",
+    "mode": "tenant"
+  },
+  {
+    "n": "PathologyTest",
+    "mode": "tenant"
+  },
+  {
+    "n": "Patient",
+    "mode": "tenant"
+  },
+  {
+    "n": "PatientTestEntry",
+    "mode": "tenant"
+  },
+  {
+    "n": "Prefix",
+    "mode": "tenant"
+  },
+  {
+    "n": "Prescription",
+    "mode": "tenant"
+  },
+  {
+    "n": "Report",
+    "mode": "tenant"
+  },
+  {
+    "n": "Room",
+    "mode": "tenant"
+  },
+  {
+    "n": "SelfRegistration",
+    "mode": "tenant"
+  },
+  {
+    "n": "ServiceHead",
+    "mode": "tenant"
+  },
+  {
+    "n": "SubscriptionPlan",
+    "mode": null
+  },
+  {
+    "n": "TestCategory",
+    "mode": "hybrid"
+  },
+  {
+    "n": "TestDefinition",
+    "mode": "tenant"
+  },
+  {
+    "n": "TestParameter",
+    "mode": "tenant"
+  },
+  {
+    "n": "TestReferenceRange",
+    "mode": "tenant"
+  },
+  {
+    "n": "TestTemplate",
+    "mode": "tenant"
+  },
+  {
+    "n": "Unit",
+    "mode": "hybrid"
+  },
+  {
+    "n": "User",
+    "mode": null
+  }
+]

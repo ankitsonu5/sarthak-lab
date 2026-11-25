@@ -5,7 +5,9 @@ const mongoose = require('mongoose');
 const auditLogSchema = new mongoose.Schema({
   entityType: { type: String, required: true },           // e.g. 'Patient', 'Appointment', 'PathologyInvoice'
   entityId:   { type: String, required: true, index: true }, // Store as string for mixed ObjectId/UHID/receipt
-  action:     { type: String, enum: ['CREATE','UPDATE','DELETE'], required: true },
+  // Phase 2: platform and clinical workflow actions added (approval, suspension, subscription, report lifecycle)
+  action:     { type: String, enum: ['CREATE','UPDATE','DELETE','APPROVE','REJECT','SUSPEND','REACTIVATE','MODULES',
+                                     'SUBSCRIPTION','PAYMENT','SUBMIT','VERIFY','RELEASE','AMEND','REOPEN'], required: true },
 
   // Minimal actor info (if available)
   by: {
@@ -24,6 +26,9 @@ const auditLogSchema = new mongoose.Schema({
 
 // Helpful compound index for common queries
 auditLogSchema.index({ entityType: 1, entityId: 1, at: -1 });
+
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+auditLogSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
 
 module.exports = mongoose.model('AuditLog', auditLogSchema);
 

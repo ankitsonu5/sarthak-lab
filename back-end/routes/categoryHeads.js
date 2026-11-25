@@ -73,8 +73,20 @@ router.post('/', async (req, res) => {
       categoryHeadData.categoryName = categoryHeadData.categoryName.toUpperCase();
     }
     
-    const categoryHead = new CategoryHead(categoryHeadData);
-    await categoryHead.save();
+    // Phase 2: categoryId is generated from the lab's highest existing id; parallel creates (the cash-receipt
+    // screen creates its defaults concurrently) can collide on the per-lab unique index. Retry with a fresh id.
+    let categoryHead;
+    for (let attempt = 1; ; attempt++) {
+      categoryHead = new CategoryHead(categoryHeadData);
+      try {
+        await categoryHead.save();
+        break;
+      } catch (e) {
+        const idClash = e && e.code === 11000 && e.keyPattern && e.keyPattern.categoryId;
+        if (!idClash || attempt >= 8) throw e;
+        await new Promise((r) => setTimeout(r, 20 + Math.floor(Math.random() * 80)));
+      }
+    }
     
     console.log('Category head created successfully:', categoryHead.categoryId);
     res.status(201).json({
@@ -85,7 +97,7 @@ router.post('/', async (req, res) => {
     console.error('Error creating category head:', error);
     
     if (error.code === 11000) {
-      const field = Object.keys(error.keyPattern)[0];
+      const field = (Object.keys(error.keyPattern || {}).find((k) => k !== 'labId') || 'field');
       return res.status(400).json({ 
         message: `${field} already exists` 
       });
@@ -137,7 +149,7 @@ router.put('/:id', async (req, res) => {
     console.error('Error updating category head:', error);
     
     if (error.code === 11000) {
-      const field = Object.keys(error.keyPattern)[0];
+      const field = (Object.keys(error.keyPattern || {}).find((k) => k !== 'labId') || 'field');
       return res.status(400).json({ 
         message: `${field} already exists` 
       });

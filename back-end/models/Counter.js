@@ -15,4 +15,7 @@ const counterSchema = new mongoose.Schema({
   timestamps: true
 });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+counterSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('Counter', counterSchema);

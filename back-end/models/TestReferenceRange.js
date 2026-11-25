@@ -180,4 +180,7 @@ testReferenceRangeSchema.methods.getValueStatus = function(value) {
   }
 };
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+testReferenceRangeSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('TestReferenceRange', testReferenceRangeSchema);

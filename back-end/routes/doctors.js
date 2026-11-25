@@ -23,24 +23,8 @@ const storage = multer.diskStorage({
   }
 });
 
-const upload = multer({
-  storage: storage,
-  limits: {
-    fileSize: 5 * 1024 * 1024 // 5MB limit
-  },
-  fileFilter: function (req, file, cb) {
-    // Allow common image types including WEBP
-    const allowedTypes = /jpeg|jpg|png|gif|webp|svg/;
-    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = allowedTypes.test(file.mimetype.toLowerCase());
-
-    if (mimetype && extname) {
-      return cb(null, true);
-    } else {
-      cb(new Error('Only image files are allowed (jpg, jpeg, png, gif, webp, svg)'));
-    }
-  }
-});
+// Phase 2 (BUG-034): raster images only (SVG removed: served from app origin => stored XSS), 2 MB, server-chosen extension
+const upload = require('../security/upload').imageUpload({ dir: 'uploads/doctors', prefix: 'doctor' });
 
 // Public routes (no authentication required)
 
@@ -339,7 +323,7 @@ router.post('/', upload.single('image'), async (req, res) => {
     }
 
     if (error.code === 11000) {
-      const field = Object.keys(error.keyPattern)[0];
+      const field = (Object.keys(error.keyPattern || {}).find((k) => k !== 'labId') || 'field');
       res.status(400).json({
         message: `Doctor with this ${field} already exists`
       });
@@ -357,7 +341,7 @@ router.post('/', upload.single('image'), async (req, res) => {
 });
 
 // Update doctor
-router.put('/:id', authorizeRoles('Admin'), upload.single('image'), async (req, res) => {
+router.put('/:id', /* Phase 2: role enforced by authGate (LabAdmin/Admin or /setup/doctors page grant); legacy Admin-only check blocked LabAdmin */ upload.single('image'), async (req, res) => {
   try {
     console.log('Updating doctor with ID:', req.params.id);
     console.log('Update data:', req.body);
@@ -419,7 +403,7 @@ router.put('/:id', authorizeRoles('Admin'), upload.single('image'), async (req, 
     }
 
     if (error.code === 11000) {
-      const field = Object.keys(error.keyPattern)[0];
+      const field = (Object.keys(error.keyPattern || {}).find((k) => k !== 'labId') || 'field');
       res.status(400).json({
         message: `Doctor with this ${field} already exists`
       });
@@ -437,7 +421,7 @@ router.put('/:id', authorizeRoles('Admin'), upload.single('image'), async (req, 
 });
 
 // Delete doctor
-router.delete('/:id', authorizeRoles('Admin'), async (req, res) => {
+router.delete('/:id', /* Phase 2: role enforced by authGate (LabAdmin/Admin or /setup/doctors page grant); legacy Admin-only check blocked LabAdmin */ async (req, res) => {
   try {
     console.log('🗑️ DELETE DOCTOR API - ID:', req.params.id);
 
@@ -463,7 +447,7 @@ router.delete('/:id', authorizeRoles('Admin'), async (req, res) => {
 });
 
 // Toggle doctor active status
-router.patch('/:id/toggle-status', authorizeRoles('Admin'), async (req, res) => {
+router.patch('/:id/toggle-status', /* Phase 2: role enforced by authGate (LabAdmin/Admin or /setup/doctors page grant); legacy Admin-only check blocked LabAdmin */ async (req, res) => {
   try {
     const doctor = await Doctor.findById(req.params.id);
 

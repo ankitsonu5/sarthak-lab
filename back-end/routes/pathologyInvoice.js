@@ -1095,7 +1095,7 @@ router.put('/:id', async (req, res) => {
     try {
       const rec = invoice.receiptNumber;
       const candidates = [rec, String(rec)];
-      const found = await mongoose.connection.db.collection('reports').findOne({
+      const found = await require('../security/tenantCollection').tenantRawCollection('reports').findOne({
         reportType: 'pathology',
         $or: [ { receiptNo: { $in: candidates } }, { receiptNumber: { $in: candidates } } ]
       }, { projection: { _id: 1 } });

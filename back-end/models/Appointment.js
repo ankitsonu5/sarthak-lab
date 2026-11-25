@@ -189,4 +189,7 @@ appointmentSchema.index({ patient: 1, appointmentDay: 1 }, { unique: true, parti
 appointmentSchema.index({ createdAt: 1 });
 appointmentSchema.index({ createdAt: 1, status: 1 });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+appointmentSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('Appointment', appointmentSchema);

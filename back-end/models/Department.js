@@ -62,4 +62,7 @@ departmentSchema.index({ name: 1 });
 departmentSchema.index({ code: 1 });
 departmentSchema.index({ isActive: 1 });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+departmentSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('Department', departmentSchema);

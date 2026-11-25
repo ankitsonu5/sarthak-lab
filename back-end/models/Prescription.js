@@ -150,4 +150,7 @@ prescriptionSchema.index({ doctor: 1, prescribedDate: -1 });
 prescriptionSchema.index({ status: 1 });
 prescriptionSchema.index({ validUntil: 1 });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+prescriptionSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('Prescription', prescriptionSchema);

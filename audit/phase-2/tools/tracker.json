@@ -394,5 +394,101 @@
   "actual": "tmp_reports.json (50 reports with names, phones, addresses, Aadhaar fields) and mongodb-data/ (207 MB WiredTiger files) are tracked",
   "source": "tmp_reports.json; mongodb-data/",
   "scope": ".gitignore rules added. Untracking/history purge is an owner action (would delete files on servers that deploy via git pull); listed in CREDENTIAL_ROTATION_CHECKLIST.md"
+ },
+ {
+  "id": "BUG-050",
+  "sev": "P3",
+  "module": "Setup / Category heads",
+  "title": "GET /api/category-heads/category/:categoryType returns 500 (CategoryHead.findByCategory is not defined)",
+  "class": "Approved for implementation",
+  "stage": "F",
+  "scope": "Pre-existing at tag phase2-baseline; endpoint unused by UI",
+  "expected": "200 list",
+  "actual": "500 TypeError",
+  "source": "back-end/routes/categoryHeads.js:183"
+ },
+ {
+  "id": "BUG-051",
+  "sev": "P0",
+  "module": "Data migration / Multi-tenancy",
+  "title": "DEPLOYMENT BLOCKER: existing production records have no labId and become invisible after Stage B; legacy global unique indexes conflict with per-lab numbering",
+  "class": "Requires business decision",
+  "stage": "E",
+  "scope": "labId backfill + index migration with dry run; needs owner approval and lab-ownership mapping for existing data",
+  "expected": "existing data visible to its owning lab after deploy",
+  "actual": "tenant filter {labId} excludes documents without labId (fail-closed by design)",
+  "source": "back-end/security/tenantPlugin.js"
+ },
+ {
+  "id": "BUG-052",
+  "sev": "P3",
+  "module": "Frontend / Routing",
+  "title": "SuperAdmin can open /reception/search-patient (no frontend role guard); page loads empty because the API denies data",
+  "class": "Approved for implementation",
+  "stage": "F",
+  "scope": "Frontend guard only; backend already denies (403 PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED)",
+  "expected": "redirect to /unauthorized",
+  "actual": "empty page + console 403",
+  "source": "src/app/app-routing-module.ts (/reception)"
+ },
+ {
+  "id": "BUG-053",
+  "sev": "P2",
+  "module": "Billing / Category heads",
+  "title": "Cash-receipt screen creates default category heads from the browser in parallel (id race) and non-admin roles cannot create them in a new lab",
+  "class": "Approved for implementation",
+  "stage": "B",
+  "scope": "Seed defaults server-side at lab approval; retry on categoryId collision",
+  "expected": "billing usable by receptionists in a new lab",
+  "actual": "Stage B run: 403 for receptionist / 400 duplicates for admin",
+  "source": "src/app/setup/category-heads/services/category-head.service.ts:198"
+ },
+ {
+  "id": "BUG-054",
+  "sev": "P1",
+  "module": "Reports (Stage B regression)",
+  "title": "Stage B regression found during testing: raw report wrapper used a BSON ObjectId from a different driver version => 500 on all report reads",
+  "class": "Approved for implementation",
+  "stage": "B",
+  "scope": "Wrapper builds labId with the owning driver ObjectId",
+  "expected": "report endpoints work",
+  "actual": "500 BSONVersionError (fixed before completion)",
+  "source": "back-end/security/tenantCollection.js"
+ },
+ {
+  "id": "BUG-055",
+  "sev": "P2",
+  "module": "SuperAdmin UI (Stage B regression)",
+  "title": "Stage B regression found during testing: SuperAdmin shell call GET /api/settings/me/lab (own user settings) was denied",
+  "class": "Approved for implementation",
+  "stage": "B",
+  "scope": "Allow the caller-own settings endpoint for SuperAdmin",
+  "expected": "200",
+  "actual": "403 (fixed before completion)",
+  "source": "back-end/security/policy.js"
+ },
+ {
+  "id": "BUG-056",
+  "sev": "P3",
+  "module": "Self-registration",
+  "title": "Self-registration stored \"[object Object]\" when an object was sent for a text field",
+  "class": "Approved for implementation",
+  "stage": "B",
+  "scope": "Accept only string/number field values",
+  "expected": "400",
+  "actual": "200 stored (fixed)",
+  "source": "back-end/routes/selfRegistration.js"
+ },
+ {
+  "id": "BUG-057",
+  "sev": "P1",
+  "module": "Configuration / TLS",
+  "title": "TLS certificate verification disabled via NODE_TLS_REJECT_UNAUTHORIZED=0 in the runtime environment was accepted silently",
+  "class": "Approved for implementation",
+  "stage": "B",
+  "scope": "Startup refuses it in production; re-enables verification elsewhere unless ALLOW_INSECURE_TLS=true",
+  "expected": "TLS verification always on in production",
+  "actual": "variable set in the development session environment (not in the repository)",
+  "source": "back-end/security/config.js"
  }
 ]

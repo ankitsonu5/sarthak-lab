@@ -4,6 +4,7 @@ import { AuthGuard } from './core/guards/auth.guard';
 import { RoleDashboardGuard } from './core/guards/role-dashboard.guard';
 import { RoleGuard } from './core/guards/role.guard';
 import { SubscriptionGuard } from './core/guards/subscription.guard';
+import { ModuleGuard } from './core/guards/module.guard';
 import { UnauthorizedComponent } from './shared/components/unauthorized.component';
 import { ProtectedLayoutComponent } from './core/protected-layout.component';
 import { PathologyDashboardComponent } from './pathology/pathology-dashboard/pathology-dashboard.component';
@@ -50,17 +51,22 @@ const routes: Routes = [
 	      {
 	        path: 'appointments',
 	        loadChildren: () => import('./appointments/appointments-module').then(m => m.AppointmentsModule),
-	        canActivate: [SubscriptionGuard]
+	        // Phase 2: legacy hospital (OPD) module — only for labs with the 'hospital' module enabled
+	        canActivate: [SubscriptionGuard, ModuleGuard],
+	        data: { module: 'hospital' }
 	      },
 	      {
 	        path: 'billing',
 	        loadChildren: () => import('./billing/billing-module').then(m => m.BillingModule),
-	        canActivate: [SubscriptionGuard]
+	        // Phase 2 (BUG-052): laboratory screens are not available to the platform administrator
+	        canActivate: [SubscriptionGuard, ModuleGuard],
+	        data: { module: 'pathology' }
 	      },
 	      {
 	        path: 'reception',
 	        loadChildren: () => import('./reception/reception.module').then(m => m.ReceptionModule),
-	        canActivate: [SubscriptionGuard]
+	        canActivate: [SubscriptionGuard, ModuleGuard],
+	        data: { module: 'pathology' }
 	      },
       {
         path: 'setup',
@@ -78,8 +84,8 @@ const routes: Routes = [
       {
         path: 'cash-receipt',
         loadChildren: () => import('./cash-receipt/cash-receipt.module').then(m => m.CashReceiptModule),
-	        canActivate: [RoleGuard, SubscriptionGuard],
-        data: { roles: ['Admin', 'SuperAdmin', 'Pathology', 'LabAdmin', 'Receptionist'] }
+	        canActivate: [RoleGuard, SubscriptionGuard, ModuleGuard],
+        data: { roles: ['Admin', 'Pathology', 'LabAdmin', 'Receptionist'], module: 'pathology' }
       },
       {
         path: 'pathology-module',
@@ -96,12 +102,14 @@ const routes: Routes = [
       {
         path: 'reporting',
 	        loadChildren: () => import('./reporting/reporting.module').then(m => m.ReportingModule),
-	        canActivate: [SubscriptionGuard]
+	        canActivate: [SubscriptionGuard, ModuleGuard],
+	        data: { module: 'pathology' }
       },
       {
         path: 'inventory',
 	        loadChildren: () => import('./inventory/inventory.module').then(m => m.InventoryModule),
-	        canActivate: [SubscriptionGuard]
+	        canActivate: [SubscriptionGuard, ModuleGuard],
+	        data: { module: 'inventory' }
       },
       {
         path: 'profile',

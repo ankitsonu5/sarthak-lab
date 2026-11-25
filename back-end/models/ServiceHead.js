@@ -65,6 +65,9 @@ serviceHeadSchema.statics.searchTests = function(categoryId, searchTerm) {
   return this.find(query).populate('category', 'categoryName categoryId').sort({ testName: 1 });
 };
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+serviceHeadSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 const ServiceHead = mongoose.model('ServiceHead', serviceHeadSchema);
 
 module.exports = ServiceHead;

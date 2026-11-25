@@ -268,4 +268,7 @@ pathologyBookingSchema.methods.calculateExpectedReportDate = function() {
   return reportDate;
 };
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+pathologyBookingSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('PathologyBooking', pathologyBookingSchema);

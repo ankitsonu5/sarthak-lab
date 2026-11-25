@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, HostListener, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { enabledModulesOf } from '../guards/module.guard';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router, NavigationEnd } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -374,8 +375,16 @@ export class Sidebar implements OnInit, OnDestroy {
           .map(s => ({ ...s, children: s.children.filter((c: any) => !ADMIN_ONLY_PREFIXES.some(p => c.route === p || c.route.startsWith(p + '/'))) }))
           .filter(s => s.children.length > 0);
 
+    // Phase 2 (Stage B): hide routes of modules not enabled for this lab (backend enforces the same rule)
+    const mods = enabledModulesOf(this.currentUser);
+    const MODULE_ROUTES: Record<string, string> = { '/appointments': 'hospital', '/inventory': 'inventory' };
+    const moduleOf = (route: string) => Object.keys(MODULE_ROUTES).find(p => route === p || route.startsWith(p + '/'));
+    const moduleFiltered = roleFiltered
+      .map(s => ({ ...s, children: s.children.filter((c: any) => { const m = moduleOf(c.route); return !m || mods.includes(MODULE_ROUTES[m]); }) }))
+      .filter(s => s.children.length > 0);
+
     // Unified sidebar for all roles; allowedRoutes will trim items per user
-    this.sidebarSections = applyAllowedRoutes(roleFiltered);
+    this.sidebarSections = applyAllowedRoutes(moduleFiltered);
     return;
   }
 

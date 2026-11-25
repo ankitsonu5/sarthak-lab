@@ -1,0 +1,137 @@
+[
+ {
+  "name": "A patient",
+  "status": 201,
+  "data": "{\"success\":true,\"message\":\"Patient registered successfully in MongoDB\",\"patient\":{\"_id\":\"6b068b2537dfc2173e08a1c8\",\"patientId\":\"PAT000001\",\"registrationNumber\":1,\"firstName\":\"Synthap2t949196\",\"lastName\":\"Testpatient\",\"age\":30,\"ageIn\":\"Years\",\"gender\":\"Female\",\"phone\":\"9100000001\",\"address\":{\"street\""
+ },
+ {
+  "name": "A department",
+  "status": 201,
+  "data": "{\"name\":\"DeptAP2T949196\",\"_id\":\"6b068b2537dfc2173e08a1d2\",\"createdAt\":\"2026-11-25T07:15:49.986Z\",\"updatedAt\":\"2026-11-25T07:15:49.986Z\",\"labId\":\"6b068b1045b658ecd33348b9\",\"departmentId\":\"DEP00001\",\"__v\":0}"
+ },
+ {
+  "name": "A doctor",
+  "status": 201,
+  "data": "{\"message\":\"Doctor registered successfully\",\"doctor\":{\"name\":\"Dr Synth AP2T949196\",\"fee\":100,\"email\":\"dr-a-p2t949196@p2.test\",\"phone\":\"9190950008\",\"dateOfBirth\":null,\"age\":null,\"gender\":\"Male\",\"specialization\":\"Pathology\",\"qualification\":null,\"experience\":null,\"department\":{\"_id\":\"6b068b2537dfc2173e"
+ },
+ {
+  "name": "A room",
+  "status": 403,
+  "data": "{\"success\":false,\"code\":\"MODULE_DISABLED\",\"message\":\"The 'hospital' module is not enabled for this laboratory.\"}"
+ },
+ {
+  "name": "A category",
+  "status": 201,
+  "data": "{\"success\":true,\"message\":\"Test category created successfully\",\"category\":{\"name\":\"CATAP2T949196\",\"_id\":\"6b068b2637dfc2173e08a1e3\",\"labId\":\"6b068b1045b658ecd33348b9\",\"createdAt\":\"2026-11-25T07:15:50.056Z\",\"updatedAt\":\"2026-11-25T07:15:50.056Z\",\"categoryId\":\"CAT00001\",\"__v\":0}}"
+ },
+ {
+  "name": "A category-head",
+  "status": 201,
+  "data": "{\"message\":\"Category head created successfully\",\"categoryHead\":{\"categoryName\":\"CHAP2T949196\",\"_id\":\"6b068b2637dfc2173e08a1e8\",\"createdAt\":\"2026-11-25T07:15:50.075Z\",\"updatedAt\":\"2026-11-25T07:15:50.077Z\",\"labId\":\"6b068b1045b658ecd33348b9\",\"categoryId\":\"CAT00014\",\"__v\":0}}"
+ },
+ {
+  "name": "A service-head",
+  "status": 201,
+  "data": "{\"success\":true,\"message\":\"Service head created successfully\",\"data\":{\"_id\":\"6b068b2637dfc2173e08a1ed\",\"testName\":\"SVCAP2T949196\",\"price\":\"150\",\"category\":{\"_id\":\"6b068b2637dfc2173e08a1e8\",\"categoryName\":\"CHAP2T949196\",\"categoryId\":\"CAT00014\"},\"formattedPrice\":\"₹150\"}}"
+ },
+ {
+  "name": "A test-definition",
+  "status": 201,
+  "data": "{\"success\":true,\"message\":\"Test definition created successfully\",\"testDefinition\":{\"_id\":\"6b068b2637dfc2173e08a1f7\",\"name\":\"TESTAP2T949196\",\"shortName\":{\"_id\":\"6b068b2637dfc2173e08a1ed\",\"testName\":\"SVCAP2T949196\",\"price\":\"150\"},\"category\":{\"_id\":\"6b068b2637dfc2173e08a1e3\",\"name\":\"CATAP2T949196\",\"cat"
+ },
+ {
+  "name": "A prefix",
+  "status": 201,
+  "data": "{\"success\":true,\"prefix\":{\"name\":\"PfxAP2T949196\",\"gender\":\"Other\",\"isActive\":true,\"_id\":\"6b068b2637dfc2173e08a200\",\"createdAt\":\"2026-11-25T07:15:50.147Z\",\"updatedAt\":\"2026-11-25T07:15:50.148Z\",\"labId\":\"6b068b1045b658ecd33348b9\",\"__v\":0}}"
+ },
+ {
+  "name": "A inventory",
+  "status": 201,
+  "data": "{\"success\":true,\"item\":{\"name\":\"INVAP2T949196\",\"type\":\"Reagent\",\"category\":\"\",\"unit\":\"pcs\",\"minStock\":0,\"description\":\"\",\"isActive\":true,\"_id\":\"6b068b2637dfc2173e08a205\",\"labId\":\"6b068b1045b658ecd33348b9\",\"createdAt\":\"2026-11-25T07:15:50.170Z\",\"updatedAt\":\"2026-11-25T07:15:50.170Z\",\"__v\":0}}"
+ },
+ {
+  "name": "A invoice",
+  "status": 201,
+  "data": "{\"success\":true,\"message\":\"Pathology invoice created successfully\",\"invoice\":{\"receiptNumber\":1,\"invoiceNumber\":\"INV1\",\"bookingId\":\"PB1\",\"totalAmount\":100,\"paymentDate\":\"2026-11-25T07:15:50.263Z\",\"_id\":\"6b068b2637dfc2173e08a213\"}}"
+ },
+ {
+  "name": "A registration",
+  "status": 201,
+  "data": "{\"success\":true,\"message\":\"Pathology registration created successfully with complete data\",\"registration\":{\"receiptNumber\":1,\"yearNumber\":1,\"todayNumber\":1,\"totalAmount\":0,\"registrationDate\":\"2026-11-25T07:15:50.297Z\",\"patient\":{\"patientId\":\"PAT000001\",\"registrationNumber\":\"1\",\"name\":\"SynthAP2T94919"
+ },
+ {
+  "name": "A report",
+  "status": 201,
+  "data": "{\"success\":true,\"message\":\"Pathology report created successfully\",\"reportId\":\"RPT000001\",\"data\":{\"reportId\":\"RPT000001\",\"receiptNo\":\"1\",\"registrationNo\":\"\",\"registrationRef\":\"\",\"invoiceRef\":\"\",\"labYearlyNo\":\"\",\"labDailyNo\":\"\",\"labNumber\":\"\",\"roomNo\":\"\",\"patientType\":\"OPD\",\"patientData\":{\"firstName\":"
+ },
+ {
+  "name": "B patient",
+  "status": 201,
+  "data": "{\"success\":true,\"message\":\"Patient registered successfully in MongoDB\",\"patient\":{\"_id\":\"6b068b2637dfc2173e08a22d\",\"patientId\":\"PAT000001\",\"registrationNumber\":1,\"firstName\":\"Synthbp2t949196\",\"lastName\":\"Testpatient\",\"age\":30,\"ageIn\":\"Years\",\"gender\":\"Female\",\"phone\":\"9100000002\",\"address\":{\"street\""
+ },
+ {
+  "name": "B department",
+  "status": 201,
+  "data": "{\"name\":\"DeptBP2T949196\",\"_id\":\"6b068b2637dfc2173e08a237\",\"createdAt\":\"2026-11-25T07:15:50.469Z\",\"updatedAt\":\"2026-11-25T07:15:50.470Z\",\"labId\":\"6b068b1145b658ecd33348f8\",\"departmentId\":\"DEP00001\",\"__v\":0}"
+ },
+ {
+  "name": "B doctor",
+  "status": 201,
+  "data": "{\"message\":\"Doctor registered successfully\",\"doctor\":{\"name\":\"Dr Synth BP2T949196\",\"fee\":100,\"email\":\"dr-b-p2t949196@p2.test\",\"phone\":\"9290950490\",\"dateOfBirth\":null,\"age\":null,\"gender\":\"Male\",\"specialization\":\"Pathology\",\"qualification\":null,\"experience\":null,\"department\":{\"_id\":\"6b068b2637dfc2173e"
+ },
+ {
+  "name": "B room",
+  "status": 403,
+  "data": "{\"success\":false,\"code\":\"MODULE_DISABLED\",\"message\":\"The 'hospital' module is not enabled for this laboratory.\"}"
+ },
+ {
+  "name": "B category",
+  "status": 201,
+  "data": "{\"success\":true,\"message\":\"Test category created successfully\",\"category\":{\"name\":\"CATBP2T949196\",\"_id\":\"6b068b2637dfc2173e08a248\",\"labId\":\"6b068b1145b658ecd33348f8\",\"createdAt\":\"2026-11-25T07:15:50.533Z\",\"updatedAt\":\"2026-11-25T07:15:50.533Z\",\"categoryId\":\"CAT00001\",\"__v\":0}}"
+ },
+ {
+  "name": "B category-head",
+  "status": 201,
+  "data": "{\"message\":\"Category head created successfully\",\"categoryHead\":{\"categoryName\":\"CHBP2T949196\",\"_id\":\"6b068b2637dfc2173e08a24d\",\"createdAt\":\"2026-11-25T07:15:50.555Z\",\"updatedAt\":\"2026-11-25T07:15:50.557Z\",\"labId\":\"6b068b1145b658ecd33348f8\",\"categoryId\":\"CAT00014\",\"__v\":0}}"
+ },
+ {
+  "name": "B service-head",
+  "status": 201,
+  "data": "{\"success\":true,\"message\":\"Service head created successfully\",\"data\":{\"_id\":\"6b068b2637dfc2173e08a252\",\"testName\":\"SVCBP2T949196\",\"price\":\"150\",\"category\":{\"_id\":\"6b068b2637dfc2173e08a24d\",\"categoryName\":\"CHBP2T949196\",\"categoryId\":\"CAT00014\"},\"formattedPrice\":\"₹150\"}}"
+ },
+ {
+  "name": "B test-definition",
+  "status": 201,
+  "data": "{\"success\":true,\"message\":\"Test definition created successfully\",\"testDefinition\":{\"_id\":\"6b068b2637dfc2173e08a25c\",\"name\":\"TESTBP2T949196\",\"shortName\":{\"_id\":\"6b068b2637dfc2173e08a252\",\"testName\":\"SVCBP2T949196\",\"price\":\"150\"},\"category\":{\"_id\":\"6b068b2637dfc2173e08a248\",\"name\":\"CATBP2T949196\",\"cat"
+ },
+ {
+  "name": "B prefix",
+  "status": 201,
+  "data": "{\"success\":true,\"prefix\":{\"name\":\"PfxBP2T949196\",\"gender\":\"Other\",\"isActive\":true,\"_id\":\"6b068b2637dfc2173e08a265\",\"createdAt\":\"2026-11-25T07:15:50.625Z\",\"updatedAt\":\"2026-11-25T07:15:50.625Z\",\"labId\":\"6b068b1145b658ecd33348f8\",\"__v\":0}}"
+ },
+ {
+  "name": "B inventory",
+  "status": 201,
+  "data": "{\"success\":true,\"item\":{\"name\":\"INVBP2T949196\",\"type\":\"Reagent\",\"category\":\"\",\"unit\":\"pcs\",\"minStock\":0,\"description\":\"\",\"isActive\":true,\"_id\":\"6b068b2637dfc2173e08a26a\",\"labId\":\"6b068b1145b658ecd33348f8\",\"createdAt\":\"2026-11-25T07:15:50.652Z\",\"updatedAt\":\"2026-11-25T07:15:50.652Z\",\"__v\":0}}"
+ },
+ {
+  "name": "B extra invoice",
+  "status": 201,
+  "data": "{\"success\":true,\"message\":\"Pathology invoice created successfully\",\"invoice\":{\"receiptNumber\":1,\"invoiceNumber\":\"INV1\",\"bookingId\":\"PB1\",\"totalAmount\":10,\"paymentDate\":\"2026-11-25T07:15:50.723Z\",\"_id\":\"6b068b2637dfc2173e08a277\"}}"
+ },
+ {
+  "name": "B invoice",
+  "status": 201,
+  "data": "{\"success\":true,\"message\":\"Pathology invoice created successfully\",\"invoice\":{\"receiptNumber\":2,\"invoiceNumber\":\"INV2\",\"bookingId\":\"PB2\",\"totalAmount\":100,\"paymentDate\":\"2026-11-25T07:15:50.801Z\",\"_id\":\"6b068b2637dfc2173e08a286\"}}"
+ },
+ {
+  "name": "B registration",
+  "status": 201,
+  "data": "{\"success\":true,\"message\":\"Pathology registration created successfully with complete data\",\"registration\":{\"receiptNumber\":2,\"yearNumber\":1,\"todayNumber\":1,\"totalAmount\":0,\"registrationDate\":\"2026-11-25T07:15:50.835Z\",\"patient\":{\"patientId\":\"PAT000001\",\"registrationNumber\":\"1\",\"name\":\"SynthBP2T94919"
+ },
+ {
+  "name": "B report",
+  "status": 201,
+  "data": "{\"success\":true,\"message\":\"Pathology report created successfully\",\"reportId\":\"RPT000001\",\"data\":{\"reportId\":\"RPT000001\",\"receiptNo\":\"2\",\"registrationNo\":\"\",\"registrationRef\":\"\",\"invoiceRef\":\"\",\"labYearlyNo\":\"\",\"labDailyNo\":\"\",\"labNumber\":\"\",\"roomNo\":\"\",\"patientType\":\"OPD\",\"patientData\":{\"firstName\":"
+ }
+]

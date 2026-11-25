@@ -120,4 +120,7 @@ reportSchema.index({ doctor: 1, reportDate: -1 });
 reportSchema.index({ status: 1 });
 reportSchema.index({ reportType: 1 });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+reportSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('Report', reportSchema);

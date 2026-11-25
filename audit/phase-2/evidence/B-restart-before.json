@@ -1,0 +1,77 @@
+[
+ {
+  "email": "admin-a@p2.test",
+  "hash": "8796939941418c25",
+  "isActive": true
+ },
+ {
+  "email": "admin-b@p2.test",
+  "hash": "7b7d152bba2260a2",
+  "isActive": true
+ },
+ {
+  "email": "admin-c@p2.test",
+  "hash": "d5253e8bf95c8e3c",
+  "isActive": true
+ },
+ {
+  "email": "admin-d@p2.test",
+  "hash": "2b61dfda95421ad2",
+  "isActive": true
+ },
+ {
+  "email": "admin-e@p2.test",
+  "hash": "036f65bef8d612b5",
+  "isActive": true
+ },
+ {
+  "email": "admin-f@p2.test",
+  "hash": "e5ff6b66d58f0c50",
+  "isActive": true
+ },
+ {
+  "email": "admin-lc-0955953@p2.test",
+  "hash": "7069d7db1d3b5def",
+  "isActive": true
+ },
+ {
+  "email": "admin-rj-0957253@p2.test",
+  "hash": "cfbff7a3b03201ef",
+  "isActive": false
+ },
+ {
+  "email": "custom-p2m953406@p2.test",
+  "hash": "a42e0f292a18c8e1",
+  "isActive": true
+ },
+ {
+  "email": "patho-a@p2.test",
+  "hash": "c44449d939fed796",
+  "isActive": true
+ },
+ {
+  "email": "recep-a@p2.test",
+  "hash": "160f9ee1573b4161",
+  "isActive": true
+ },
+ {
+  "email": "reg-staff@p2.test",
+  "hash": "6a52920d22a3ae44",
+  "isActive": true
+ },
+ {
+  "email": "super@p2.test",
+  "hash": "700319e2343eece7",
+  "isActive": true
+ },
+ {
+  "email": "tech-a@p2.test",
+  "hash": "97f0c1efaf322df5",
+  "isActive": true
+ },
+ {
+  "email": "tech-b@p2.test",
+  "hash": "50e5077046a9a834",
+  "isActive": true
+ }
+]

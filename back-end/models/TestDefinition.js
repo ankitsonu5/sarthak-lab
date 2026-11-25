@@ -198,4 +198,7 @@ const testDefinitionSchema = new mongoose.Schema({
 testDefinitionSchema.index({ category: 1 });
 testDefinitionSchema.index({ testType: 1 });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+testDefinitionSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('TestDefinition', testDefinitionSchema);

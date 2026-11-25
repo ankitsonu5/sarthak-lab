@@ -158,6 +158,9 @@ doctorRoomDirectorySchema.set('toJSON', {
   }
 });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+doctorRoomDirectorySchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 const DoctorRoomDirectory = mongoose.model('DoctorRoomDirectory', doctorRoomDirectorySchema);
 
 module.exports = DoctorRoomDirectory;

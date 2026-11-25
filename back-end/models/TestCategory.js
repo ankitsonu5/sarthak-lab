@@ -45,4 +45,7 @@ testCategorySchema.pre('save', async function(next) {
 // Index for better performance
 testCategorySchema.index({ name: 1 });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+testCategorySchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'hybrid' });
+
 module.exports = mongoose.model('TestCategory', testCategorySchema);

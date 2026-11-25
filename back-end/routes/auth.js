@@ -42,7 +42,8 @@ const storage = multer.diskStorage({
     cb(null, unique + ext);
   }
 });
-const upload = multer({ storage });
+// Phase 2 (BUG-034): image-only, size-limited uploads (previously any file type was accepted and served publicly)
+const upload = require('../security/upload').imageUpload({ dir: uploadDir, prefix: 'user' });
 
 // Register new user (legacy direct-create with temp password)
 // NOTE: New UI should prefer /auth/invite-user which sends an email invite
@@ -445,6 +446,14 @@ router.post('/login', loginLimiter, async (req, res) => {
         });
       }
 
+      // Phase 2 (BUG-018): suspended / deactivated laboratories cannot sign in
+      if (lab.approvalStatus === 'suspended' || lab.isActive === false || lab.deletedAt) {
+        return res.status(403).json({
+          message: 'Your laboratory account is suspended or inactive. Please contact the platform administrator.',
+          approvalStatus: lab.approvalStatus
+        });
+      }
+
       // Check subscription status
       if (lab.subscriptionStatus !== 'active') {
         console.log('⚠️ Lab subscription is not active:', lab.subscriptionStatus);
@@ -498,9 +507,14 @@ router.post('/login', loginLimiter, async (req, res) => {
         subscriptionStatus: lab.subscriptionStatus,
         approvalStatus: lab.approvalStatus,
         trialEndsAt: lab.trialEndsAt,
-        subscriptionEndsAt: lab.subscriptionEndsAt
+        subscriptionEndsAt: lab.subscriptionEndsAt,
+        // Phase 2 Stage B: effective module set (frontend hides disabled modules; backend enforces)
+        enabledModules: Array.from(require('../security/authGate').enabledModules(lab))
       };
     }
+
+    // Phase 2 (BUG-034): media-session cookie (HttpOnly, SameSite=Strict, path=/uploads) for private uploads
+    require('../security/media').issueMediaCookie(req, res, user);
 
     console.log('✅ Login successful for:', email);
     res.json({
@@ -570,7 +584,7 @@ router.put('/profile', authenticateToken, async (req, res) => {
     console.error('❌ Profile update error:', error);
     // Handle duplicate key errors gracefully
     if (error && error.code === 11000) {
-      const key = Object.keys(error.keyPattern || {})[0] || 'field';
+      const key = Object.keys(error.keyPattern || {}).find((k) => k !== 'labId') || 'field';
       return res.status(400).json({ message: `${key} already exists` });
     }
     res.status(500).json({ message: error.message });
@@ -578,7 +592,9 @@ router.put('/profile', authenticateToken, async (req, res) => {
 });
 
 // Upload current user's profile picture (SuperAdmin only)
-router.post('/profile/picture', authenticateToken, upload.single('image'), async (req, res) => {
+// Phase 2: role checked BEFORE the upload is stored (previously rejected requests still left files on disk)
+const superAdminOnlyUpload = (req, res, next) => (req.user && req.user.role === 'SuperAdmin') ? next() : res.status(403).json({ message: 'Only SuperAdmin can update profile pictures' });
+router.post('/profile/picture', authenticateToken, superAdminOnlyUpload, upload.single('image'), async (req, res) => {
   try {
     if (!req.user || req.user.role !== 'SuperAdmin') {
       return res.status(403).json({ message: 'Only SuperAdmin can update profile pictures' });
@@ -1030,7 +1046,7 @@ router.delete('/users/:id', authenticateToken, async (req, res) => {
 });
 
 // Upload/Update profile picture
-router.post('/users/:id/profile-picture', authenticateToken, upload.single('image'), async (req, res) => {
+router.post('/users/:id/profile-picture', authenticateToken, superAdminOnlyUpload, upload.single('image'), async (req, res) => {
   try {
     if (!req.user || req.user.role !== 'SuperAdmin') {
       return res.status(403).json({ message: 'Only SuperAdmin can update profile pictures' });
@@ -1048,6 +1064,12 @@ router.post('/users/:id/profile-picture', authenticateToken, upload.single('imag
 
 
 
+
+// Phase 2 (BUG-034): logout clears the media-session cookie (public: clearing a cookie needs no identity)
+router.post('/logout', (req, res) => {
+  require('../security/media').clearMediaCookie(req, res);
+  res.json({ success: true, message: 'Logged out' });
+});
 
 // Phase 2: removed shadowed duplicate GET /users, public GET /users-open and debug GET /__routes (BUG-015).
 

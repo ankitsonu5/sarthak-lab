@@ -33,8 +33,10 @@ app.use(express.urlencoded({ extended: true, limit: BODY_LIMIT }));
 app.use(sanitizeRequest);
 
 // Serve static files for uploads
-app.use('/uploads', express.static('uploads'));
-app.use('/uploads', express.static('back-end/uploads'));
+// Phase 2 (BUG-034): uploaded files are private. No static serving: every request needs the media-session
+// cookie (set at login) or a Bearer token, and the file must belong to a record of the caller's lab.
+const { mediaGate } = require('./back-end/security/media');
+app.use('/uploads', (req, res, next) => (req.method === 'GET' || req.method === 'HEAD') ? mediaGate(req, res) : res.status(405).end());
 
 // Serve static files from Angular build (resolve best available dist path)
 const candidateStaticRoots = [
@@ -139,6 +141,12 @@ const { authenticateToken } = require('./back-end/middlewares/auth');
 const { multiTenantMiddleware } = require('./back-end/middleware/multiTenantMongo');
 
 
+// Phase 2 Stage B: global default-deny API gate. Authenticates every /api request except the explicit
+// public allowlist, enforces lab approval/subscription, SuperAdmin clinical-data restriction, module
+// gating and role rules, and establishes the tenant security context (back-end/security/policy.js).
+const { authGate } = require('./back-end/security/authGate');
+app.use('/api', authGate);
+
 // Routes
 // API health check route
 app.get('/api/health', (req, res) => {
@@ -216,9 +224,16 @@ app.use((req,res,next)=>{
 
 // Error handling middleware
 app.use((err, req, res, next) => {
-  console.error('Unhandled error:', err);
+  if (require('./back-end/security/upload').handleUploadError(err, res)) return;
+  if (err && err.name === 'TenantAccessError') {
+    return res.status(err.status || 403).json({ success: false, code: err.code, message: err.message });
+  }
+  console.error('Unhandled error:', err && err.message);
   res.status(500).json({ success: false, message: 'Internal server error' });
 });
+
+// Phase 2: unknown /api routes return JSON 404 instead of falling through to HTML
+app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'Not found' }));
 
 // Start server
 const server = app.listen(PORT, '0.0.0.0', () => {

@@ -17,5 +17,8 @@ const deletedRecordSchema = new mongoose.Schema({
   data: { type: mongoose.Schema.Types.Mixed } // full snapshot of the deleted document
 }, { timestamps: true });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+deletedRecordSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('DeletedRecord', deletedRecordSchema);
 

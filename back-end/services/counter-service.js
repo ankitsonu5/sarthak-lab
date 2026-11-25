@@ -68,8 +68,8 @@ class CounterService {
     try {
       console.log(`🔄 Syncing counter ${counterName} with collection ${collectionName}`);
       
-      const db = mongoose.connection.db;
-      const collection = db.collection(collectionName);
+      // Phase 2 Stage B: tenant-scoped raw access (only the caller's lab documents are scanned)
+      const collection = require('../security/tenantCollection').tenantRawCollection(collectionName);
       
       // Find highest number in collection
       let maxNumber = 0;

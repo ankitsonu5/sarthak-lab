@@ -1,0 +1,444 @@
+{
+ "wres": [
+  "PUT patient=404",
+  "PUT invoice=404",
+  "PATCH invoice print=404",
+  "PUT registration cash-edit=404",
+  "PUT report=404",
+  "PUT test definition=404",
+  "PUT inventory item=404",
+  "POST batch on B item=404",
+  "consume B item=404",
+  "PUT doctor=404",
+  "DELETE patient=404",
+  "DELETE invoice receipt=200",
+  "DELETE registration receipt=404",
+  "DELETE report=404",
+  "DELETE test definition=404",
+  "DELETE inventory item=404",
+  "DELETE doctor=404"
+ ],
+ "before": {
+  "patient": {
+   "_id": "6b068b2637dfc2173e08a22d",
+   "labId": "6b068b1145b658ecd33348f8",
+   "firstName": "Synthbp2t949196",
+   "lastName": "Testpatient",
+   "phone": "9100000002",
+   "age": 30,
+   "ageIn": "Years",
+   "dateOfBirth": "1996-11-25T07:15:50.394Z",
+   "gender": "Female",
+   "address": {
+    "street": "Synthetic",
+    "city": "Testcity"
+   },
+   "allergies": [],
+   "remark": "",
+   "registrationDate": "2026-11-25T07:15:50.394Z",
+   "isActive": true,
+   "editCount": 0,
+   "medicalHistory": [],
+   "editHistory": [],
+   "createdAt": "2026-11-25T07:15:50.395Z",
+   "updatedAt": "2026-11-25T07:15:50.395Z",
+   "patientId": "PAT000001",
+   "registrationNumber": 1,
+   "__v": 0
+  },
+  "invoice": {
+   "_id": "6b068b2637dfc2173e08a286",
+   "labId": "6b068b1145b658ecd33348f8",
+   "receiptNumber": 2,
+   "invoiceNumber": "INV2",
+   "bookingId": "PB2",
+   "patient": {
+    "patientId": "PAT000001",
+    "registrationNumber": "1",
+    "name": "SynthBP2T949196 Testpatient",
+    "phone": "9100000002",
+    "gender": "Female",
+    "age": 30,
+    "ageIn": "Years",
+    "address": "Synthetic"
+   },
+   "doctor": {
+    "name": "",
+    "specialization": "",
+    "roomNumber": ""
+   },
+   "department": {
+    "name": "",
+    "code": ""
+   },
+   "mode": "OPD",
+   "appointmentId": "",
+   "appointmentRef": null,
+   "departmentId": "",
+   "patientId": "PAT000001",
+   "doctorId": "",
+   "patientRef": "6b068b2637dfc2173e08a22d",
+   "doctorRef": null,
+   "departmentRef": null,
+   "tests": [
+    {
+     "name": "TESTBP2T949196",
+     "category": "CATBP2T949196",
+     "categoryId": "",
+     "cost": 100,
+     "quantity": 1,
+     "discount": 0,
+     "netAmount": 100,
+     "_id": "6b068b2637dfc2173e08a287"
+    }
+   ],
+   "payment": {
+    "subtotal": 100,
+    "totalDiscount": 0,
+    "totalAmount": 100,
+    "paymentMethod": "Cash",
+    "paymentStatus": "PAID",
+    "paymentDate": "2026-11-25T07:15:50.801Z",
+    "adjustments": []
+   },
+   "labInfo": {
+    "name": "",
+    "address": ""
+   },
+   "bookingDate": "2026-11-25T07:15:50.800Z",
+   "registrationDate": "2026-11-25T07:15:50.800Z",
+   "status": "ACTIVE",
+   "isPrinted": false,
+   "isEdited": false,
+   "dbCrn": 2,
+   "doctorRefNo": "",
+   "editHistory": [],
+   "createdAt": "2026-11-25T07:15:50.802Z",
+   "updatedAt": "2026-11-25T07:15:50.802Z",
+   "__v": 0
+  },
+  "report": {
+   "_id": "6b068b260d082a2d41d187ca",
+   "reportId": "RPT000001",
+   "receiptNo": "2",
+   "registrationNo": "",
+   "registrationRef": "",
+   "invoiceRef": "",
+   "labYearlyNo": "",
+   "labDailyNo": "",
+   "labNumber": "",
+   "roomNo": "",
+   "patientType": "OPD",
+   "patientData": {
+    "firstName": "SynthBP2T949196",
+    "lastName": "",
+    "fullName": "SynthBP2T949196",
+    "age": 30,
+    "ageIn": "",
+    "gender": "Female",
+    "phone": "",
+    "address": "",
+    "aadhaar": ""
+   },
+   "department": "",
+   "doctor": "",
+   "doctorRefNo": "",
+   "testResults": [
+    {
+     "testName": "TESTBP2T949196",
+     "parameters": [
+      {
+       "name": "SYNTH-PARAM",
+       "value": "1.0",
+       "unit": "u"
+      }
+     ],
+     "testDefinitionId": null,
+     "categoryId": null,
+     "serviceHeadId": null,
+     "category": ""
+    }
+   ],
+   "reportDate": "2026-11-25",
+   "reportStatus": "Draft",
+   "reportType": "pathology",
+   "createdAt": "2026-11-25T07:15:50.894Z",
+   "createdBy": "System",
+   "updatedAt": "2026-11-25T07:15:50.894Z",
+   "labId": "6b068b1145b658ecd33348f8"
+  },
+  "testDef": {
+   "_id": "6b068b2637dfc2173e08a25c",
+   "name": "TESTBP2T949196",
+   "shortName": "6b068b2637dfc2173e08a252",
+   "category": "6b068b2637dfc2173e08a248",
+   "testType": "single",
+   "sampleType": [],
+   "unit": "6b068b2637dfc2173e08a25a",
+   "tests": [],
+   "normalValues": [],
+   "parameters": [],
+   "labId": "6b068b1145b658ecd33348f8",
+   "createdAt": "2026-11-25T07:15:50.597Z",
+   "updatedAt": "2026-11-25T07:15:50.597Z",
+   "__v": 0
+  },
+  "item": {
+   "_id": "6b068b2637dfc2173e08a26a",
+   "name": "INVBP2T949196",
+   "type": "Reagent",
+   "category": "",
+   "unit": "pcs",
+   "minStock": 0,
+   "description": "",
+   "isActive": true,
+   "labId": "6b068b1145b658ecd33348f8",
+   "createdAt": "2026-11-25T07:15:50.652Z",
+   "updatedAt": "2026-11-25T07:15:50.652Z",
+   "__v": 0
+  },
+  "doctor": {
+   "_id": "6b068b2637dfc2173e08a23f",
+   "name": "Dr Synth BP2T949196",
+   "fee": 100,
+   "email": "dr-b-p2t949196@p2.test",
+   "phone": "9290950490",
+   "dateOfBirth": null,
+   "age": null,
+   "gender": "Male",
+   "specialization": "Pathology",
+   "qualification": null,
+   "experience": null,
+   "department": "6b068b2637dfc2173e08a237",
+   "licenseNumber": null,
+   "address": {
+    "street": null,
+    "city": null,
+    "state": null,
+    "zipCode": null,
+    "country": "India"
+   },
+   "imageUrl": null,
+   "isActive": true,
+   "availableSlots": [],
+   "registrationDate": "2026-11-25T07:15:50.500Z",
+   "labId": "6b068b1145b658ecd33348f8",
+   "createdAt": "2026-11-25T07:15:50.501Z",
+   "updatedAt": "2026-11-25T07:15:50.501Z",
+   "doctorId": "DOC000001",
+   "__v": 0
+  }
+ },
+ "after": {
+  "patient": {
+   "_id": "6b068b2637dfc2173e08a22d",
+   "labId": "6b068b1145b658ecd33348f8",
+   "firstName": "Synthbp2t949196",
+   "lastName": "Testpatient",
+   "phone": "9100000002",
+   "age": 30,
+   "ageIn": "Years",
+   "dateOfBirth": "1996-11-25T07:15:50.394Z",
+   "gender": "Female",
+   "address": {
+    "street": "Synthetic",
+    "city": "Testcity"
+   },
+   "allergies": [],
+   "remark": "",
+   "registrationDate": "2026-11-25T07:15:50.394Z",
+   "isActive": true,
+   "editCount": 0,
+   "medicalHistory": [],
+   "editHistory": [],
+   "createdAt": "2026-11-25T07:15:50.395Z",
+   "updatedAt": "2026-11-25T07:15:50.395Z",
+   "patientId": "PAT000001",
+   "registrationNumber": 1,
+   "__v": 0
+  },
+  "invoice": {
+   "_id": "6b068b2637dfc2173e08a286",
+   "labId": "6b068b1145b658ecd33348f8",
+   "receiptNumber": 2,
+   "invoiceNumber": "INV2",
+   "bookingId": "PB2",
+   "patient": {
+    "patientId": "PAT000001",
+    "registrationNumber": "1",
+    "name": "SynthBP2T949196 Testpatient",
+    "phone": "9100000002",
+    "gender": "Female",
+    "age": 30,
+    "ageIn": "Years",
+    "address": "Synthetic"
+   },
+   "doctor": {
+    "name": "",
+    "specialization": "",
+    "roomNumber": ""
+   },
+   "department": {
+    "name": "",
+    "code": ""
+   },
+   "mode": "OPD",
+   "appointmentId": "",
+   "appointmentRef": null,
+   "departmentId": "",
+   "patientId": "PAT000001",
+   "doctorId": "",
+   "patientRef": "6b068b2637dfc2173e08a22d",
+   "doctorRef": null,
+   "departmentRef": null,
+   "tests": [
+    {
+     "name": "TESTBP2T949196",
+     "category": "CATBP2T949196",
+     "categoryId": "",
+     "cost": 100,
+     "quantity": 1,
+     "discount": 0,
+     "netAmount": 100,
+     "_id": "6b068b2637dfc2173e08a287"
+    }
+   ],
+   "payment": {
+    "subtotal": 100,
+    "totalDiscount": 0,
+    "totalAmount": 100,
+    "paymentMethod": "Cash",
+    "paymentStatus": "PAID",
+    "paymentDate": "2026-11-25T07:15:50.801Z",
+    "adjustments": []
+   },
+   "labInfo": {
+    "name": "",
+    "address": ""
+   },
+   "bookingDate": "2026-11-25T07:15:50.800Z",
+   "registrationDate": "2026-11-25T07:15:50.800Z",
+   "status": "ACTIVE",
+   "isPrinted": false,
+   "isEdited": false,
+   "dbCrn": 2,
+   "doctorRefNo": "",
+   "editHistory": [],
+   "createdAt": "2026-11-25T07:15:50.802Z",
+   "updatedAt": "2026-11-25T07:15:50.802Z",
+   "__v": 0
+  },
+  "report": {
+   "_id": "6b068b260d082a2d41d187ca",
+   "reportId": "RPT000001",
+   "receiptNo": "2",
+   "registrationNo": "",
+   "registrationRef": "",
+   "invoiceRef": "",
+   "labYearlyNo": "",
+   "labDailyNo": "",
+   "labNumber": "",
+   "roomNo": "",
+   "patientType": "OPD",
+   "patientData": {
+    "firstName": "SynthBP2T949196",
+    "lastName": "",
+    "fullName": "SynthBP2T949196",
+    "age": 30,
+    "ageIn": "",
+    "gender": "Female",
+    "phone": "",
+    "address": "",
+    "aadhaar": ""
+   },
+   "department": "",
+   "doctor": "",
+   "doctorRefNo": "",
+   "testResults": [
+    {
+     "testName": "TESTBP2T949196",
+     "parameters": [
+      {
+       "name": "SYNTH-PARAM",
+       "value": "1.0",
+       "unit": "u"
+      }
+     ],
+     "testDefinitionId": null,
+     "categoryId": null,
+     "serviceHeadId": null,
+     "category": ""
+    }
+   ],
+   "reportDate": "2026-11-25",
+   "reportStatus": "Draft",
+   "reportType": "pathology",
+   "createdAt": "2026-11-25T07:15:50.894Z",
+   "createdBy": "System",
+   "updatedAt": "2026-11-25T07:15:50.894Z",
+   "labId": "6b068b1145b658ecd33348f8"
+  },
+  "testDef": {
+   "_id": "6b068b2637dfc2173e08a25c",
+   "name": "TESTBP2T949196",
+   "shortName": "6b068b2637dfc2173e08a252",
+   "category": "6b068b2637dfc2173e08a248",
+   "testType": "single",
+   "sampleType": [],
+   "unit": "6b068b2637dfc2173e08a25a",
+   "tests": [],
+   "normalValues": [],
+   "parameters": [],
+   "labId": "6b068b1145b658ecd33348f8",
+   "createdAt": "2026-11-25T07:15:50.597Z",
+   "updatedAt": "2026-11-25T07:15:50.597Z",
+   "__v": 0
+  },
+  "item": {
+   "_id": "6b068b2637dfc2173e08a26a",
+   "name": "INVBP2T949196",
+   "type": "Reagent",
+   "category": "",
+   "unit": "pcs",
+   "minStock": 0,
+   "description": "",
+   "isActive": true,
+   "labId": "6b068b1145b658ecd33348f8",
+   "createdAt": "2026-11-25T07:15:50.652Z",
+   "updatedAt": "2026-11-25T07:15:50.652Z",
+   "__v": 0
+  },
+  "doctor": {
+   "_id": "6b068b2637dfc2173e08a23f",
+   "name": "Dr Synth BP2T949196",
+   "fee": 100,
+   "email": "dr-b-p2t949196@p2.test",
+   "phone": "9290950490",
+   "dateOfBirth": null,
+   "age": null,
+   "gender": "Male",
+   "specialization": "Pathology",
+   "qualification": null,
+   "experience": null,
+   "department": "6b068b2637dfc2173e08a237",
+   "licenseNumber": null,
+   "address": {
+    "street": null,
+    "city": null,
+    "state": null,
+    "zipCode": null,
+    "country": "India"
+   },
+   "imageUrl": null,
+   "isActive": true,
+   "availableSlots": [],
+   "registrationDate": "2026-11-25T07:15:50.500Z",
+   "labId": "6b068b1145b658ecd33348f8",
+   "createdAt": "2026-11-25T07:15:50.501Z",
+   "updatedAt": "2026-11-25T07:15:50.501Z",
+   "doctorId": "DOC000001",
+   "__v": 0
+  }
+ },
+ "batchesOnB": 0
+}

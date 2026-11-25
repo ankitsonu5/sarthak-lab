@@ -200,4 +200,7 @@ doctorSchema.statics.findBySpecialization = function(specialization) {
 doctorSchema.set('toJSON', { virtuals: true });
 doctorSchema.set('toObject', { virtuals: true });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+doctorSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('Doctor', doctorSchema);

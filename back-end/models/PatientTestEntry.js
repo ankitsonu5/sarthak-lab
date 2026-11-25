@@ -137,4 +137,7 @@ patientTestEntrySchema.index({ testDate: 1 });
 patientTestEntrySchema.index({ reportStatus: 1 });
 patientTestEntrySchema.index({ entryId: 1 });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+patientTestEntrySchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('PatientTestEntry', patientTestEntrySchema);

@@ -1,0 +1,212 @@
+[
+ {
+  "p": "/api/patients/list",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/patients/suggestions/Synth",
+  "status": 200,
+  "hasA": false,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/patients/latest",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/pathology-invoice/list",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/pathology-registration/list",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/pathology-reports",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/pathology-master/test-definitions",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/pathology-master/categories",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/doctors",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/departments",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/rooms",
+  "status": 200,
+  "hasA": false,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/category-heads/list",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/service-heads",
+  "status": 200,
+  "hasA": false,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/prefixes",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/inventory/items",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/dashboard/stats",
+  "status": 200,
+  "hasA": false,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/dashboard/todays-patients",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/dashboard/recent-activities",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/pathology-invoice/reports/daily",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/pathology-invoice/reports/receipts",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/pathology-invoice/reports/department",
+  "status": 200,
+  "hasA": false,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/pathology-invoice/reports/category",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/reports/daily-cash",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/reports/daily-pathology",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/audit-logs/recent",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/counter-management/all",
+  "status": 200,
+  "hasA": false,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/auth/users",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/pathology-reports/count-total",
+  "status": 200,
+  "hasA": false,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/pathology-reports/daily-count",
+  "status": 200,
+  "hasA": false,
+  "leaksB": false,
+  "markers": []
+ },
+ {
+  "p": "/api/pathology-booking/patients/search?q=Synth",
+  "status": 200,
+  "hasA": true,
+  "leaksB": false,
+  "markers": []
+ }
+]

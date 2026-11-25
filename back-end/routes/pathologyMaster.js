@@ -480,7 +480,7 @@ router.post('/categories', async (req, res) => {
     console.error('❌ Error creating test category:', error);
 
     if (error.code === 11000) {
-      const fields = Object.keys(error.keyPattern || {});
+      const fields = Object.keys(error.keyPattern || {}).filter((k) => k !== 'labId');
       const duplicateField = fields && fields.length ? fields[0] : 'unknown';
       return res.status(400).json({
         success: false,

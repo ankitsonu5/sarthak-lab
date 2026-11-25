@@ -18,5 +18,8 @@ const inventoryBatchSchema = new mongoose.Schema({
 inventoryBatchSchema.index({ item: 1 });
 inventoryBatchSchema.index({ expiryDate: 1 });
 
+// Phase 2 Stage B: tenant isolation (labId filter on every query/aggregate/write; per-lab unique indexes)
+inventoryBatchSchema.plugin(require('../security/tenantPlugin').tenantPlugin, { mode: 'tenant' });
+
 module.exports = mongoose.model('InventoryBatch', inventoryBatchSchema);
 

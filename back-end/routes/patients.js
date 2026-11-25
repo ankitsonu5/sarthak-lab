@@ -244,7 +244,7 @@ router.post('/register', authenticateToken, multiTenantMiddleware, async (req, r
     console.error('Patient registration error:', error);
 
     if (error.code === 11000) {
-      const field = Object.keys(error.keyPattern)[0];
+      const field = (Object.keys(error.keyPattern || {}).find((k) => k !== 'labId') || 'field');
       console.error('❌ DUPLICATE KEY ERROR on field:', field, 'This should not happen for auto-generated patientId!');
       res.status(500).json({ success: false, message: 'Registration ID generation conflict. Please try again.' });
     } else if (error.name === 'ValidationError') {
@@ -587,7 +587,7 @@ router.put('/:id', async (req, res) => {
 
     if (error.code === 11000) {
       // Duplicate key error (e.g., aadharNo unique)
-      const field = Object.keys(error.keyPattern)[0];
+      const field = (Object.keys(error.keyPattern || {}).find((k) => k !== 'labId') || 'field');
       const message = field === 'aadharNo' ? 'Patient with this Aadhar number already exists' : 'Duplicate value';
       return res.status(400).json({ success: false, message });
     }
