@@ -279,6 +279,7 @@ Only verify after reviewing every result. The report will then print with your n
 
 
   ngOnInit(): void {
+    if (this.route.snapshot.data?.['verificationQueue']) this.statusFilter = 'pending';
     // Keep Date (Registration) empty by default (no auto-fill)
 
     // If navigated with a focus receipt, pre-fill the filter

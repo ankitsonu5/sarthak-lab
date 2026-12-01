@@ -1,0 +1,27 @@
+{
+ "prefix": "before",
+ "at": "2026-12-01T11:45:54.069Z",
+ "shots": [
+  "desktop__login",
+  "desktop__dashboard",
+  "desktop__patient_registration",
+  "desktop__search_patient",
+  "desktop__cash_receipt",
+  "desktop__sample_registration",
+  "desktop__scheduled_tests",
+  "desktop__result_entry",
+  "desktop__all_reports",
+  "desktop__test_master",
+  "desktop__lab_setup",
+  "desktop__inventory",
+  "desktop__daily_cash_report",
+  "desktop__roles",
+  "desktop__subscription",
+  "mobile__login",
+  "mobile__dashboard",
+  "mobile__patient_registration",
+  "mobile__cash_receipt",
+  "mobile__result_entry",
+  "mobile__all_reports"
+ ]
+}

@@ -1,6 +1,6 @@
 {
   "suite": "stageB-migration",
-  "ranAt": "2026-12-01T11:22:40.018Z",
+  "ranAt": "2026-12-01T12:14:17.722Z",
   "results": [
     {
       "id": "M-01",
@@ -16,7 +16,7 @@
       "suite": "stageB-migration",
       "title": "dry run (default) changes nothing and reports orphans, inference, legacy indexes and conflicts",
       "area": "bug-051-migration",
-      "actual": "exit=0 unchanged=true totals={\"conflicts\":1,\"legacyUniqueIndexes\":1,\"perLabIndexesMissing\":28,\"withoutLabId\":10,\"inferred\":1,\"toDefaultLab\":9,\"keptGlobal\":0,\"unassigned\":0}",
+      "actual": "exit=0 unchanged=true totals={\"conflicts\":1,\"legacyUniqueIndexes\":1,\"perLabIndexesMissing\":29,\"withoutLabId\":10,\"inferred\":1,\"toDefaultLab\":9,\"keptGlobal\":0,\"unassigned\":0}",
       "status": "PASS",
       "evidence": ""
     },
@@ -43,7 +43,7 @@
       "suite": "stageB-migration",
       "title": "apply: every orphan assigned (inferred -> Lab 2, rest -> default Lab 1), journaled, per-lab indexes created, legacy index dropped, conflicting collection skipped",
       "area": "bug-051-migration",
-      "actual": "exit=0 runId=mig-2026-12-01T11-22-28-038Z-2cadcc applied={\"documentsUpdated\":10,\"indexesCreated\":26,\"legacyIndexesDropped\":1,\"skippedIndexModels\":[{\"collection\":\"categoryheads\",\"reason\":\"1 duplicate key group(s) within a lab\"}]} patientIndexes=[_id,labId+patientId(U)] categoryheads skipped=true journal=57",
+      "actual": "exit=0 runId=mig-2026-12-01T12-14-08-982Z-380c77 applied={\"documentsUpdated\":10,\"indexesCreated\":27,\"legacyIndexesDropped\":1,\"skippedIndexModels\":[{\"collection\":\"categoryheads\",\"reason\":\"1 duplicate key group(s) within a lab\"}]} patientIndexes=[_id,labId+patientId(U)] categoryheads skipped=true journal=59",
       "status": "PASS",
       "evidence": ""
     },
@@ -70,7 +70,7 @@
       "suite": "stageB-migration",
       "title": "rollback restores the exact pre-migration state (documents and indexes)",
       "area": "bug-051-migration",
-      "actual": "exit=0 result={\"labIdUnset\":10,\"indexesRecreated\":1,\"indexesDropped\":26,\"collectionsDropped\":19} identicalToOriginal=true second rollback refused=true",
+      "actual": "exit=0 result={\"labIdUnset\":10,\"indexesRecreated\":1,\"indexesDropped\":27,\"collectionsDropped\":20} identicalToOriginal=true second rollback refused=true",
       "status": "PASS",
       "evidence": ""
     },
@@ -88,7 +88,7 @@
       "suite": "stageB-migration",
       "title": "rollback is refused safely (no document changed) when post-migration data conflicts with the legacy global index",
       "area": "bug-051-migration",
-      "actual": "exit=1 unchanged=true Migration failed: Rollback stopped before changing documents: cannot recreate legacy index patients.patientId_1 (Index build failed: 8c4271c6-aeec-47ac-923e-0b3",
+      "actual": "exit=1 unchanged=true Migration failed: Rollback stopped before changing documents: cannot recreate legacy index patients.patientId_1 (Index build failed: 8ab47e0f-1346-4c01-8267-68e",
       "status": "PASS",
       "evidence": ""
     },

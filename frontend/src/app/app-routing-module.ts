@@ -91,13 +91,13 @@ const routes: Routes = [
         path: 'pathology-module',
         loadChildren: () => import('./pathology/pathology.module').then(m => m.PathologyModule),
 	        canActivate: [RoleGuard, SubscriptionGuard],
-        data: { roles: ['Pathology', 'Admin', 'LabAdmin', 'Technician', 'Receptionist'] }
+        data: { roles: ['Pathology', 'Admin', 'LabAdmin', 'Technician', 'Receptionist', 'Pathologist'] }
       },
       {
         path: 'pathology',
         loadChildren: () => import('./pathology/pathology.module').then(m => m.PathologyModule),
 	        canActivate: [RoleGuard, SubscriptionGuard],
-        data: { roles: ['Pathology', 'Admin', 'LabAdmin', 'Technician', 'Receptionist'] }
+        data: { roles: ['Pathology', 'Admin', 'LabAdmin', 'Technician', 'Receptionist', 'Pathologist'] }
       },
       {
         path: 'reporting',

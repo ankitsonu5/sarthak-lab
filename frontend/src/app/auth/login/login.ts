@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Auth, LoginRequest } from '../../core/services/auth';
@@ -20,7 +20,8 @@ export class Login implements OnInit, AfterViewInit {
     private formBuilder: FormBuilder,
     private authService: Auth,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
@@ -150,6 +151,7 @@ export class Login implements OnInit, AfterViewInit {
         next: (response) => {
           console.log('✅ Login successful:', response);
           this.loading = false;
+          this.cdr.markForCheck();
 
           // Show success message for multi-tenant login
           if (response.user.lab) {
@@ -163,16 +165,20 @@ export class Login implements OnInit, AfterViewInit {
           console.error('❌ Login error:', error);
           this.loading = false;
 
-          // If server is not available, show helpful message
-          if (error.status === 0 || error.status === 500) {
-            this.error = 'Server is not running. Please check backend server.';
-          } else if (error.status === 401) {
-            this.error = 'Email ya password galat hai.';
-          } else if (error.status === 403) {
-            this.error = error.error?.message || 'Access denied.';
+          // BUG-042: always stop the spinner and show a visible message
+          const serverMsg = (error?.error && typeof error.error === 'object' && typeof error.error.message === 'string')
+            ? error.error.message.trim() : '';
+          if (error?.status === 0) {
+            this.error = 'Unable to reach the server. Please check your connection and try again.';
+          } else if (error?.status === 401) {
+            this.error = serverMsg || 'Invalid email or password';
+          } else if (error?.status === 403) {
+            this.error = serverMsg || 'Access denied.';
           } else {
-            this.error = error.error?.message || 'Login failed. Please try again.';
+            this.error = serverMsg || 'Login failed. Please try again.';
           }
+          // App is zoneless: async callbacks must request change detection explicitly
+          this.cdr.markForCheck();
         }
       });
     } else {

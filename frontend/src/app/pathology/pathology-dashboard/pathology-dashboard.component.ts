@@ -235,7 +235,127 @@ export class PathologyDashboardComponent implements OnInit, OnDestroy {
     this.subscription.unsubscribe();
   }
 
+  // ===== Period-driven summary (Phase 2 dashboard redesign; real data from /api/dashboard/lab-summary) =====
+  periodKey: 'today' | '7d' | '30d' | 'month' | 'custom' = 'today';
+  periodFrom = '';
+  periodTo = '';
+  summary: any = null;
+  summaryLoading = false;
+  summaryError = '';
+  verifiedInPeriod: number | null = null;
+  calMonth = new Date();
+  calCells: Array<{ day: number | null; iso: string; isToday: boolean; inPeriod: boolean; count: number }> = [];
+
+  private iso(d: Date): string {
+    const p = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+
+  setPeriod(key: 'today' | '7d' | '30d' | 'month' | 'custom', from?: string, to?: string): void {
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    const f = new Date(t);
+    if (key === '7d') f.setDate(f.getDate() - 6);
+    if (key === '30d') f.setDate(f.getDate() - 29);
+    if (key === 'month') f.setDate(1);
+    this.periodKey = key;
+    this.periodFrom = key === 'custom' && from ? from : this.iso(f);
+    this.periodTo = key === 'custom' && to ? to : this.iso(t);
+    if (this.periodTo < this.periodFrom) { const x = this.periodFrom; this.periodFrom = this.periodTo; this.periodTo = x; }
+    this.loadSummary();
+  }
+
+  onCustomDate(which: 'from' | 'to', value: string): void {
+    if (!value) return;
+    this.setPeriod('custom', which === 'from' ? value : this.periodFrom, which === 'to' ? value : this.periodTo);
+  }
+
+  pickCalendarDay(c: { iso: string; day: number | null }): void { if (c.day) this.setPeriod('custom', c.iso, c.iso); }
+  shiftCalendar(delta: number): void { this.calMonth = new Date(this.calMonth.getFullYear(), this.calMonth.getMonth() + delta, 1); this.buildCalendar(); }
+
+  get periodLabel(): string {
+    return { today: 'Today', '7d': 'Last 7 days', '30d': 'Last 30 days', month: 'This month', custom: this.periodFrom === this.periodTo ? this.periodFrom : `${this.periodFrom} – ${this.periodTo}` }[this.periodKey];
+  }
+
+  private buildCalendar(): void {
+    const y = this.calMonth.getFullYear(); const m = this.calMonth.getMonth();
+    const first = new Date(y, m, 1).getDay(); const days = new Date(y, m + 1, 0).getDate();
+    const counts = new Map<string, number>((this.summary?.daily?.registrations || []).map((d: any) => [d._id, d.count]));
+    const todayIso = this.iso(new Date());
+    const cells: any[] = [];
+    for (let i = 0; i < first; i++) cells.push({ day: null, iso: '', isToday: false, inPeriod: false, count: 0 });
+    for (let d = 1; d <= days; d++) {
+      const iso = this.iso(new Date(y, m, d));
+      cells.push({ day: d, iso, isToday: iso === todayIso, inPeriod: iso >= this.periodFrom && iso <= this.periodTo, count: counts.get(iso) || 0 });
+    }
+    this.calCells = cells;
+  }
+
+  loadSummary(): void {
+    this.summaryLoading = true; this.summaryError = '';
+    const q = `from=${this.periodFrom}&to=${this.periodTo}`;
+    this.http.get<any>(`${environment.apiUrl}/dashboard/lab-summary?${q}`).subscribe({
+      next: (r) => { this.summary = r; this.summaryLoading = false; this.buildCalendar(); this.renderTrendChart(); this.cdr.detectChanges(); },
+      error: (e) => { this.summaryLoading = false; this.summaryError = e?.error?.message || 'Could not load figures'; this.cdr.detectChanges(); }
+    });
+    this.verifiedInPeriod = null;
+    this.http.get<any>(`${environment.apiUrl}/pathology-reports?page=1&limit=1&verification=verified&dateFrom=${this.periodFrom}&dateTo=${this.periodTo}`).subscribe({
+      next: (r) => { this.verifiedInPeriod = r?.pagination?.totalReports ?? 0; this.cdr.detectChanges(); },
+      error: () => { this.verifiedInPeriod = null; }
+    });
+    this.loadPendingVerificationCount();
+  }
+
+  private renderTrendChart(): void {
+    try {
+      const from = new Date(this.periodFrom + 'T00:00:00');
+      let start = from;
+      const end = new Date(this.periodTo + 'T00:00:00');
+      if ((end.getTime() - from.getTime()) / 864e5 < 6) { start = new Date(end); start.setDate(start.getDate() - 6); }
+      const days: string[] = [];
+      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) days.push(this.iso(d));
+      const reg = new Map<string, number>((this.summary?.daily?.registrations || []).map((x: any) => [x._id, x.count]));
+      const rev = new Map<string, number>((this.summary?.daily?.revenue || []).map((x: any) => [x._id, x.billed]));
+      const canvas = document.getElementById('pathologyReportsChart') as HTMLCanvasElement | null;
+      if (!canvas) return;
+      if (this.chart) { this.chart.destroy(); this.chart = null; }
+      this.chart = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: days.map(d => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })),
+          datasets: [
+            { type: 'bar', label: 'Registrations', data: days.map(d => reg.get(d) || 0), backgroundColor: 'rgba(31,91,216,0.75)', borderRadius: 4, yAxisID: 'y', maxBarThickness: 28 },
+            { type: 'line', label: 'Billed (₹)', data: days.map(d => rev.get(d) || 0), borderColor: '#127a46', backgroundColor: '#127a46', pointRadius: 2, tension: 0.25, yAxisID: 'y1' } as any
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 11 }, maxRotation: 0, autoSkip: true } },
+            y: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } }, grid: { color: '#eef1f6' } },
+            y1: { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { font: { size: 11 } } }
+          }
+        }
+      });
+    } catch (e) { console.warn('trend chart failed', e); }
+  }
+
+  /** Lab-wide number of reports awaiting verification (server-side filter). */
+  private loadPendingVerificationCount(): void {
+    this.http.get<any>(`${environment.apiUrl}/pathology-reports?page=1&limit=1&verification=pending`).subscribe({
+      next: (r) => { this.totalPendingReports = r?.pagination?.totalReports ?? 0; this.cdr.detectChanges(); },
+      error: () => {}
+    });
+  }
+
+  get isVerifier(): boolean {
+    const u: any = this.authService?.getCurrentUser?.();
+    return !!u && (['LabAdmin', 'Admin', 'Pathologist'].includes(u.role)
+      || (Array.isArray(u.allowedRoutes) && u.allowedRoutes.some((x: string) => String(x).startsWith('/pathology-module/report-verification'))));
+  }
+
   loadDashboardData(): void {
+    if (!this.periodFrom) this.setPeriod('today'); else this.loadSummary();
     console.log('🔄 Loading pathology dashboard data...');
 
     // Load pathology invoices (PATHOLOGY category only)
@@ -575,12 +695,12 @@ export class PathologyDashboardComponent implements OnInit, OnDestroy {
           return reportDate === today;
         }).length;
 
-        // Pending stats are page-based for now (backend does not return overall pending count)
-        this.totalPendingReports = reports.filter((report: any) => report.reportStatus !== 'Completed').length;
+        // Stage C: "pending" = awaiting verification; the lab-wide count comes from the API (verification=pending)
+        this.loadPendingVerificationCount();
 
         this.todayPendingReports = reports.filter((report: any) => {
           const reportDate = new Date(report.reportDate || report.createdAt).toDateString();
-          return reportDate === today && report.reportStatus !== 'Completed';
+          return reportDate === today && report.reportStatus !== 'Verified';
         }).length;
 
         // Get recent reports (latest 5)
@@ -596,7 +716,7 @@ export class PathologyDashboardComponent implements OnInit, OnDestroy {
           }));
 
         // Render 7-day chart
-        this.renderReportsChart(reports);
+        // (trend chart now rendered from /api/dashboard/lab-summary)
 
         console.log('✅ Pathology reports loaded:', {
           total: this.totalReports,

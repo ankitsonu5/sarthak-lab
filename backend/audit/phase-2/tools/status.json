@@ -157,7 +157,7 @@
   "verification": "RUNTIME",
   "evidence": "B-G-06, B-R-01..B-R-03, B-A-01",
   "files": "back-end/security/policy.js, authGate.js",
-  "notes": "Destructive actions verified: a custom role granted every page cannot delete any record, reset counters, read audit logs, manage users/roles/modules or suspend labs (23 actions, all 403); built-in non-admin roles likewise. All DELETEs in lab areas are LabAdmin/Admin only; page grants authorise only create/edit of master data and result entry. Full per-page permission mapping for every endpoint remains Stage F."
+  "notes": "Destructive actions verified: a custom role granted every page cannot delete any record, reset counters, read audit logs, manage users/roles/modules or suspend labs (23 actions, all 403); built-in non-admin roles likewise. All DELETEs in lab areas are LabAdmin/Admin only; page grants authorise only create/edit of master data and result entry. Full per-page permission mapping for every endpoint remains Stage F. Stage C: RoleGuard now honours page grants (custom roles can open granted pages), verification has its own grant."
  },
  "BUG-034": {
   "status": "FIXED",
@@ -175,10 +175,10 @@
  },
  "BUG-051": {
   "status": "OPEN",
-  "verification": "RUNTIME (synthetic only)",
-  "evidence": "results-stageB-migration.json M-01..M-11; BUG-051_MIGRATION_RUNBOOK.md",
-  "files": "back-end/scripts/migrate-tenant-labid.js",
-  "notes": "PRODUCTION DEPLOYMENT BLOCKER. Migration script with dry run, journaled apply and rollback prepared and verified on synthetic local data only. Remains OPEN until the real migration is approved, executed against a verified backup and verified."
+  "verification": "RUNTIME (synthetic rehearsal)",
+  "evidence": "stageE-rehearsal R-00..R-08; stageB-migration M-01..M-11; BUG-051_MIGRATION_RUNBOOK.md",
+  "files": "backend/scripts/migrate-tenant-labid.js",
+  "notes": "PRODUCTION DEPLOYMENT BLOCKER (kept OPEN by instruction). Full rehearsal on production-shaped synthetic data passed: blocker reproduced, dry run no-op, apply, every workflow on migrated data, rollback after app usage, re-apply, second lab. Rehearsal found and fixed 2 script defects (BUG-064)."
  },
  "BUG-052": {
   "status": "FIXED",
@@ -217,5 +217,199 @@
   "evidence": "B-TLS-01",
   "files": "back-end/security/config.js; .env.example",
   "notes": "The variable was found in this development session environment (not in Windows user/machine variables, shell profiles, VS Code settings or the repository). Owner action: make sure no server or service definition sets it."
+ },
+ "BUG-012": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "stageC C-R-01, C-V-01..04, C-A-01..03, C-G-01..02; UI-D-04",
+  "files": "backend/services/reportWorkflow.js; routes/pathologyReports.js (POST/PUT, POST /:id/verify); security/policy.js; frontend/src/app/pathology/print/*, all-reports/*",
+  "notes": "Lifecycle Pending Verification -> Verified. Verify = LabAdmin/Admin/Pathologist or the explicit \"Report verification\" page grant (technicians cannot verify). Verifier, time, comment, history and audit stored; a clinical edit re-opens a verified report (previous verification kept). Print: \"Verified by <name> <time>\" + signature only when verified; otherwise a PRELIMINARY banner and no signature. Status is loaded from the saved report, never from navigation state."
+ },
+ "BUG-013": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "stageC C-U-01..03, C-R-01..03, C-LG-01",
+  "files": "backend/services/referenceRanges.js",
+  "notes": "Flags computed on the server only from lab-configured ranges (sex + age must match; no fallback band); no range => not evaluated and no range printed; ambiguous configuration => not evaluated. Legacy reports re-evaluated on verification."
+ },
+ "BUG-023": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "stageC C-R-01, C-A-01",
+  "files": "routes/pathologyReports.js",
+  "notes": "createdBy/createdById, lastEditedBy and verifiedBy come from the authenticated user; client values ignored."
+ },
+ "BUG-038": {
+  "status": "FIXED",
+  "verification": "RUNTIME+STATIC",
+  "evidence": "stageC C-R-03",
+  "files": "frontend/src/app/pathology/test-report/test-report.component.ts; backend/routes/pathologyReports.js",
+  "notes": "Removed: pre-filled demo CBC, hardcoded CBC/lipid parameter + range fallbacks (frontend and GET /:id), invented \"critical\" thresholds (x0.5 / x2), out-of-age and opposite-sex range fallbacks, \"normal\" default when the range cannot be parsed."
+ },
+ "BUG-043": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "stageC C-L-01",
+  "files": "routes/pathologyReports.js",
+  "notes": "invoiceRef taken only from the invoice found by receipt number."
+ },
+ "BUG-039": {
+  "status": "OPEN",
+  "notes": "No configurable critical values. Not invented: needs lab-configured critical limits (owner/pathologist decision + feature)."
+ },
+ "BUG-011": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "stageD D-01..06, D-11, D-12",
+  "files": "backend/routes/payments.js; models/Payment.js; services/billing.js",
+  "notes": "No demo mode. Plan activated only after HMAC signature (timing-safe) or signed webhook; amount computed on server; Payment ledger; idempotent apply; mock gateway refused in production; placeholder keys = not configured (503)."
+ },
+ "BUG-021": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "stageD D-02, D-09, D-10",
+  "files": "backend/routes/payments.js",
+  "notes": "Lab from req.user.labId; LabAdmin/Admin only; history per lab. Real Razorpay keys + RAZORPAY_WEBHOOK_SECRET must be configured by the owner (no live payment executed)."
+ },
+ "BUG-019": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "full regression (lab registration in every suite); stageE R-08",
+  "files": "routes/labManagement.js",
+  "notes": "Lab + admin created in one transaction; admin phone pre-checked; lab code collision probing; 409 with the conflicting field instead of 500."
+ },
+ "BUG-025": {
+  "status": "FIXED",
+  "verification": "STATIC+BUILD",
+  "evidence": "grep SHALYA/SHEKHAR/CHIKITSA; prod build",
+  "files": "frontend/src/app/cash-receipt/pathology-detail-form/*, edit-record/*",
+  "notes": "Hardcoded doctor/department and fake fallback doctors removed."
+ },
+ "BUG-026": {
+  "status": "FIXED",
+  "verification": "STATIC+BUILD",
+  "evidence": "prod build",
+  "files": "frontend/src/app/reception/patient-registration/*",
+  "notes": "No default gender; required with visible message."
+ },
+ "BUG-027": {
+  "status": "FIXED",
+  "verification": "RUNTIME(API)+STATIC",
+  "evidence": "routes/patients.js register",
+  "files": "backend/routes/patients.js; frontend/src/app/reception/patient-registration/*, reception/patient.service.ts",
+  "notes": "Same lab + same name + same mobile => 409 DUPLICATE_PATIENT; UI asks to confirm and can re-send with confirmDuplicate."
+ },
+ "BUG-035": {
+  "status": "PARTIALLY FIXED",
+  "verification": "STATIC+BUILD",
+  "evidence": "shared/utils/escape-html.ts",
+  "files": "frontend/src/app/shared/utils/escape-html.ts and 8 components/services",
+  "notes": "Print-window HTML now escapes every data value. JWT still in localStorage (Phase 3 design change)."
+ },
+ "BUG-036": {
+  "status": "FIXED",
+  "verification": "RUNTIME+STATIC",
+  "evidence": "security/logRedaction.js; 27 body dumps removed; main.ts console silencing in prod",
+  "files": "backend/security/logRedaction.js, minimal-server.js, routes/*; frontend/src/app/../main.ts",
+  "notes": "Objects redacted from all console output (LOG_VERBOSE_PHI refused in production)."
+ },
+ "BUG-037": {
+  "status": "FIXED",
+  "verification": "STATIC+BUILD",
+  "evidence": "core/services/session-cleanup.ts",
+  "files": "frontend/src/app/core/services/session-cleanup.ts, auth.ts, interceptors/cache.interceptor.ts",
+  "notes": "Response cache + local/session storage cleared on logout, forced sign-out and new login (remembered email kept). Dashboard API excluded from cache."
+ },
+ "BUG-040": {
+  "status": "FIXED",
+  "verification": "STATIC+BUILD",
+  "evidence": "cash receipt page load makes no writes",
+  "files": "frontend/src/app/cash-receipt/*",
+  "notes": "No seeding writes on page load. Behaviour change: new labs create billing categories in Setup."
+ },
+ "BUG-041": {
+  "status": "FIXED",
+  "verification": "STATIC+BUILD",
+  "files": "frontend/src/app/reception/search-patient/search-patient.ts",
+  "notes": "Viewing no longer consumes counters."
+ },
+ "BUG-042": {
+  "status": "FIXED",
+  "verification": "STATIC+BUILD",
+  "files": "frontend/src/app/auth/login/login.ts",
+  "notes": "Error message shown and spinner reset on failed login."
+ },
+ "BUG-044": {
+  "status": "PARTIALLY FIXED",
+  "files": "frontend/src/app/setup/pathology/pathology-routing.module.ts",
+  "notes": "Dead routes removed; nothing links to them."
+ },
+ "BUG-046": {
+  "status": "PARTIALLY FIXED",
+  "files": "backend/routes/patients.js",
+  "notes": "Patient delete now archived to DeletedRecord (like invoices). Money still stored as Number/String (schema migration not done). Counter number re-use after deleting the latest record is existing behaviour: owner decision."
+ },
+ "BUG-058": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "stageC C-T-01",
+  "files": "security/tenantCollection.js, tenantPlugin.js",
+  "notes": "Latent in production only because lookups hit the separate reports DB; any consolidation would have exposed it. Sub-pipelines now scoped; $graphLookup/$merge/$out refused."
+ },
+ "BUG-059": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "stageC C-R-01..02, C-L-01",
+  "files": "routes/pathologyReports.js",
+  "notes": "Linked data now read from the main DB; reports + report counters stay in the reports DB (numbering preserved). Startup no longer creates indexes in the main DB."
+ },
+ "BUG-060": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "stageC + UI",
+  "files": "frontend/src/app/pathology/print/*",
+  "notes": "H/L/* flags printed with legend; demo data removed."
+ },
+ "BUG-061": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "stageC C-A-01",
+  "files": "routes/pathologyReports.js",
+  "notes": ""
+ },
+ "BUG-062": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "stageD D-08, D-14",
+  "files": "services/billing.js; models/Lab.js; frontend/src/app/pathology/my-subscription/*",
+  "notes": "Displayed price == charged price (server function). Discount application rule needs owner confirmation."
+ },
+ "BUG-063": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "stageE R-03, R-06",
+  "files": "scripts/migrate-tenant-labid.js",
+  "notes": "Drops idempotent; run record written first; failed runs marked and rollbackable."
+ },
+ "BUG-064": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "API check (33 reports today)",
+  "files": "routes/pathologyReports.js",
+  "notes": ""
+ },
+ "BUG-065": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "UI-D-01..08",
+  "files": "routes/dashboard.js (lab-summary); frontend/src/app/pathology/pathology-dashboard/*",
+  "notes": "Rebuilt on real tenant-scoped figures with period filter."
+ },
+ "BUG-066": {
+  "status": "FIXED",
+  "verification": "RUNTIME",
+  "evidence": "C-G-01; UI",
+  "files": "frontend/src/app/core/guards/role.guard.ts",
+  "notes": ""
  }
 }

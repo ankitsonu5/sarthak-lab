@@ -115,6 +115,9 @@ async function apply(rows, dbs, runId, dropLegacy) {
   const journalDb = dbs.main;
   const J = journalDb.collection(JOURNAL);
   const summary = { documentsUpdated: 0, indexesCreated: 0, legacyIndexesDropped: 0, skippedIndexModels: [] };
+  // Rehearsal fix: the run record exists from the start, so a run that fails half-way can still be rolled back.
+  await J.insertOne({ runId, type: 'run', status: 'in-progress', startedAt: new Date(), at: new Date() });
+  const dropped = new Set(); // several models can map to one collection: drop each legacy index only once
   for (const row of rows) {
     const db = row.db === dbs.main.databaseName ? dbs.main : dbs.reports;
     const coll = db.collection(row.collection);
@@ -142,13 +145,15 @@ async function apply(rows, dbs, runId, dropLegacy) {
     }
     if (dropLegacy) {
       for (const lx of row.legacyUniqueIndexes) {
+        const k = `${row.db}.${row.collection}.${lx.name}`;
+        if (dropped.has(k)) continue;
+        dropped.add(k);
         await J.insertOne({ runId, type: 'index-drop', db: row.db, collection: row.collection, name: lx.name, key: lx.key, options: lx.options, at: new Date() });
-        await coll.dropIndex(lx.name);
-        summary.legacyIndexesDropped++;
+        try { await coll.dropIndex(lx.name); summary.legacyIndexesDropped++; } catch (err) { if (!/index not found/i.test(err.message)) throw err; }
       }
     }
   }
-  await J.insertOne({ runId, type: 'run', status: 'applied', summary, at: new Date() });
+  await J.updateOne({ runId, type: 'run' }, { $set: { status: 'applied', summary, at: new Date() } });
   return summary;
 }
 
@@ -231,7 +236,14 @@ async function main() {
     if (doApply) {
       const runId = `mig-${new Date().toISOString().replace(/[:.]/g, '-')}-${crypto.randomBytes(3).toString('hex')}`;
       report.runId = runId;
-      report.applied = await apply(rows, dbs, runId, flag('--drop-legacy-indexes'));
+      try {
+        report.applied = await apply(rows, dbs, runId, flag('--drop-legacy-indexes'));
+      } catch (err) {
+        await dbs.main.collection(JOURNAL).updateOne({ runId, type: 'run' }, { $set: { status: 'failed', error: err.message, at: new Date() } }).catch(() => {});
+        console.error(`Apply FAILED part-way (run ${runId}): ${err.message}`);
+        console.error(`Everything this run changed is journaled. Undo it with: node backend/scripts/migrate-tenant-labid.js --rollback ${runId}`);
+        throw err;
+      }
       report.rollbackCommand = `node backend/scripts/migrate-tenant-labid.js --rollback ${runId}`;
     }
     const json = JSON.stringify(report, null, 2);

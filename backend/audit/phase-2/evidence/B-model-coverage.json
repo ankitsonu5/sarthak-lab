@@ -288,6 +288,24 @@
     "result": "PASS"
   },
   {
+    "model": "Payment",
+    "collection": "payments",
+    "mode": "tenant",
+    "find": true,
+    "findById_crossLab": "blocked",
+    "count": 1,
+    "distinct": 1,
+    "aggregate": 1,
+    "update_crossLab": 0,
+    "updateMany_matched": 1,
+    "delete_crossLab": 0,
+    "bulkWrite_crossLabDeleted": 0,
+    "superAdminRead": "PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED",
+    "superAdminCount": 1,
+    "noContext": "TENANT_CONTEXT_MISSING",
+    "result": "PASS"
+  },
+  {
     "model": "Prefix",
     "collection": "prefixes",
     "mode": "tenant",

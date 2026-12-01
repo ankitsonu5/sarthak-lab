@@ -1,13 +1,13 @@
 {
   "suite": "stageB-misc",
-  "ranAt": "2026-12-01T11:22:14.357Z",
+  "ranAt": "2026-12-01T12:13:57.396Z",
   "results": [
     {
       "id": "B-U-01",
       "suite": "stageB-misc",
       "title": "multipart doctor create (image upload via multer) stores the record in the caller lab",
       "area": "stage-b-misc",
-      "actual": "status=201 stored labId=A image=/uploads/doctors/doctor-1796124131983-db886cb297ac6d9e.png",
+      "actual": "status=201 stored labId=A image=/uploads/doctors/doctor-1796127235594-d72d2221c4a718b1.png",
       "status": "PASS",
       "evidence": ""
     },

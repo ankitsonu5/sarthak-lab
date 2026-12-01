@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-01T11:21:45.424Z",
+  "generatedAt": "2026-12-01T12:13:33.304Z",
   "mountedRouters": 28,
   "unmountedRouters": [
     "auth-postgres",
     "labs"
   ],
-  "total": 277,
+  "total": 280,
   "endpoints": [
     {
       "method": "GET",
@@ -1160,6 +1160,12 @@
       "routePath": "/:id"
     },
     {
+      "method": "POST",
+      "path": "/api/pathology-reports/:id/verify",
+      "router": "pathologyReports",
+      "routePath": "/:id/verify"
+    },
+    {
       "method": "DELETE",
       "path": "/api/pathology-reports/:id",
       "router": "pathologyReports",
@@ -1368,6 +1374,12 @@
       "path": "/api/dashboard/recent-activities",
       "router": "dashboard",
       "routePath": "/recent-activities"
+    },
+    {
+      "method": "GET",
+      "path": "/api/dashboard/lab-summary",
+      "router": "dashboard",
+      "routePath": "/lab-summary"
     },
     {
       "method": "POST",
@@ -1662,6 +1674,12 @@
       "path": "/api/payments/verify",
       "router": "payments",
       "routePath": "/verify"
+    },
+    {
+      "method": "POST",
+      "path": "/api/payments/webhook",
+      "router": "payments",
+      "routePath": "/webhook"
     },
     {
       "method": "GET",

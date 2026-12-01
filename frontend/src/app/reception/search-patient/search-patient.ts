@@ -451,16 +451,10 @@ export class SearchPatient implements OnInit, OnDestroy {
         try {
           const items = res?.items || [];
 
-          // Assign server-backed registration numbers where possible (async)
+          // BUG-041: viewing this page must not consume counter numbers. Show the record's own
+          // registration number if it has one; otherwise nothing until a real record is created.
           const assigned = await Promise.all(items.map(async (sr: any) => {
-            // Try to get server-assigned SR number; if it fails, fall back to local mapping
-            let reg = '-';
-            try {
-              reg = await this.assignServerNumberFor(sr, 'self');
-            } catch (e) {
-              console.warn('⚠️ assignServerNumberFor failed, falling back to local generation:', (e as any)?.message || e);
-              reg = this.generateLocalRegistration(sr, 'self');
-            }
+            const reg = sr.registrationNumber || '';
 
             return {
               _id: sr.id,
@@ -496,58 +490,6 @@ export class SearchPatient implements OnInit, OnDestroy {
     });
   }
 
-  // Try to get or reserve a server-side registration number for a self/lab registration.
-  // Returns formatted id like 'SR-0001' or 'LAB-0001'. Throws on failure.
-  private async assignServerNumberFor(sr: any, kind: 'self' | 'lab' = 'self'): Promise<string> {
-    const lab = this.getCurrentLabCode() || 'global';
-    const mapKey = `${kind}RegMap:${lab}`;
-    const idKey = sr.id || sr._id || sr.patientId || String(Date.now());
-
-    // Check existing mapping first
-    try {
-      const raw = localStorage.getItem(mapKey);
-      if (raw) {
-        const map = JSON.parse(raw) || {};
-        if (map[idKey]) return String(map[idKey]);
-      }
-    } catch {}
-
-    // Reserve on server
-    const counterName = kind === 'self' ? `self_registration_${lab}` : `lab_registration_${lab}`;
-    const format = kind === 'self' ? 'SR-' : 'LAB-';
-    const padding = 4;
-    const url = `${environment.apiUrl}/counter-management/next/${encodeURIComponent(counterName)}`;
-    const token = this.authService.getToken();
-
-    const resp = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-      },
-      body: JSON.stringify({ format, padding })
-    });
-
-    if (!resp.ok) {
-      const txt = await resp.text().catch(() => '');
-      throw new Error(`Server returned ${resp.status}: ${txt}`);
-    }
-
-    const payload = await resp.json();
-    const formatted = payload?.data?.formattedId || payload?.data?.formatted || payload?.data;
-    if (!formatted) throw new Error('No formatted id from counter service');
-
-    // Persist mapping locally
-    try {
-      const raw = localStorage.getItem(mapKey);
-      const map = raw ? (JSON.parse(raw) || {}) : {};
-      map[idKey] = String(formatted);
-      localStorage.setItem(mapKey, JSON.stringify(map));
-    } catch {}
-
-    return String(formatted);
-  }
-
   // Apply source filter to combine or filter patients
   applySourceFilter(): void {
     const labPatients = this.patients.map(p => ({ ...p, source: 'lab' }));
@@ -556,44 +498,14 @@ export class SearchPatient implements OnInit, OnDestroy {
       this.filteredPatients = [...this.selfRegisteredPatients];
       this.totalPatients = this.selfRegisteredPatients.length;
     } else if (this.selectedSourceFilter === 'lab') {
-      // Ensure lab patients have a display registration number; create a local LAB-<n> if missing,
-      // and try to reserve a server LAB number asynchronously.
+      // BUG-041: no counter reservation on view; patients are shown with their stored numbers only
       const assigned = labPatients.map(p => ({ ...p }));
-      assigned.forEach(p => {
-        if (!p.registrationNumber || String(p.registrationNumber).trim() === '' || String(p.registrationNumber) === '-') {
-          p.registrationNumber = this.generateLocalRegistration(p, 'lab');
-          // Fire-and-forget server reservation to make numbering authoritative
-          (async () => {
-            try {
-              const formatted = await this.assignServerNumberFor(p, 'lab');
-              p.registrationNumber = formatted;
-              try { this.cdr.detectChanges(); } catch {}
-            } catch (e) {
-              // ignore
-            }
-          })();
-        }
-      });
 
       this.filteredPatients = assigned;
       this.totalPatients = assigned.length;
     } else {
       // 'all' - combine both
       const assignedLab = labPatients.map(p => ({ ...p }));
-      assignedLab.forEach(p => {
-        if (!p.registrationNumber || String(p.registrationNumber).trim() === '' || String(p.registrationNumber) === '-') {
-          p.registrationNumber = this.generateLocalRegistration(p, 'lab');
-          (async () => {
-            try {
-              const formatted = await this.assignServerNumberFor(p, 'lab');
-              p.registrationNumber = formatted;
-              try { this.cdr.detectChanges(); } catch {}
-            } catch (e) {
-              // ignore
-            }
-          })();
-        }
-      });
 
       this.filteredPatients = [...this.selfRegisteredPatients, ...assignedLab];
       this.totalPatients = this.filteredPatients.length;
@@ -641,41 +553,6 @@ export class SearchPatient implements OnInit, OnDestroy {
     const d = parseInt(raw.replace('PAT', '').replace(/^0+/, ''), 10);
     return isNaN(d) ? '' : String(d);
   }
-
-  // Local fallback generator for registration numbers when server reservation fails or is unavailable.
-  // Produces stable per-lab, per-kind numbers stored in localStorage: e.g., SR-0001 or LAB-0001
-  private generateLocalRegistration(sr: any, kind: 'self' | 'lab' = 'self'): string {
-    try {
-      const lab = this.getCurrentLabCode() || 'global';
-      const counterKey = `${kind}RegCounter:${lab}`;
-      const mapKey = `${kind}RegMap:${lab}`;
-
-      let map: { [key: string]: string } = {};
-      try {
-        const raw = localStorage.getItem(mapKey);
-        if (raw) map = JSON.parse(raw) || {};
-      } catch {}
-
-      const idKey = sr.id || sr._id || sr.patientId || String(Date.now());
-      if (map[idKey]) return String(map[idKey]);
-
-      let counter = 0;
-      try { counter = parseInt(localStorage.getItem(counterKey) || '0', 10) || 0; } catch {}
-      counter = counter + 1;
-      map[idKey] = (kind === 'self' ? 'SR-' : 'LAB-') + String(counter).padStart(4, '0');
-
-      try {
-        localStorage.setItem(counterKey, String(counter));
-        localStorage.setItem(mapKey, JSON.stringify(map));
-      } catch {}
-
-      return map[idKey];
-    } catch (e) {
-      const fallback = String(Date.now()).slice(-6);
-      return (kind === 'self' ? 'SR-' : 'LAB-') + fallback;
-    }
-  }
-
 
   // Pagination methods
   goToPage(page: number): void {
@@ -904,7 +781,7 @@ export class SearchPatient implements OnInit, OnDestroy {
   }
 
   navigateToOpdRegistration() {
-    this.router.navigate(['/reception/opd-registration']);
+    this.router.navigate(['/reception/patient-registration']); // OPD module removed for pathology labs
   }
 
   navigateToPatientRegistration() {

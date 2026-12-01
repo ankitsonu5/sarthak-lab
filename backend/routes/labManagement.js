@@ -105,7 +105,7 @@ router.post('/register', labRegisterLimiter, async (req, res) => {
       // Patients
       '/reception/search-patient', '/reception/patient-registration',
       // Tests / Lab Reports
-      '/pathology/test-report', '/pathology/all-reports', '/pathology/reports-records', '/pathology/test-summary',
+      '/pathology/test-report', '/pathology/all-reports', '/pathology-module/report-verification', '/pathology/reports-records', '/pathology/test-summary',
       // Appointments / Sample Collection
       '/appointments', '/pathology/scheduled-tests', '/pathology/registration',
       // Billing / Payments

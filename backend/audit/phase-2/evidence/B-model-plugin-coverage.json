@@ -68,6 +68,10 @@
     "mode": "tenant"
   },
   {
+    "n": "Payment",
+    "mode": "tenant"
+  },
+  {
     "n": "Prefix",
     "mode": "tenant"
   },

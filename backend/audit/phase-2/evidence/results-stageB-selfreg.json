@@ -1,13 +1,13 @@
 {
   "suite": "stageB-selfreg",
-  "ranAt": "2026-12-01T11:22:21.477Z",
+  "ranAt": "2026-12-01T12:14:03.475Z",
   "results": [
     {
       "id": "B-S-01",
       "suite": "stageB-selfreg",
       "title": "valid lab code: anonymous submission stored in MongoDB under that lab",
       "area": "self-registration",
-      "actual": "status=200 stored=true labId=A id=sr_1796124141167_ec03ac30",
+      "actual": "status=200 stored=true labId=A id=sr_1796127243272_244f9ea7",
       "status": "PASS",
       "evidence": ""
     },
@@ -61,7 +61,7 @@
       "suite": "stageB-selfreg",
       "title": "staff read: authenticated Lab A sees its own submissions only — via every list URL, including other labs' codes/ids",
       "area": "self-registration",
-      "actual": "/recent=200 items=1 foreign=0 | /by-code/LAB00001/recent=200 items=1 foreign=0 | /by-code/LAB00002/recent=200 items=1 foreign=0 | /6b0eadcbb1a2ac738d6a9c53/recent=200 items=1 foreign=0",
+      "actual": "/recent=200 items=1 foreign=0 | /by-code/LAB00001/recent=200 items=1 foreign=0 | /by-code/LAB00002/recent=200 items=1 foreign=0 | /6b0eb9ee4b1f56b518b65781/recent=200 items=1 foreign=0",
       "status": "PASS",
       "evidence": ""
     },

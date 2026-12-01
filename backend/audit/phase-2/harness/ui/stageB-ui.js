@@ -199,6 +199,7 @@ async function flow(browser) {
     await page.locator('input[formcontrolname=firstName]').fill('Uiflow');
     await page.locator('input[formcontrolname=lastName]').fill('Synthetic');
     await page.locator('input[formcontrolname=age]').fill('41');
+    await page.locator('input[formcontrolname=gender][value=Female]').check().catch(async () => { await page.getByLabel('Female').check(); }); // BUG-026: gender is now an explicit choice
     await page.locator('input[formcontrolname=contact]').fill('9000000055');
     await page.getByRole('button', { name: /Save Patient/ }).click(); await page.waitForTimeout(2500);
     const p = await d.collection('patients').findOne({ labId: G.lab._id, firstName: /uiflow/i });

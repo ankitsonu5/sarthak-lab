@@ -46,6 +46,7 @@ const ALL_SECTIONS: Array<{ title: string; children: Array<{ label: string; rout
 
   { title: 'Data', children: [
     { label: 'All Reports', route: '/pathology-module/all-reports' },
+    { label: 'Report Verification (approve reports)', route: '/pathology-module/report-verification' },
     { label: 'All IPD Reports', route: '/pathology-module/all-ipd-reports' },
     { label: 'Reports Records', route: '/pathology-module/reports-records' },
     { label: 'Test Summary', route: '/pathology-module/test-summary' }

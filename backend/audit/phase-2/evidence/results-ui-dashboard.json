@@ -1,0 +1,78 @@
+{
+  "suite": "ui-dashboard",
+  "ranAt": "2026-12-01T12:22:25.328Z",
+  "results": [
+    {
+      "id": "UI-D-01",
+      "suite": "ui-dashboard",
+      "title": "dashboard renders real figures that match the API (no demo values, no dummy calendar events)",
+      "area": "ui-dashboard",
+      "actual": "ui={\"patients\":\"2\",\"regs\":\"3\",\"pending\":\"10\",\"billed\":\"₹220\"} api={patients:2,regs:3,pending:10,billed:220} dummyText=false",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "UI-D-02",
+      "suite": "ui-dashboard",
+      "title": "period filter (7 days / 30 days / this month / custom dates / calendar day) reloads figures from the API",
+      "area": "ui-dashboard",
+      "actual": "7 days:?from=2026-11-25&to=2026-12-01 | 30 days:?from=2026-11-02&to=2026-12-01 | This month:?from=2026-12-01&to=2026-12-01 | Today:?from=2026-12-01&to=2026-12-01 | calendar:?from=2026-12-01&to=2026-12-01 segActiveAfterCustom=0",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "UI-D-03",
+      "suite": "ui-dashboard",
+      "title": "every quick action, KPI tile and report shortcut opens its page (no unauthorized / not found / page errors)",
+      "area": "ui-dashboard",
+      "actual": "13 links + 5 KPI tiles; failures=none",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "UI-D-04",
+      "suite": "ui-dashboard",
+      "title": "verification queue link opens the list pre-filtered to \"Pending verification\"",
+      "area": "ui-dashboard",
+      "actual": "filter=pending rows=10 allPending=true",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "UI-D-05",
+      "suite": "ui-dashboard",
+      "title": "pathology-only lab: no hospital terminology in dashboard or navigation (\"Sample Collection\" instead of \"Appointments / ...\")",
+      "area": "ui-dashboard",
+      "actual": "navSampleCollection=true hospitalTerms=false",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "UI-D-06",
+      "suite": "ui-dashboard",
+      "title": "technician: dashboard loads, no \"Verify reports\" action (cannot verify)",
+      "area": "ui-dashboard",
+      "actual": "verifyButton=0 kpis=5",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "UI-D-07",
+      "suite": "ui-dashboard",
+      "title": "responsive: no horizontal overflow at 1920, 1280, 1024 (tablet), 820, 390 (phone); screenshots saved",
+      "area": "ui-dashboard",
+      "actual": "[{\"w\":1920,\"overflow\":0,\"kpiVisible\":true},{\"w\":1280,\"overflow\":0,\"kpiVisible\":true},{\"w\":1024,\"overflow\":0,\"kpiVisible\":true},{\"w\":820,\"overflow\":0,\"kpiVisible\":true},{\"w\":390,\"overflow\":0,\"kpiVisible\":true}]",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "UI-D-08",
+      "suite": "ui-dashboard",
+      "title": "no page errors and no 5xx API responses during the dashboard tests",
+      "area": "ui-dashboard",
+      "actual": "pageErrors=0  api5xx=0",
+      "status": "PASS",
+      "evidence": ""
+    }
+  ]
+}

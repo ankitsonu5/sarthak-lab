@@ -19,6 +19,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AlertService } from '../../shared/services/alert.service';
 import { DefaultLabConfigService } from '../../core/services/default-lab-config.service';
 import { LabSettingsService, LabSettings } from '../../setup/lab-setup/lab-settings.service';
+import { escapeHtml } from '../../shared/utils/escape-html';
 
 
 
@@ -1287,14 +1288,14 @@ export class PatientModalNewComponent implements OnInit {
           <!-- Header with logos and hospital name -->
           <div class="header">
             <div class="logo-circle">
-              <img src="${this.logoBase64 || this.defaultLabConfig.getLabLogo(this.labSettings?.logoDataUrl)}" alt="Lab Logo" class="logo-image">
+              <img src="${escapeHtml(this.logoBase64 || this.defaultLabConfig.getLabLogo(this.labSettings?.logoDataUrl))}" alt="Lab Logo" class="logo-image">
             </div>
             <div class="hospital-info">
-              <div class="hospital-name">${this.defaultLabConfig.getLabName(this.labSettings?.labName)}</div>
-              <div class="hospital-address">${this.defaultLabConfig.getLabAddress(this.labSettings?.addressLine1 || this.labSettings?.city)}</div>
+              <div class="hospital-name">${escapeHtml(this.defaultLabConfig.getLabName(this.labSettings?.labName))}</div>
+              <div class="hospital-address">${escapeHtml(this.defaultLabConfig.getLabAddress(this.labSettings?.addressLine1 || this.labSettings?.city))}</div>
             </div>
             <div class="logo-circle">
-              ${this.secondaryLogoBase64 ? `<img src="${this.secondaryLogoBase64}" alt="One Rupee Logo" class="logo-image">` : `<img src="${this.getAssetUrl('assets/images/onerupeermbg.png')}" alt="One Rupee Logo" class="logo-image">`}
+              ${this.secondaryLogoBase64 ? `<img src="${escapeHtml(this.secondaryLogoBase64)}" alt="One Rupee Logo" class="logo-image">` : `<img src="${escapeHtml(this.getAssetUrl('assets/images/onerupeermbg.png'))}" alt="One Rupee Logo" class="logo-image">`}
             </div>
           </div>
 
@@ -1303,22 +1304,22 @@ export class PatientModalNewComponent implements OnInit {
             <div class="patient-row">
               <div class="field-group">
                 <span class="label">Reg No :</span>
-                <span class="value">${this.getAppointmentNumber(this.appointmentData?.appointmentId) || this.getAppointmentNumber(formData.registrationNumber) || '-'}</span>
+                <span class="value">${escapeHtml(this.getAppointmentNumber(this.appointmentData?.appointmentId) || this.getAppointmentNumber(formData.registrationNumber) || '-')}</span>
               </div>
               <div class="field-group">
                 <span class="label">Date :</span>
-                <span class="value">${currentDate}</span>
+                <span class="value">${escapeHtml(currentDate)}</span>
               </div>
             </div>
 
             <div class="patient-row">
               <div class="field-group">
                 <span class="label">Pt. Name :</span>
-                <span class="value">${this.formatName(patient.firstName)} ${this.formatName(patient.lastName)}</span>
+                <span class="value">${escapeHtml(this.formatName(patient.firstName))} ${escapeHtml(this.formatName(patient.lastName))}</span>
               </div>
               <div class="field-group">
                 <span class="label">Department :</span>
-                <span class="value">${this.selectedDepartment?.name || ''}</span>
+                <span class="value">${escapeHtml(this.selectedDepartment?.name || '')}</span>
               </div>
             </div>
 
@@ -1326,29 +1327,29 @@ export class PatientModalNewComponent implements OnInit {
             <div class="patient-row">
               <div class="field-group">
                 <span class="label">Age/Gender :</span>
-                <span class="value">${patient.age || ''}${(patient.ageIn && patient.ageIn.charAt(0)) || 'Y'}/${(patient.gender && patient.gender.charAt(0)) || ''}</span>
+                <span class="value">${escapeHtml(patient.age || '')}${escapeHtml((patient.ageIn && patient.ageIn.charAt(0)) || 'Y')}/${escapeHtml((patient.gender && patient.gender.charAt(0)) || '')}</span>
               </div>
                <div class="field-group">
                 <span class="label">R.No./Doc.:</span>
-                <span class="value">${this.getModalRoomLabel()}</span>
+                <span class="value">${escapeHtml(this.getModalRoomLabel())}</span>
               </div>
             </div>
 
             <div class="patient-row">
               <div class="field-group">
                 <span class="label">Aadhar No:</span>
-                <span class="value">${patient.aadharNo || ''}</span>
+                <span class="value">${escapeHtml(patient.aadharNo || '')}</span>
               </div>
 
               <div class="field-group">
                 <span class="label">Contact :</span>
-                <span class="value">${patient.phone || patient.contact || formData.contact || ''}</span>
+                <span class="value">${escapeHtml(patient.phone || patient.contact || formData.contact || '')}</span>
               </div>
             </div>
              <div class="patient-row full-width">
               <div class="field-group">
                 <span class="label">Address:</span>
-                <span class="value">${this.formatPatientFullAddress(patient)}</span>
+                <span class="value">${escapeHtml(this.formatPatientFullAddress(patient))}</span>
               </div>
             </div>
           </div>

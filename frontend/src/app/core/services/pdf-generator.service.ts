@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { DefaultLabConfigService } from './default-lab-config.service';
+import { escapeHtml } from '../../shared/utils/escape-html';
 
 // Centralized configuration for styling
 const CONFIG = {
@@ -537,23 +538,23 @@ export class PdfGeneratorService {
         const rowsHTML = rows
           .map((row) => {
             if (row.kind === 'group') {
-              return `<tr class="group-row"><td colspan="3" class="group-title">${row.name}</td></tr>`;
+              return `<tr class="group-row"><td colspan="3" class="group-title">${escapeHtml(row.name)}</td></tr>`;
             }
             const rowClass = row.status.toLowerCase() === 'normal' ? 'row-normal' : row.status.toLowerCase() === 'low' ? 'row-low' : 'row-high';
             const pad = 12 + (row.level || 0) * 15;
             const normStr = ((row.normalRange ?? '').toString().trim());
             const displayNorm = (normStr === '-' || normStr === '\u2013' || normStr === '\u2014') ? '' : normStr;
             return `
-              <tr class="param-row ${rowClass}">
-                <td class="test-name" style="padding-left:${pad}px;">${row.name}</td>
-                <td class="test-result">${row.value}${row.unit ? `<span class=\"unit\"> ${row.unit}</span>` : ''}</td>
-                <td class="normal-range">${displayNorm}</td>
+              <tr class="param-row ${escapeHtml(rowClass)}">
+                <td class="test-name" style="padding-left:${escapeHtml(pad)}px;">${escapeHtml(row.name)}</td>
+                <td class="test-result">${escapeHtml(row.value)}${row.unit ? `<span class=\"unit\"> ${escapeHtml(row.unit)}</span>` : ''}</td>
+                <td class="normal-range">${escapeHtml(displayNorm)}</td>
               </tr>`;
           })
           .join('');
         return `
-          <tr class="category-row"><td colspan="3" class="center-text"><strong>${t.category || 'GENERAL'}</strong></td></tr>
-          <tr class="testname-row"><td colspan="3">${t.testName}</td></tr>
+          <tr class="category-row"><td colspan="3" class="center-text"><strong>${escapeHtml(t.category || 'GENERAL')}</strong></td></tr>
+          <tr class="testname-row"><td colspan="3">${escapeHtml(t.testName)}</td></tr>
           ${rowsHTML}
         `;
       })
@@ -565,13 +566,13 @@ export class PdfGeneratorService {
         <div class="report-header-block">
           <table class="header-table" role="presentation">
             <tr>
-              <td class="logo-cell" style="width:${CONFIG.image.logoWidth}px; vertical-align:middle">
-                <img src="${labLogo}" alt="Lab Logo" class="govt-logo" loading="eager">
+              <td class="logo-cell" style="width:${escapeHtml(CONFIG.image.logoWidth)}px; vertical-align:middle">
+                <img src="${escapeHtml(labLogo)}" alt="Lab Logo" class="govt-logo" loading="eager">
               </td>
               <td class="hospital-info-cell" style="text-align:center">
                 <div class="hospital-info">
-                  <h1 class="hospital-name">${labName}</h1>
-                  <h2 class="hospital-location">${labAddress}</h2>
+                  <h1 class="hospital-name">${escapeHtml(labName)}</h1>
+                  <h2 class="hospital-location">${escapeHtml(labAddress)}</h2>
                 </div>
               </td>
             </tr>
@@ -583,18 +584,18 @@ export class PdfGeneratorService {
               <th colspan="3" class="patient-cell">
                 <div class="patient-info-section">
                   <div class="patient-row first-row">
-                    <div class="patient-field-medium"><span class="field-label">Patient Name:</span><span class="field-value">${patientName}</span></div>
-                    <div class="patient-field-small"><span class="field-label">Registration No.:</span><span class="field-value">${reportData.registrationNo || ''}</span></div>
-                    <div class="patient-field-small"><span class="field-label">Date:</span><span class="field-value">${new Date(reportData.reportDate).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' ' + new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true })}</span></div>
+                    <div class="patient-field-medium"><span class="field-label">Patient Name:</span><span class="field-value">${escapeHtml(patientName)}</span></div>
+                    <div class="patient-field-small"><span class="field-label">Registration No.:</span><span class="field-value">${escapeHtml(reportData.registrationNo || '')}</span></div>
+                    <div class="patient-field-small"><span class="field-label">Date:</span><span class="field-value">${escapeHtml(new Date(reportData.reportDate).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' ' + new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true }))}</span></div>
                   </div>
                   <div class="patient-row">
-                    <div class="patient-field-medium"><span class="field-label">Referred By:</span><span class="field-value">${reportData.doctorName || ''}</span></div>
-                    <div class="patient-field-small"><span class="field-label">Age:</span><span class="field-value">${age}</span></div>
-                    <div class="patient-field-small"><span class="field-label">Gender:</span><span class="field-value">${gender}</span></div>
+                    <div class="patient-field-medium"><span class="field-label">Referred By:</span><span class="field-value">${escapeHtml(reportData.doctorName || '')}</span></div>
+                    <div class="patient-field-small"><span class="field-label">Age:</span><span class="field-value">${escapeHtml(age)}</span></div>
+                    <div class="patient-field-small"><span class="field-label">Gender:</span><span class="field-value">${escapeHtml(gender)}</span></div>
                   </div>
                   <div class="patient-row">
-                    <div class="patient-field-medium"><span class="field-label">Lab Sr.No.:</span><span class="field-value">${reportData.labYearlyNo || ''}/${reportData.labDailyNo || ''}</span></div>
-                    <div class="patient-field-small"><span class="field-label">IPD/OPD:</span><span class="field-value">${patientType}</span></div>
+                    <div class="patient-field-medium"><span class="field-label">Lab Sr.No.:</span><span class="field-value">${escapeHtml(reportData.labYearlyNo || '')}/${escapeHtml(reportData.labDailyNo || '')}</span></div>
+                    <div class="patient-field-small"><span class="field-label">IPD/OPD:</span><span class="field-value">${escapeHtml(patientType)}</span></div>
                     <div class="patient-field-small"></div>
                   </div>
                 </div>
@@ -695,18 +696,18 @@ export class PdfGeneratorService {
               <th colspan="3" class="patient-cell">
                 <div class="patient-info-section">
                   <div class="patient-row first-row">
-                    <div class="patient-field-medium"><span class="field-label">Patient Name:</span><span class="field-value">${patientName}</span></div>
-                    <div class="patient-field-small"><span class="field-label">Registration No.:</span><span class="field-value">${reportData.registrationNo || ''}</span></div>
-                    <div class="patient-field-small"><span class="field-label">Date:</span><span class="field-value">${new Date(reportData.reportDate).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' ' + new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true })}</span></div>
+                    <div class="patient-field-medium"><span class="field-label">Patient Name:</span><span class="field-value">${escapeHtml(patientName)}</span></div>
+                    <div class="patient-field-small"><span class="field-label">Registration No.:</span><span class="field-value">${escapeHtml(reportData.registrationNo || '')}</span></div>
+                    <div class="patient-field-small"><span class="field-label">Date:</span><span class="field-value">${escapeHtml(new Date(reportData.reportDate).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' ' + new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true }))}</span></div>
                   </div>
                   <div class="patient-row">
-                    <div class="patient-field-medium"><span class="field-label">Referred By:</span><span class="field-value">${reportData.doctorName || ''}</span></div>
-                    <div class="patient-field-small"><span class="field-label">Age:</span><span class="field-value">${age}</span></div>
-                    <div class="patient-field-small"><span class="field-label">Gender:</span><span class="field-value">${gender}</span></div>
+                    <div class="patient-field-medium"><span class="field-label">Referred By:</span><span class="field-value">${escapeHtml(reportData.doctorName || '')}</span></div>
+                    <div class="patient-field-small"><span class="field-label">Age:</span><span class="field-value">${escapeHtml(age)}</span></div>
+                    <div class="patient-field-small"><span class="field-label">Gender:</span><span class="field-value">${escapeHtml(gender)}</span></div>
                   </div>
                   <div class="patient-row">
-                    <div class="patient-field-medium"><span class="field-label">Lab Sr.No.:</span><span class="field-value">${reportData.labYearlyNo || ''}/${reportData.labDailyNo || ''}</span></div>
-                    <div class="patient-field-small"><span class="field-label">IPD/OPD:</span><span class="field-value">${patientType}</span></div>
+                    <div class="patient-field-medium"><span class="field-label">Lab Sr.No.:</span><span class="field-value">${escapeHtml(reportData.labYearlyNo || '')}/${escapeHtml(reportData.labDailyNo || '')}</span></div>
+                    <div class="patient-field-small"><span class="field-label">IPD/OPD:</span><span class="field-value">${escapeHtml(patientType)}</span></div>
                     <div class="patient-field-small"></div>
                   </div>
                 </div>

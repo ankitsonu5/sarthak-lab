@@ -19,7 +19,7 @@
  },
  {
   "step": "02_admin_create_password_ui",
-  "url": "/auth/create-password?token=ece6d30c87b58de7c18adec16fdbceb50763602e746173f252a0deaa235ed6a8",
+  "url": "/auth/create-password?token=5d7df9dad620f68f964b40931578374f03317358f55ed6891166adcf77d1d20a",
   "err": null,
   "info": {
    "active": true
@@ -38,7 +38,8 @@
   "url": "/auth/login",
   "err": null,
   "info": {
-   "landed": "/auth/login"
+   "landed": "/auth/login",
+   "message": "pending approval."
   },
   "toast": "",
   "apiFailures": [
@@ -46,7 +47,7 @@
   ],
   "consoleErrors": [
    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-   "❌ Login error: co"
+   "❌ Login error: uo"
   ],
   "pageErrors": [],
   "writes": [
@@ -70,7 +71,7 @@
   "writes": [
    "200 POST /api/auth/login :: {\"message\":\"Login successful\",\"token\":\"[redacted]\"",
    "DIALOG Are you sure you want to approve this lab?",
-   "200 PUT /api/lab-management/labs/6b0eaea14385770f0ce5b69a/approve :: {\"success\":true,\"message\":\"Lab approved successfully\",\"lab\":{\"id\":\"6b0eaea14385770f0ce5b69a\",\"labName\":\"P2 UI Lab 319460\",\"labCode\":\"LAB00009\",\"email\":\"lab-ui-319460@p2.test\"}}"
+   "200 PUT /api/lab-management/labs/6b0ebd2da6b69bc0362cf26a/approve :: {\"success\":true,\"message\":\"Lab approved successfully\",\"lab\":{\"id\":\"6b0ebd2da6b69bc0362cf26a\",\"labName\":\"P2 UI Lab 043449\",\"labCode\":\"LAB00011\",\"email\":\"lab-ui-043449@p2.test\"}}"
   ],
   "screenshot": "screenshots/B-flow__04_superadmin_approves_ui.png"
  },
@@ -134,7 +135,7 @@
   "consoleErrors": [],
   "pageErrors": [],
   "writes": [
-   "201 POST /api/service-heads :: {\"success\":true,\"message\":\"Service head created successfully\",\"data\":{\"_id\":\"6b0eaed04385770f0ce5b740\",\"testName\":\"UI HAEMOGLOBIN\",\"price\":\"150\",\"category\":{\"_id\":\"6b0eaebd4385770f0ce5b6be\",\"categoryN"
+   "201 POST /api/service-heads :: {\"success\":true,\"message\":\"Service head created successfully\",\"data\":{\"_id\":\"6b0ebd5ca6b69bc0362cf321\",\"testName\":\"UI HAEMOGLOBIN\",\"price\":\"150\",\"category\":{\"_id\":\"6b0ebd49a6b69bc0362cf28e\",\"categoryN"
   ],
   "screenshot": "screenshots/B-flow__08_service_head_create_ui.png"
  },
@@ -150,13 +151,13 @@
   "consoleErrors": [],
   "pageErrors": [],
   "writes": [
-   "201 POST /api/pathology-master/categories :: {\"success\":true,\"message\":\"Test category created successfully\",\"category\":{\"name\":\"UI HAEMATOLOGY\",\"_id\":\"6b0eaed44385770f0ce5b759\",\"labId\":\"6b0eaea14385770f0ce5b69a\",\"createdAt\":\"2026-12-01T11:26:12."
+   "201 POST /api/pathology-master/categories :: {\"success\":true,\"message\":\"Test category created successfully\",\"category\":{\"name\":\"UI HAEMATOLOGY\",\"_id\":\"6b0ebd60a6b69bc0362cf33a\",\"labId\":\"6b0ebd2da6b69bc0362cf26a\",\"createdAt\":\"2026-12-01T12:28:16."
   ],
   "screenshot": "screenshots/B-flow__09_test_category_create_ui.png"
  },
  {
   "step": "10_test_definition_create_ui",
-  "url": "/setup/pathology/test-detail/6b0eaedc4385770f0ce5b77d",
+  "url": "/setup/pathology/test-detail/6b0ebd68a6b69bc0362cf35e",
   "err": null,
   "info": {
    "stored": true
@@ -166,27 +167,24 @@
   "consoleErrors": [],
   "pageErrors": [],
   "writes": [
-   "201 POST /api/pathology-master/test-definitions :: {\"success\":true,\"message\":\"Test definition created successfully\",\"testDefinition\":{\"_id\":\"6b0eaedc4385770f0ce5b77d\",\"name\":\"UI HAEMOGLOBIN\",\"shortName\":{\"_id\":\"6b0eaed04385770f0ce5b740\",\"testName\":\"UI"
+   "201 POST /api/pathology-master/test-definitions :: {\"success\":true,\"message\":\"Test definition created successfully\",\"testDefinition\":{\"_id\":\"6b0ebd68a6b69bc0362cf35e\",\"name\":\"UI HAEMOGLOBIN\",\"shortName\":{\"_id\":\"6b0ebd5ca6b69bc0362cf321\",\"testName\":\"UI"
   ],
   "screenshot": "screenshots/B-flow__10_test_definition_create_ui.png"
  },
  {
   "step": "11_patient_register_ui",
-  "url": "/cash-receipt/register-opt-ipd?source=patient-registration&patientId=6b0eaee04385770f0ce5b79d&uhid=PAT000001&regNo=1&patientName=Uiflow%20Synthetic",
+  "url": "/reception/patient-registration",
   "err": null,
   "info": {
-   "stored": true,
-   "patientId": "PAT000001",
-   "registrationNumber": 1
+   "stored": false,
+   "patientId": null,
+   "registrationNumber": null
   },
-  "toast": "",
+  "toast": "Please fix: Gender is required\nClose",
   "apiFailures": [],
   "consoleErrors": [],
   "pageErrors": [],
-  "writes": [
-   "201 POST /api/patients/register :: {\"success\":true,\"message\":\"Patient registered successfully in MongoDB\",\"patient\":{\"_id\":\"6b0eaee04385770f0ce5b79d\",\"patientId\":\"PAT000001\",\"registrationNumber\":1,\"firstName\":\"Uiflow\",\"lastName\":\"Synth",
-   "200 POST /api/service-heads/seed :: {\"success\":true,\"message\":\"Service heads already exist\",\"count\":1}"
-  ],
+  "writes": [],
   "screenshot": "screenshots/B-flow__11_patient_register_ui.png"
  },
  {
@@ -194,7 +192,7 @@
   "url": "/reception/search-patient?q=Uiflow",
   "err": null,
   "info": {
-   "found": true,
+   "found": false,
    "showsOtherLab": false
   },
   "toast": "",
@@ -206,50 +204,50 @@
  },
  {
   "step": "13_cash_receipt_invoice_ui",
-  "url": "/pathology/registration?receiptNo=1&mode=OPD",
+  "url": "/cash-receipt/register-opt-ipd",
   "err": null,
   "info": {
-   "patientShown": true,
+   "patientShown": false,
    "serviceVisible": true,
-   "invoiceStored": true,
-   "receiptNumber": 1,
-   "total": 150,
-   "status": "PAID"
+   "invoiceStored": false,
+   "receiptNumber": null,
+   "total": null,
+   "status": null
   },
   "toast": "",
   "apiFailures": [
-   "404 GET /api/appointments/registration/1 Appointment not found with registration number 1 (appointmen"
+   "404 GET /api/appointments/registration/1 Appointment not found with registration number 1 (appointmen",
+   "404 GET /api/patients/registration/1 Patient not found with this registration identifier"
   ],
   "consoleErrors": [
    "Failed to load resource: the server responded with a status of 404 (Not Found)",
-   "PatientService error: co",
-   "❌ Error fetching appointment: Error: Appointment not found with registration number 1 (appointmentId: APT000001)\n    at http://localhost:3100/chunk-6HDCW2TP.js:2:30\n    at e.r [as _subscribe] (http://localhost:3100/chunk-LVYBRDIE.js:3:19624"
+   "PatientService error: uo",
+   "❌ Error fetching appointment: Error: Appointment not found with registration number 1 (appointmentId: APT000001)\n    at http://localhost:3100/chunk-WD23GITU.js:2:30\n    at e.r [as _subscribe] (http://localhost:3100/chunk-R3YX7KGJ.js:3:19624",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "PatientService error: uo",
+   "❌ Error fetching patient: Error: Patient not found with this registration identifier\n    at http://localhost:3100/chunk-WD23GITU.js:2:30\n    at e.r [as _subscribe] (http://localhost:3100/chunk-R3YX7KGJ.js:3:19624)\n    at e._trySubscribe (ht",
+   "❌ No patient data available for invoice",
+   "❌ Missing invoice data"
   ],
   "pageErrors": [],
-  "writes": [
-   "200 POST /api/service-heads/seed :: {\"success\":true,\"message\":\"Service heads already exist\",\"count\":1}",
-   "201 POST /api/pathology-invoice/create :: {\"success\":true,\"message\":\"Pathology invoice created successfully\",\"invoice\":{\"receiptNumber\":1,\"invoiceNumber\":\"INV1\",\"bookingId\":\"PB1\",\"totalAmount\":150,\"paymentDate\":\"2026-12-01T11:27:07.923Z\",\"_id"
-  ],
+  "writes": [],
   "screenshot": "screenshots/B-flow__13_cash_receipt_invoice_ui.png"
  },
  {
   "step": "14_sample_registration_ui",
-  "url": "/pathology/test-report?receiptNo=1&autoLoad=true&focusAfterSave=true",
-  "err": null,
-  "info": {
-   "registrationStored": true
-  },
+  "url": "/pathology/registration?receiptNo=1&mode=OPD",
+  "err": "locator.click: Timeout 30000ms exceeded.",
+  "info": null,
   "toast": "",
   "apiFailures": [
-   "404 GET /api/pathology-reports/by-receipt/1 No reports found for this receipt number"
+   "404 GET /api/pathology-invoice/receipt/1 Pathology invoice not found for receipt number"
   ],
   "consoleErrors": [
-   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "❌ Error looking up receipt: uo"
   ],
   "pageErrors": [],
-  "writes": [
-   "201 POST /api/pathology-registration/create :: {\"success\":true,\"message\":\"Pathology registration created successfully with complete data\",\"registration\":{\"receiptNumber\":1,\"yearNumber\":1,\"todayNumber\":1,\"totalAmount\":150,\"registrationDate\":\"2026-1"
-  ],
+  "writes": [],
   "screenshot": "screenshots/B-flow__14_sample_registration_ui.png"
  },
  {
@@ -257,7 +255,7 @@
   "url": "/pathology/scheduled-tests",
   "err": null,
   "info": {
-   "listsPatient": true
+   "listsPatient": false
   },
   "toast": "",
   "apiFailures": [],
@@ -271,23 +269,22 @@
   "url": "/pathology/test-report?receiptNo=1&autoLoad=true",
   "err": null,
   "info": {
-   "resultInputs": 1
+   "resultInputs": 0
   },
   "toast": "",
   "apiFailures": [
    "404 GET /api/pathology-reports/by-receipt/1 No reports found for this receipt number",
-   "404 GET /api/pathology-invoices Not found",
-   "404 GET /api/pathology-reports/by-receipt/1 No reports found for this receipt number"
+   "404 GET /api/pathology-registration/receipt/1 Pathology registration not found for receipt: 1",
+   "404 GET /api/pathology-invoice/receipt/1 Pathology invoice not found for receipt number"
   ],
   "consoleErrors": [
    "Failed to load resource: the server responded with a status of 404 (Not Found)",
    "Failed to load resource: the server responded with a status of 404 (Not Found)",
-   "❌ Error validating receipt number: co",
    "Failed to load resource: the server responded with a status of 404 (Not Found)"
   ],
   "pageErrors": [],
   "writes": [
-   "201 POST /api/pathology-reports :: {\"success\":true,\"message\":\"Pathology report created successfully\",\"reportId\":\"RPT000001\",\"data\":{\"reportId\":\"RPT000001\",\"receiptNo\":\"1\",\"registrationNo\":\"1\",\"registrationRef\":\"6b0eaf124385770f0ce5b8b2"
+   "DIALOG Patient not found with this Receipt Number!"
   ],
   "screenshot": "screenshots/B-flow__16_result_entry_ui.png"
  },
@@ -296,12 +293,10 @@
   "url": "/pathology/all-reports",
   "err": null,
   "info": {
-   "rows": [
-    "1 1 Uiflow Synthetic 41 Year | Female 1 1 UI HAEMOGLOBIN 1/12/2026 OPD View Edit Print Share"
-   ],
-   "reportStoredInLab": true,
+   "rows": [],
+   "reportStoredInLab": false,
    "printedInPage": 0,
-   "previewExcerpt": "Lab Book Pathology Lab Dashboard MENU Lab Settings Setup Patients Tests / Lab Reports Generate Report All Reports Reports Records Test Summary Appointments / Sample Collection Billing / Payments Inventory Analytics / Reports Subscription User Management U Ui Flow LABADMIN Design & Developed by Sarth",
+   "previewExcerpt": "",
    "note": "Clinical verification workflow NOT assessed here (Stage C)"
   },
   "toast": "",
@@ -313,16 +308,10 @@
  },
  {
   "step": "17c_report_print_ui",
-  "url": "/pathology-module/print",
+  "url": "/pathology/all-reports",
   "err": null,
   "info": {
-   "popup": false,
-   "printCalledInPage": 1,
-   "showsPatient": true,
-   "showsResult": true,
-   "showsOtherLab": false,
-   "electronicallyVerifiedLabel": true,
-   "note": "Verification stamp is a Stage C item (BUG-012) and is only recorded here, not assessed"
+   "printButton": false
   },
   "toast": "",
   "apiFailures": [],
@@ -336,8 +325,8 @@
   "url": "/dashboard/pathology",
   "err": null,
   "info": {
-   "dbPatientsInLab": 1,
-   "dashboardExcerpt": "Lab Book Pathology Lab Dashboard MENU Lab Settings Setup Patients Tests / Lab Reports Appointments / Sample Collection Billing / Payments Inventory Analytics / Reports Subscription User Management U Ui Flow LABADMIN Design & Developed by Sarthak Tech Welcome back, Ui Enter 3 Ui Flow LabAdmin U P2 UI Lab 319460 Dashboard Real-time pathology monitoring system Tuesday, December 1, 2026 4:57 PM Good A"
+   "dbPatientsInLab": 0,
+   "dashboardExcerpt": "Lab Book Pathology Lab Dashboard MENU Lab Settings Setup Patients Tests / Lab Reports Sample Collection Billing / Payments Inventory Analytics / Reports Subscription User Management U Ui Flow LABADMIN Design & Developed by Sarthak Tech Welcome back, Ui Enter Ui Flow LabAdmin U Dashboard P2 UI Lab 043449 · Tue, 1 Dec 2026 Today 7 days 30 days This month From to To New patient Bill tests Sample regi"
   },
   "toast": "",
   "apiFailures": [],
@@ -363,13 +352,8 @@
  {
   "step": "19b_private_image_ui",
   "url": "/dashboard/pathology",
-  "err": null,
-  "info": {
-   "imageWhileLoggedIn": "loaded",
-   "logout": 200,
-   "cookiesLeft": 0,
-   "statusAfterLogout": 401
-  },
+  "err": "page.fill: Timeout 30000ms exceeded.",
+  "info": null,
   "toast": "",
   "apiFailures": [
    "FAILED POST /api/auth/logout"
@@ -379,10 +363,9 @@
   ],
   "pageErrors": [],
   "writes": [
-   "201 POST /api/departments :: {\"name\":\"UI DEP 1796124478949\",\"_id\":\"6b0eaf3e4385770f0ce5b971\",\"createdAt\":\"2026-12-01T11:27:58.958Z\",\"updatedAt\":\"2026-12-01T11:27:58.959Z\",\"labId\":\"6b0eaea14385770f0ce5b69a\",\"departmentId\":\"DEP0000",
-   "201 POST /api/doctors :: {\"message\":\"Doctor registered successfully\",\"doctor\":{\"name\":\"Dr Ui Photo\",\"fee\":10,\"email\":\"uiphoto1796124478949@p2.test\",\"phone\":\"9724478949\",\"dateOfBirth\":null,\"age\":null,\"gender\":\"Male\",\"specializ",
-   "200 POST /api/auth/logout :: ",
-   "200 POST /api/auth/login :: {\"message\":\"Login successful\",\"token\":\"[redacted]\""
+   "201 POST /api/departments :: {\"name\":\"UI DEP 1796128208706\",\"_id\":\"6b0ebdd0a6b69bc0362cf482\",\"createdAt\":\"2026-12-01T12:30:08.717Z\",\"updatedAt\":\"2026-12-01T12:30:08.717Z\",\"labId\":\"6b0ebd2da6b69bc0362cf26a\",\"departmentId\":\"DEP0000",
+   "201 POST /api/doctors :: {\"message\":\"Doctor registered successfully\",\"doctor\":{\"name\":\"Dr Ui Photo\",\"fee\":10,\"email\":\"uiphoto1796128208706@p2.test\",\"phone\":\"9728208706\",\"dateOfBirth\":null,\"age\":null,\"gender\":\"Male\",\"specializ",
+   "200 POST /api/auth/logout :: "
   ],
   "screenshot": "screenshots/B-flow__19b_private_image_ui.png"
  },

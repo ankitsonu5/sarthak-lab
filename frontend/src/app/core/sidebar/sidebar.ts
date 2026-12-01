@@ -272,6 +272,7 @@ export class Sidebar implements OnInit, OnDestroy {
         children: [
           { label: 'Generate Report', route: '/pathology/test-report' },
           { label: 'All Reports', route: '/pathology/all-reports' },
+          { label: 'Verification Queue', route: '/pathology-module/report-verification' },
           { label: 'Reports Records', route: '/pathology/reports-records' },
           { label: 'Test Summary', route: '/pathology/test-summary' }
         ]
@@ -355,6 +356,9 @@ export class Sidebar implements OnInit, OnDestroy {
 	          // Always show subscription page for LabAdmin (lab owner), even if not in allowedRoutes yet
 	          if (forceSubscription && c.route === '/pathology/my-subscription') return true;
 	  
+	          // Built-in verifier roles always see the verification queue (mirrors the API VERIFY rule)
+	          if (c.route === '/pathology-module/report-verification' && ['LabAdmin', 'Admin', 'Pathologist'].includes(user.role)) return true;
+
 	          // Lab owner roles can always see Roles & Permissions
 	          if (user && (user.role === 'LabAdmin' || user.role === 'Admin') && c.route === '/roles/list') return true;
 
@@ -381,7 +385,9 @@ export class Sidebar implements OnInit, OnDestroy {
     const moduleOf = (route: string) => Object.keys(MODULE_ROUTES).find(p => route === p || route.startsWith(p + '/'));
     const moduleFiltered = roleFiltered
       .map(s => ({ ...s, children: s.children.filter((c: any) => { const m = moduleOf(c.route); return !m || mods.includes(MODULE_ROUTES[m]); }) }))
-      .filter(s => s.children.length > 0);
+      .filter(s => s.children.length > 0)
+      // Pathology-only labs: no hospital terminology in the navigation
+      .map(s => (!mods.includes('hospital') && s.title === 'Appointments / Sample Collection') ? { ...s, title: 'Sample Collection' } : s);
 
     // Unified sidebar for all roles; allowedRoutes will trim items per user
     this.sidebarSections = applyAllowedRoutes(moduleFiltered);
@@ -402,6 +408,7 @@ export class Sidebar implements OnInit, OnDestroy {
     'Patients': 'heart-pulse',
     'Tests / Lab Reports': 'flask',
     'Appointments / Sample Collection': 'calendar-check',
+    'Sample Collection': 'calendar-check',
     'Billing / Payments': 'receipt',
     'Inventory': 'boxes',
     'Analytics / Reports': 'chart-line',

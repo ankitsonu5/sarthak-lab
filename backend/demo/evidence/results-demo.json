@@ -1,0 +1,52 @@
+[
+ {
+  "id": "DEMO-01 LabAdmin login",
+  "pass": true,
+  "actual": "/dashboard/pathology"
+ },
+ {
+  "id": "DEMO-02 dashboard shows 30 days of real data",
+  "pass": true,
+  "actual": "[\"19\",\"48\",\"3\",\"43\",\"₹39,846\"]"
+ },
+ {
+  "id": "DEMO-03 all modules open with data (20 pages)",
+  "pass": true,
+  "actual": "all ok"
+ },
+ {
+  "id": "DEMO-04 All Reports lists demo reports with verification status",
+  "pass": true,
+  "actual": "rows=46 verified=43"
+ },
+ {
+  "id": "DEMO-05 search filter works",
+  "pass": true,
+  "actual": "rows after \"Priya\" search=1"
+ },
+ {
+  "id": "DEMO-06 verified report prints with verifier + DEMO disclaimer; PDF saved",
+  "pass": true,
+  "actual": "verifiedBy=true demoLabel=true pdf=demo/evidence/DEMO_verified_report.pdf"
+ },
+ {
+  "id": "DEMO-07 verification queue has pending reports",
+  "pass": true,
+  "actual": "pending rows=3"
+ },
+ {
+  "id": "DEMO-08 no page errors / 5xx for LabAdmin",
+  "pass": true,
+  "actual": "pageErrors=0  api5xx=0"
+ },
+ {
+  "id": "DEMO-09 pathologist sees Verify on pending reports",
+  "pass": true,
+  "actual": "verifyButtons=3"
+ },
+ {
+  "id": "DEMO-10 receptionist cannot verify",
+  "pass": true,
+  "actual": "no Verify buttons"
+ }
+]

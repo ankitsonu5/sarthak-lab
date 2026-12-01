@@ -1,12 +1,12 @@
 {
  "A": {
-  "labId": "6b0eadcab1a2ac738d6a9c14",
+  "labId": "6b0eb9ee4b1f56b518b65740",
   "receipt": 1,
-  "reportId": "6b0eade0dcbd5df714bbc3d4"
+  "reportId": "6b0eba01ffc1af6d0fcf1ff5"
  },
  "B": {
-  "labId": "6b0eadcbb1a2ac738d6a9c53",
+  "labId": "6b0eb9ee4b1f56b518b65781",
   "receipt": 2,
-  "reportId": "6b0eade1dcbd5df714bbc3d5"
+  "reportId": "6b0eba01ffc1af6d0fcf1ff6"
  }
 }

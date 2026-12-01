@@ -764,7 +764,7 @@ export class PatientRegistrationComponent implements OnInit, OnDestroy, AfterVie
   }
 
   navigateToOpdRegistration() {
-    this.router.navigate(['/reception/opd-registration']);
+    this.router.navigate(['/reception/patient-registration']); // OPD module removed for pathology labs
   }
 
   navigateToPatientRegistration() {

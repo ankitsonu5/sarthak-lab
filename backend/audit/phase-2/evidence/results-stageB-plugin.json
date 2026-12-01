@@ -1,13 +1,13 @@
 {
   "suite": "stageB-plugin",
-  "ranAt": "2026-12-01T11:21:56.888Z",
+  "ranAt": "2026-12-01T12:13:43.206Z",
   "results": [
     {
       "id": "P-00",
       "suite": "stageB-plugin",
       "title": "every lab-owned model has the tenant plugin; platform models do not",
       "area": "tenant-plugin",
-      "actual": "models=31 tenant=26 hybrid=2 platform=Lab/User/SubscriptionPlan missing=[] wrong=[]",
+      "actual": "models=32 tenant=27 hybrid=2 platform=Lab/User/SubscriptionPlan missing=[] wrong=[]",
       "status": "PASS",
       "evidence": ""
     },
@@ -34,7 +34,7 @@
       "suite": "stageB-plugin",
       "title": "find / findOne / findById / exists / distinct / countDocuments are scoped",
       "area": "tenant-plugin",
-      "actual": "find=p2plug-1796124114777-A findOne(B)=false findById(B)=false exists(B)=false distinct=1 count=1 find{labId:B} (client labId overridden -> own lab only) returned=[A]",
+      "actual": "find=p2plug-1796127222183-A findOne(B)=false findById(B)=false exists(B)=false distinct=1 count=1 find{labId:B} (client labId overridden -> own lab only) returned=[A]",
       "status": "PASS",
       "evidence": ""
     },
@@ -178,7 +178,7 @@
       "suite": "stageB-plugin",
       "title": "runAsLab (trusted server task) is scoped to the given lab only",
       "area": "tenant-plugin",
-      "actual": "count=1 names=p2plug-1796124114777-B",
+      "actual": "count=1 names=p2plug-1796127222183-B",
       "status": "PASS",
       "evidence": ""
     },
@@ -205,7 +205,7 @@
       "suite": "stageB-plugin",
       "title": "Appointment (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd364b9a46db0e1d466\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374bee5\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -214,7 +214,7 @@
       "suite": "stageB-plugin",
       "title": "AuditLog (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd364b9a46db0e1d472\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374bef1\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -223,7 +223,7 @@
       "suite": "stageB-plugin",
       "title": "CategoryHead (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd364b9a46db0e1d47e\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374befd\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -232,7 +232,7 @@
       "suite": "stageB-plugin",
       "title": "Counter (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd364b9a46db0e1d48a\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374bf09\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -241,7 +241,7 @@
       "suite": "stageB-plugin",
       "title": "DeletedRecord (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd364b9a46db0e1d496\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374bf15\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -250,7 +250,7 @@
       "suite": "stageB-plugin",
       "title": "Department (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd364b9a46db0e1d4a2\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374bf21\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -259,7 +259,7 @@
       "suite": "stageB-plugin",
       "title": "Doctor (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd364b9a46db0e1d4ae\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374bf2d\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -268,7 +268,7 @@
       "suite": "stageB-plugin",
       "title": "DoctorRoomDirectory (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd364b9a46db0e1d4ba\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374bf39\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -277,7 +277,7 @@
       "suite": "stageB-plugin",
       "title": "InventoryBatch (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd364b9a46db0e1d4c6\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374bf45\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -286,7 +286,7 @@
       "suite": "stageB-plugin",
       "title": "InventoryItem (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd364b9a46db0e1d4d2\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374bf51\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -295,7 +295,7 @@
       "suite": "stageB-plugin",
       "title": "PathologyBooking (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd364b9a46db0e1d4de\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374bf5d\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -304,7 +304,7 @@
       "suite": "stageB-plugin",
       "title": "PathologyInvoice (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd464b9a46db0e1d4ea\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374bf69\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -313,7 +313,7 @@
       "suite": "stageB-plugin",
       "title": "PathologyRegistration (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd464b9a46db0e1d4f6\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374bf75\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -322,7 +322,7 @@
       "suite": "stageB-plugin",
       "title": "PathologyTest (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd464b9a46db0e1d502\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374bf81\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -331,7 +331,7 @@
       "suite": "stageB-plugin",
       "title": "Patient (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd464b9a46db0e1d50e\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374bf8d\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -340,7 +340,16 @@
       "suite": "stageB-plugin",
       "title": "PatientTestEntry (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd464b9a46db0e1d51a\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374bf99\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "P-M-Payment",
+      "suite": "stageB-plugin",
+      "title": "Payment (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
+      "area": "tenant-plugin",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374bfa5\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -349,7 +358,7 @@
       "suite": "stageB-plugin",
       "title": "Prefix (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd464b9a46db0e1d526\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374bfb1\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -358,7 +367,7 @@
       "suite": "stageB-plugin",
       "title": "Prescription (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd464b9a46db0e1d532\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374bfbd\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -367,7 +376,7 @@
       "suite": "stageB-plugin",
       "title": "Report (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd464b9a46db0e1d53e\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f6d5d7de71c374bfc9\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -376,7 +385,7 @@
       "suite": "stageB-plugin",
       "title": "Room (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd464b9a46db0e1d54a\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f7d5d7de71c374bfd5\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -385,7 +394,7 @@
       "suite": "stageB-plugin",
       "title": "SelfRegistration (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd464b9a46db0e1d556\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f7d5d7de71c374bfe1\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -394,7 +403,7 @@
       "suite": "stageB-plugin",
       "title": "ServiceHead (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd464b9a46db0e1d562\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f7d5d7de71c374bfed\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -403,7 +412,7 @@
       "suite": "stageB-plugin",
       "title": "TestCategory (hybrid): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd464b9a46db0e1d56e\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f7d5d7de71c374bff9\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -412,7 +421,7 @@
       "suite": "stageB-plugin",
       "title": "TestDefinition (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd464b9a46db0e1d57a\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f7d5d7de71c374c005\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -421,7 +430,7 @@
       "suite": "stageB-plugin",
       "title": "TestParameter (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd464b9a46db0e1d586\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f7d5d7de71c374c011\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -430,7 +439,7 @@
       "suite": "stageB-plugin",
       "title": "TestReferenceRange (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd464b9a46db0e1d592\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f7d5d7de71c374c01d\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -439,7 +448,7 @@
       "suite": "stageB-plugin",
       "title": "TestTemplate (tenant): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd464b9a46db0e1d59e\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f7d5d7de71c374c029\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     },
@@ -448,7 +457,7 @@
       "suite": "stageB-plugin",
       "title": "Unit (hybrid): find/findById/count/distinct/aggregate/update/upsert/delete/bulkWrite scoped; SuperAdmin read denied",
       "area": "tenant-plugin",
-      "actual": "{\"find\":[\"6b0eadd464b9a46db0e1d5aa\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
+      "actual": "{\"find\":[\"6b0eb9f7d5d7de71c374c035\"],\"byIdB\":false,\"count\":1,\"distinct\":1,\"agg\":1,\"updB\":0,\"updMany\":1,\"delB\":0,\"bulk\":0} SA=PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED SAcount=1 noCtx=TENANT_CONTEXT_MISSING",
       "status": "PASS",
       "evidence": ""
     }

@@ -258,7 +258,7 @@ export class PathologyDetailFormComponent implements OnInit, AfterViewInit, OnDe
       currentSelectedCategoryObject: this.currentSelectedCategoryObject,
       serviceCategories: this.serviceCategories
     });
-    this.seedServiceHeadsData();
+    // BUG-040: no seeding/"ensure defaults" writes on page load (a view must not write)
     /* removed fallback data: using dynamic tests only */
 
     // Load Lab Settings (cache + refresh) for branding/logo
@@ -1226,43 +1226,6 @@ export class PathologyDetailFormComponent implements OnInit, AfterViewInit, OnDe
   }
 
 
-  private seedServiceHeadsData(): void {
-    console.log('🌱 Seeding service heads data...');
-    this.serviceHeadService.seedServiceHeads().subscribe({
-      next: (response) => {
-        console.log('✅ Seeding response:', response);
-        if (response.success) {
-          console.log('✅ Service heads data ready');
-          // Test load karte hain PATHOLOGY category
-          this.testLoadPathologyData();
-        }
-      },
-      error: (error) => {
-        console.error('❌ Error seeding service heads:', error);
-        // Fallback to local data
-        console.log('🔄 Using fallback local data...');
-        this.useLocalTestData();
-      }
-    });
-  }
-
-  private testLoadPathologyData(): void {
-    console.log('🧪 Testing PATHOLOGY data load...');
-    this.serviceHeadService.getServiceHeadsByCategory('PATHOLOGY').subscribe({
-      next: (data) => {
-        console.log('✅ PATHOLOGY test data:', data);
-      },
-      error: (error) => {
-        console.error('❌ PATHOLOGY test failed:', error);
-      }
-    });
-  }
-
-  private useLocalTestData(): void {
-    console.log('📋 Using local test data as fallback');
-    // Agar API fail ho jaye to local data use karte hain
-  }
-
   testAPI(): void {
     console.log('🧪 Manual API Test Started...');
 
@@ -1552,49 +1515,24 @@ export class PathologyDetailFormComponent implements OnInit, AfterViewInit, OnDe
 
   // Load service categories from setup - ONLY FROM BACKEND
   loadServiceCategories(): void {
-    console.log('🔄 Loading service categories (ensure defaults + fetch)...');
+    console.log('🔄 Loading service categories...');
 
-    // Always ensure defaults first so missing ones get added (even if some already exist)
-    this.categoryHeadService.ensureDefaultCategoryHeads().subscribe({
-      next: () => {
-        console.log('✅ Defaults ensured. Fetching categories...');
-        this.categoryHeadService.getCategoryHeads(200, true).subscribe({
-          next: (categories: CategoryHead[]) => {
-            console.log('✅ Categories loaded:', categories?.length || 0);
-            this.serviceCategories = categories || [];
-            this.sortServiceCategoriesForDisplay();
+    // BUG-040: read-only. Previously this POSTed missing "default" category heads on every page load;
+    // a page view must not write. Categories are managed from Setup > Category Heads.
+    this.categoryHeadService.getCategoryHeads(200, true).subscribe({
+      next: (categories: CategoryHead[]) => {
+        console.log('✅ Categories loaded:', categories?.length || 0);
+        this.serviceCategories = categories || [];
+        this.sortServiceCategoriesForDisplay();
 
-            // Log each category for debugging
-            (categories || []).forEach((cat, index) => {
-              console.log(`Category ${index + 1}: ID=${cat._id}, Name=${cat.categoryName}`);
-            });
-
-            // Auto-select first category for better UX if none selected
-            this.autoSelectFirstCategory();
-            this.safeDetectChanges();
-          },
-          error: (error) => {
-            console.error('❌ Error loading categories after ensuring defaults:', error);
-            this.serviceCategories = [];
-            this.cdr.detectChanges();
-          }
-        });
+        // Auto-select first category for better UX if none selected
+        this.autoSelectFirstCategory();
+        this.safeDetectChanges();
       },
-      error: (err) => {
-        console.error('❌ Error ensuring default categories (continuing to fetch anyway):', err);
-        this.categoryHeadService.getCategoryHeads(200, true).subscribe({
-          next: (categories: CategoryHead[]) => {
-            this.serviceCategories = categories || [];
-            this.sortServiceCategoriesForDisplay();
-            this.autoSelectFirstCategory();
-            this.safeDetectChanges();
-          },
-          error: (error) => {
-            console.error('❌ Error loading service categories from backend:', error);
-            this.serviceCategories = [];
-            this.cdr.detectChanges();
-          }
-        });
+      error: (error) => {
+        console.error('❌ Error loading service categories from backend:', error);
+        this.serviceCategories = [];
+        this.cdr.detectChanges();
       }
     });
   }

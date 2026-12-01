@@ -8,7 +8,7 @@
   "totals": {
     "conflicts": 1,
     "legacyUniqueIndexes": 1,
-    "perLabIndexesMissing": 28,
+    "perLabIndexesMissing": 29,
     "withoutLabId": 10,
     "inferred": 1,
     "toDefaultLab": 9,
@@ -128,7 +128,7 @@
             "labId": 1,
             "categoryId": 1
           },
-          "labAndValues": "6b0eadee5c96ceb5030b58df|[\"CAT00001\"]",
+          "labAndValues": "6b0eba0b758f9cd1624e5a89|[\"CAT00001\"]",
           "count": 2
         }
       ]
@@ -412,6 +412,33 @@
                 "$exists": true
               }
             },
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "payments",
+      "model": "Payment",
+      "mode": "tenant",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "orderId": 1
+          },
+          "options": {
+            "unique": true,
             "background": true
           },
           "exists": false

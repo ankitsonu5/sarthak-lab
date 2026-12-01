@@ -51,6 +51,13 @@ const routes: Routes = [
     component: AllReportsComponent
   },
   {
+    // Stage C: verification queue (same list, pre-filtered to reports awaiting verification).
+    // The route doubles as the "Report verification" page grant checked by the API.
+    path: 'report-verification',
+    component: AllReportsComponent,
+    data: { verificationQueue: true }
+  },
+  {
     path: 'all-ipd-reports',
     component: AllIpdReports
   },

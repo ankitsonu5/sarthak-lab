@@ -1,0 +1,230 @@
+/* =====================================================================================================
+   LabBook LIS — design system layer (Phase 2 UI redesign)
+   Loaded AFTER styles.css. Unifies the shell, page headers, tables, forms, buttons, cards and status chips
+   across all modules without changing any template logic. Component styles are scoped by Angular, so the
+   properties that must win use !important deliberately (kept to visual properties only).
+   Principles: operational density (worklists first), calm neutral surfaces, one accent colour, clear
+   clinical status colours, 8px spacing grid, WCAG AA contrast, responsive down to 360px.
+   ===================================================================================================== */
+:root {
+  --lis-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --lis-bg: #f4f6fa;
+  --lis-surface: #ffffff;
+  --lis-surface-2: #f8fafc;
+  --lis-border: #e3e8ef;
+  --lis-border-strong: #cfd7e3;
+  --lis-text: #0f1b2d;
+  --lis-text-2: #44546a;
+  --lis-muted: #6b7a90;
+  --lis-primary: #1f5bd8;
+  --lis-primary-600: #1a4fc0;
+  --lis-primary-50: #eef3ff;
+  --lis-primary-100: #dbe6ff;
+  --lis-success: #127a46; --lis-success-50: #e7f6ee;
+  --lis-warning: #9a5b00; --lis-warning-50: #fff5e0;
+  --lis-danger: #c0262d;  --lis-danger-50: #fdecec;
+  --lis-info: #0b6b8f;    --lis-info-50: #e6f4f9;
+  --lis-radius: 10px;
+  --lis-radius-sm: 6px;
+  --lis-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .06);
+  --lis-shadow-lg: 0 8px 24px rgba(16, 24, 40, .10);
+  --lis-focus: 0 0 0 3px rgba(31, 91, 216, .22);
+  --lis-row-h: 40px;
+  --lis-input-h: 36px;
+}
+
+html, body { background: var(--lis-bg) !important; }
+body { font-family: var(--lis-font) !important; color: var(--lis-text); font-size: 13.5px; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, h5 { font-family: var(--lis-font) !important; letter-spacing: -0.01em; }
+::selection { background: var(--lis-primary-100); }
+*:focus-visible { outline: none; box-shadow: var(--lis-focus) !important; }
+
+/* ---------- Shell: sidebar ---------- */
+.sidebar-container {
+  background: var(--lis-surface) !important; border-right: 1px solid var(--lis-border) !important; box-shadow: none !important;
+}
+.sidebar-container .sidebar-header { background: var(--lis-surface) !important; border-bottom: 1px solid var(--lis-border) !important; padding: 14px 16px !important; }
+.sidebar-container .lab-name, .sidebar-container .sidebar-title { color: var(--lis-text) !important; font-size: 15px !important; font-weight: 700 !important; }
+.sidebar-container .lab-logo { border-radius: 8px !important; }
+.sidebar-container .sidebar-group-label { color: var(--lis-muted) !important; font-size: 10.5px !important; letter-spacing: .08em !important; }
+.sidebar-container .sidebar-link,
+.sidebar-container .sidebar-section-header {
+  color: var(--lis-text-2) !important; background: transparent !important; border-radius: 8px !important;
+  padding: 8px 12px !important; min-height: 36px !important; font-size: 13.5px !important; font-weight: 500 !important; box-shadow: none !important;
+}
+.sidebar-container .sidebar-link:hover,
+.sidebar-container .sidebar-section-header:hover { background: var(--lis-surface-2) !important; color: var(--lis-text) !important; }
+.sidebar-container .sidebar-link-active,
+.sidebar-container .sidebar-section-header.has-active { background: var(--lis-primary-50) !important; color: var(--lis-primary) !important; font-weight: 600 !important; }
+.sidebar-container .sidebar-link-icon, .sidebar-container .sidebar-section-icon { color: currentColor !important; opacity: .9; }
+.sidebar-container .sidebar-child-link {
+  color: var(--lis-text-2) !important; font-size: 13px !important; padding: 6px 12px 6px 14px !important; border-radius: 6px !important;
+  border-left: 2px solid transparent !important; background: transparent !important;
+}
+.sidebar-container .sidebar-child-link:hover { color: var(--lis-text) !important; background: var(--lis-surface-2) !important; }
+.sidebar-container .sidebar-child-active { color: var(--lis-primary) !important; background: var(--lis-primary-50) !important; border-left-color: var(--lis-primary) !important; font-weight: 600 !important; }
+.sidebar-container .sidebar-children-inner { border-left: 1px solid var(--lis-border) !important; margin-left: 20px !important; }
+.sidebar-container .sidebar-footer { background: var(--lis-surface) !important; border-top: 1px solid var(--lis-border) !important; }
+.sidebar-container .sidebar-user { background: var(--lis-surface-2) !important; border: 1px solid var(--lis-border) !important; }
+.sidebar-container .user-name { color: var(--lis-text) !important; }
+.sidebar-container .user-role { color: var(--lis-muted) !important; }
+.sidebar-container .user-avatar { background: var(--lis-primary) !important; color: #fff !important; }
+.sidebar-container .logout-btn { background: var(--lis-surface) !important; color: var(--lis-text-2) !important; border: 1px solid var(--lis-border) !important; }
+.sidebar-container .logout-btn:hover { color: var(--lis-danger) !important; border-color: var(--lis-danger) !important; }
+.sidebar-container *::-webkit-scrollbar { width: 6px; }
+.sidebar-container *::-webkit-scrollbar-thumb { background: var(--lis-border-strong); border-radius: 6px; }
+
+/* ---------- Page headers (formerly gradient hero banners) ---------- */
+.reports-header, .dashboard-header, .lab-header, .form-header, .simple-header, .report-header-section,
+.page-header, .test-master-container > .header, .category-head-container > .header {
+  background: var(--lis-surface) !important; color: var(--lis-text) !important; border: 1px solid var(--lis-border) !important;
+  border-radius: var(--lis-radius) !important; box-shadow: var(--lis-shadow) !important; padding: 14px 20px !important; margin-bottom: 16px !important;
+  min-height: 0 !important;
+}
+.reports-header *, .dashboard-header .header-left *, .lab-header *, .form-header *, .simple-header *, .report-header-section *, .page-header * { color: inherit; }
+.reports-header h1, .reports-header h2, .dashboard-header h1, .dashboard-header h2, .lab-header h1, .lab-header h2,
+.form-header h1, .form-header h2, .simple-header h1, .simple-header h2, .page-header h1, .page-header h2, .page-title, .reports-title, .dashboard-title {
+  color: var(--lis-text) !important; font-size: 19px !important; font-weight: 700 !important; margin: 0 !important; text-shadow: none !important; background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+.reports-header p, .reports-count, .dashboard-subtitle, .lab-header p, .form-header p, .page-header p { color: var(--lis-muted) !important; font-size: 12.5px !important; margin: 2px 0 0 !important; }
+.reports-header .refresh-btn, .dashboard-header button {
+  background: var(--lis-surface) !important; color: var(--lis-text-2) !important; border: 1px solid var(--lis-border-strong) !important; box-shadow: none !important;
+}
+
+/* ---------- Cards / sections ---------- */
+.search-filter-section, .form-section, .detail-card, .card, .stat-card, .table-container, .reports-table-container, .filter-section, .content-card, .form-card, .mat-mdc-card {
+  border-radius: var(--lis-radius) !important; border: 1px solid var(--lis-border) !important; box-shadow: var(--lis-shadow) !important; background: var(--lis-surface) !important;
+}
+.search-filter-section { padding: 14px 16px !important; margin-bottom: 14px !important; }
+.section-title, .box-title, .card-title { color: var(--lis-text) !important; font-weight: 650 !important; font-size: 14.5px !important; }
+.stat-card { padding: 14px 16px !important; }
+.stat-number { color: var(--lis-text) !important; font-weight: 700 !important; }
+.stat-label { color: var(--lis-muted) !important; font-size: 11.5px !important; text-transform: uppercase; letter-spacing: .05em; }
+
+/* ---------- Forms ---------- */
+.form-input, .form-control, .filter-input, .search-field input, .search-field select, .form-group input, .form-group select, .form-group textarea,
+.field-group input, .field-group select, .form-field input, .form-field select, input.mini-field, select.mini-field {
+  border: 1px solid var(--lis-border-strong) !important; border-radius: var(--lis-radius-sm) !important; background: var(--lis-surface) !important;
+  font-family: var(--lis-font) !important; font-size: 13.5px !important; color: var(--lis-text) !important; box-shadow: none !important;
+  transition: border-color .12s ease, box-shadow .12s ease;
+}
+.form-input:not(textarea), .form-control:not(textarea), .filter-input, .search-field input, .search-field select, .form-group input:not([type=checkbox]):not([type=radio]),
+.form-group select, .field-group input:not([type=checkbox]):not([type=radio]), .field-group select { min-height: var(--lis-input-h) !important; height: auto !important; padding: 6px 10px !important; }
+.form-input:focus, .form-control:focus, .filter-input:focus, .search-field input:focus, .search-field select:focus, .form-group input:focus, .form-group select:focus,
+.form-group textarea:focus, .field-group input:focus, .field-group select:focus { border-color: var(--lis-primary) !important; box-shadow: var(--lis-focus) !important; }
+label, .form-label, .field-label, .search-field label { color: var(--lis-text-2) !important; font-size: 12px !important; font-weight: 600 !important; letter-spacing: .01em; }
+.required, .form-label .required { color: var(--lis-danger) !important; }
+.error-text, .error-message, .validation-error { color: var(--lis-danger) !important; font-size: 12px !important; }
+input::placeholder, textarea::placeholder { color: #98a4b6 !important; }
+input:disabled, select:disabled, textarea:disabled, input[readonly] { background: var(--lis-surface-2) !important; color: var(--lis-text-2) !important; }
+
+/* ---------- Buttons ---------- */
+.btn, button.btn-primary, .btn-secondary, .action-btn, .pagination-btn, .clear-filters-btn, .refresh-btn, .save-btn, .print-btn, .subscribe-btn {
+  font-family: var(--lis-font) !important; border-radius: var(--lis-radius-sm) !important; font-weight: 600 !important; letter-spacing: .01em;
+  transition: background-color .12s ease, border-color .12s ease, color .12s ease, box-shadow .12s ease; text-shadow: none !important;
+}
+.btn-primary, .btn.primary, button.btn-primary, .save-btn, .subscribe-btn:not(.current) {
+  background: var(--lis-primary) !important; border: 1px solid var(--lis-primary) !important; color: #fff !important; box-shadow: 0 1px 2px rgba(16,24,40,.08) !important;
+}
+.btn-primary:hover:not(:disabled), .btn.primary:hover:not(:disabled), .save-btn:hover:not(:disabled) { background: var(--lis-primary-600) !important; transform: none !important; }
+.btn-secondary, .clear-filters-btn, .pagination-btn {
+  background: var(--lis-surface) !important; border: 1px solid var(--lis-border-strong) !important; color: var(--lis-text-2) !important; box-shadow: none !important;
+}
+.btn-secondary:hover:not(:disabled), .clear-filters-btn:hover, .pagination-btn:hover:not(:disabled) { background: var(--lis-surface-2) !important; color: var(--lis-text) !important; }
+button:disabled, .btn:disabled { opacity: .55 !important; cursor: not-allowed !important; }
+
+/* Row actions: compact, neutral, never wrapping off-screen */
+.action-buttons { display: flex !important; flex-wrap: wrap !important; gap: 4px !important; justify-content: flex-start !important; }
+.action-btn {
+  padding: 4px 9px !important; font-size: 12px !important; line-height: 1.4 !important; min-height: 26px !important;
+  background: var(--lis-surface) !important; color: var(--lis-text-2) !important; border: 1px solid var(--lis-border-strong) !important; box-shadow: none !important;
+}
+.action-btn:hover { border-color: var(--lis-primary) !important; color: var(--lis-primary) !important; background: var(--lis-primary-50) !important; }
+.action-btn.verify-btn { background: var(--lis-success) !important; color: #fff !important; border-color: var(--lis-success) !important; }
+.action-btn.verify-btn:hover { background: #0e6339 !important; color: #fff !important; }
+.action-btn.delete-btn, .action-btn.danger { color: var(--lis-danger) !important; }
+.action-btn.whatsapp-btn i { color: #128c4a; }
+
+/* ---------- Tables (worklists) ---------- */
+.reports-table, .data-table, .clean-test-table, .tests-table, table.table, .table-container table, .reports-table-container table {
+  border-collapse: separate !important; border-spacing: 0 !important; width: 100%; font-size: 13px !important; background: var(--lis-surface) !important;
+}
+.reports-table thead th, .data-table thead th, .clean-test-table thead th, .tests-table th, table.table thead th, .table-container thead th, .reports-table-container thead th,
+.reports-table .table-header th, thead.table-header th {
+  background: var(--lis-surface-2) !important; color: var(--lis-muted) !important; font-size: 11px !important; font-weight: 650 !important;
+  text-transform: uppercase !important; letter-spacing: .06em !important; padding: 9px 10px !important; border: 0 !important; border-bottom: 1px solid var(--lis-border) !important;
+  position: sticky; top: 0; z-index: 1; text-align: left; white-space: nowrap;
+}
+thead.table-header, .reports-table thead, .data-table thead, .clean-test-table thead { background: var(--lis-surface-2) !important; }
+.reports-table tbody td, .data-table tbody td, .clean-test-table tbody td, .tests-table td, table.table tbody td, .table-container tbody td, .reports-table-container tbody td {
+  padding: 8px 10px !important; border: 0 !important; border-bottom: 1px solid #eef1f6 !important; color: var(--lis-text) !important; vertical-align: middle !important;
+  height: var(--lis-row-h);
+}
+.reports-table tbody tr:hover td, .data-table tbody tr:hover td, .table-container tbody tr:hover td { background: #f7f9fd !important; }
+.reports-table-container, .table-container { overflow-x: auto !important; }
+.reports-table td.receipt-no { color: var(--lis-primary) !important; font-weight: 600 !important; font-variant-numeric: tabular-nums; }
+.reports-table td, .data-table td { font-variant-numeric: tabular-nums; }
+.patient-info .name { font-weight: 600 !important; color: var(--lis-text) !important; }
+.patient-info .details { color: var(--lis-muted) !important; font-size: 12px !important; }
+
+/* ---------- Status chips ---------- */
+.badge, .status-badge, .type-badge, .test-chip {
+  border-radius: 999px !important; font-size: 11px !important; font-weight: 600 !important; padding: 2px 8px !important; letter-spacing: .01em; border: 1px solid transparent;
+  white-space: nowrap;
+}
+.status-badge.verified { background: var(--lis-success-50) !important; color: var(--lis-success) !important; border-color: #b8e3cb !important; }
+.status-badge.pending { background: var(--lis-warning-50) !important; color: var(--lis-warning) !important; border-color: #f4d9a6 !important; }
+.type-badge.opd-type, .opd-type { background: var(--lis-info-50) !important; color: var(--lis-info) !important; }
+.type-badge.ipd-type, .ipd-type { background: #f3ecff !important; color: #5b2bb5 !important; }
+.edited-badge { background: #fff1e6 !important; color: #a4400a !important; }
+
+/* ---------- Pagination ---------- */
+.pagination-container { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 8px 0 !important; }
+.pagination-info, .page-label { color: var(--lis-muted) !important; font-size: 12.5px !important; }
+
+/* ---------- Modals ---------- */
+.modal-content, .modal-container { border-radius: 12px !important; border: 1px solid var(--lis-border) !important; box-shadow: var(--lis-shadow-lg) !important; }
+.modal-header { background: var(--lis-surface) !important; color: var(--lis-text) !important; border-bottom: 1px solid var(--lis-border) !important; }
+.modal-header h2, .modal-header h3, .modal-header * { color: var(--lis-text) !important; }
+.modal-overlay { background: rgba(15, 27, 45, .45) !important; backdrop-filter: blur(2px); }
+
+/* ---------- Clinical result entry ---------- */
+.danger-row td { background: #fff6f6 !important; }
+.abnormal-input { border-color: var(--lis-danger) !important; color: var(--lis-danger) !important; font-weight: 700 !important; }
+.test-results-header-professional, .test-report-container .report-header {
+  background: var(--lis-surface) !important; color: var(--lis-text) !important; border: 1px solid var(--lis-border) !important; box-shadow: var(--lis-shadow) !important;
+}
+.test-results-header-professional *, .test-report-container .report-header * { color: inherit; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  body { font-size: 13px; }
+  .reports-header, .dashboard-header, .lab-header, .form-header, .page-header { padding: 12px 14px !important; flex-wrap: wrap; gap: 8px; }
+  .search-filter-section { padding: 12px !important; }
+  .reports-table-container, .table-container, .data-table-wrapper { -webkit-overflow-scrolling: touch; }
+}
+@media print {
+  html, body { background: #fff !important; }
+}
+
+/* ---------- fixes after first visual pass ---------- */
+.sidebar-container .sidebar-link-active *, .sidebar-container .sidebar-section-header.has-active *,
+.sidebar-container .sidebar-child-active, .sidebar-container .sidebar-child-active * { color: var(--lis-primary) !important; }
+.sidebar-container .sidebar-link *, .sidebar-container .sidebar-section-header * { color: inherit !important; }
+thead th, thead th *, .table-header th * { color: var(--lis-muted) !important; -webkit-text-fill-color: currentColor !important; }
+td.actions { white-space: nowrap; }
+.reports-table td.actions .action-buttons { flex-wrap: nowrap !important; }
+/* second pass: beat component rules that set white text with !important */
+html body .sidebar-container a.sidebar-link.sidebar-link-active, html body .sidebar-container a.sidebar-link.sidebar-link-active *,
+html body .sidebar-container button.sidebar-section-header.has-active, html body .sidebar-container button.sidebar-section-header.has-active *,
+html body .sidebar-container a.sidebar-child-link.sidebar-child-active { color: var(--lis-primary) !important; }
+html body .sidebar-container .sidebar-child-active::before { background: var(--lis-primary) !important; }
+html body table thead.table-header tr th, html body table thead.table-header tr th * { color: var(--lis-muted) !important; background: var(--lis-surface-2) !important; }
+/* headings that used inline white text on (formerly) gradient cards */
+.form-card h1[style*="white"], .form-card h2[style*="white"], .form-card h3[style*="white"], .form-card p[style*="white"],
+.form-header h1, .form-header h2, .form-header h3, .form-header svg { color: var(--lis-text) !important; }
+label, .form-label, .field-label { font-family: var(--lis-font) !important; }
+.test-report-container h1, .test-report-container h2 { text-shadow: none !important; }
+/* Pathology LIS: OPD/IPD visit type is an internal field; not shown in lists (OPD system removed from the UI) */
+th.type, td.type, .type-badge, .opd-type, .ipd-type { display: none !important; }

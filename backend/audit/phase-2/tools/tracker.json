@@ -490,5 +490,113 @@
   "expected": "TLS verification always on in production",
   "actual": "variable set in the development session environment (not in the repository)",
   "source": "back-end/security/config.js"
+ },
+ {
+  "id": "BUG-058",
+  "sev": "P0",
+  "module": "Tenant isolation",
+  "title": "Aggregation $lookup/$unionWith sub-pipelines were not tenant-scoped (receipt numbers restart per lab => cross-lab joins incl. patient object)",
+  "class": "Found in Phase 2 C-F",
+  "stage": "C-F",
+  "scope": "Aggregation $lookup/$unionWith sub-pipelines were not tenant-scoped (receipt numbers restart per lab => cross-lab joins incl. patient object)",
+  "expected": "",
+  "actual": "",
+  "source": "security/tenantCollection.js, tenantPlugin.js"
+ },
+ {
+  "id": "BUG-059",
+  "sev": "P1",
+  "module": "Clinical reports",
+  "title": "Report router looked up test definitions, invoices, registrations, patients in the REPORTS database (production default hospital_management) where they do not exist",
+  "class": "Found in Phase 2 C-F",
+  "stage": "C-F",
+  "scope": "Report router looked up test definitions, invoices, registrations, patients in the REPORTS database (production default hospital_management) where they do not exist",
+  "expected": "",
+  "actual": "",
+  "source": "routes/pathologyReports.js"
+ },
+ {
+  "id": "BUG-060",
+  "sev": "P1",
+  "module": "Clinical reports",
+  "title": "Print never highlighted abnormal results (case mismatch High vs high) and showed demo patient/doctor data when opened without a report",
+  "class": "Found in Phase 2 C-F",
+  "stage": "C-F",
+  "scope": "Print never highlighted abnormal results (case mismatch High vs high) and showed demo patient/doctor data when opened without a report",
+  "expected": "",
+  "actual": "",
+  "source": "frontend/src/app/pathology/print/*"
+ },
+ {
+  "id": "BUG-061",
+  "sev": "P2",
+  "module": "Clinical reports",
+  "title": "Report PUT re-enrichment always failed (assignment to const) and the client could set server-owned fields via PUT",
+  "class": "Found in Phase 2 C-F",
+  "stage": "C-F",
+  "scope": "Report PUT re-enrichment always failed (assignment to const) and the client could set server-owned fields via PUT",
+  "expected": "",
+  "actual": "",
+  "source": "routes/pathologyReports.js"
+ },
+ {
+  "id": "BUG-062",
+  "sev": "P1",
+  "module": "Billing",
+  "title": "Plan discount shown but never charged; Lab.subscriptionPlan enum blocked activation of SuperAdmin-created plans after payment",
+  "class": "Found in Phase 2 C-F",
+  "stage": "C-F",
+  "scope": "Plan discount shown but never charged; Lab.subscriptionPlan enum blocked activation of SuperAdmin-created plans after payment",
+  "expected": "",
+  "actual": "",
+  "source": "services/billing.js; models/Lab.js; frontend/src/app/pathology/my-subscription/*"
+ },
+ {
+  "id": "BUG-063",
+  "sev": "P1",
+  "module": "Migration",
+  "title": "BUG-051 script: a legacy index shared by two models was dropped twice => apply aborted half-way with no rollbackable runId",
+  "class": "Found in Phase 2 C-F",
+  "stage": "C-F",
+  "scope": "BUG-051 script: a legacy index shared by two models was dropped twice => apply aborted half-way with no rollbackable runId",
+  "expected": "",
+  "actual": "",
+  "source": "scripts/migrate-tenant-labid.js"
+ },
+ {
+  "id": "BUG-064",
+  "sev": "P2",
+  "module": "Reports",
+  "title": "All Reports date-range filter returned nothing for a single day and shifted IST records (UTC midnight, no end-of-day)",
+  "class": "Found in Phase 2 C-F",
+  "stage": "C-F",
+  "scope": "All Reports date-range filter returned nothing for a single day and shifted IST records (UTC midnight, no end-of-day)",
+  "expected": "",
+  "actual": "",
+  "source": "routes/pathologyReports.js"
+ },
+ {
+  "id": "BUG-065",
+  "sev": "P2",
+  "module": "Dashboard",
+  "title": "Lab dashboard showed fabricated calendar events, random % changes, and counted only invoices whose test category is literally \"PATHOLOGY\"",
+  "class": "Found in Phase 2 C-F",
+  "stage": "C-F",
+  "scope": "Lab dashboard showed fabricated calendar events, random % changes, and counted only invoices whose test category is literally \"PATHOLOGY\"",
+  "expected": "",
+  "actual": "",
+  "source": "routes/dashboard.js (lab-summary); frontend/src/app/pathology/pathology-dashboard/*"
+ },
+ {
+  "id": "BUG-066",
+  "sev": "P2",
+  "module": "Permissions",
+  "title": "RoleGuard ignored page grants: custom roles were sent to /unauthorized for pages the LabAdmin granted",
+  "class": "Found in Phase 2 C-F",
+  "stage": "C-F",
+  "scope": "RoleGuard ignored page grants: custom roles were sent to /unauthorized for pages the LabAdmin granted",
+  "expected": "",
+  "actual": "",
+  "source": "frontend/src/app/core/guards/role.guard.ts"
  }
 ]

@@ -1,12 +1,12 @@
 {
   "suite": "stageB-gate",
-  "ranAt": "2026-12-01T11:22:07.286Z",
+  "ranAt": "2026-12-01T12:13:51.829Z",
   "results": [
     {
       "id": "B-G-01",
       "suite": "stageB-gate",
-      "title": "anonymous: all 276 endpoints — protected => 401, disabled => 410, public reachable",
-      "actual": "protected=244 public=13 disabled=19 violations=0 ",
+      "title": "anonymous: all 279 endpoints — protected => 401, disabled => 410, public reachable",
+      "actual": "protected=246 public=14 disabled=19 violations=0 ",
       "status": "PASS",
       "evidence": ""
     },
@@ -14,7 +14,7 @@
       "id": "B-G-02",
       "suite": "stageB-gate",
       "title": "public endpoints return no patient/lab private data to anonymous callers",
-      "actual": "public endpoints checked=13 leaks=[]",
+      "actual": "public endpoints checked=14 leaks=[]",
       "status": "PASS",
       "evidence": ""
     },
@@ -46,7 +46,7 @@
       "id": "B-G-06",
       "suite": "stageB-gate",
       "title": "Technician: admin-only operations (master data writes, deletes of patients/invoices/reports, counters, audit logs) => 403",
-      "actual": "checked=48 violations=0 ",
+      "actual": "checked=49 violations=0 ",
       "status": "PASS",
       "evidence": ""
     },

@@ -40,22 +40,8 @@ const routes: Routes = [
     loadComponent: () => import('./test-panels/test-panel-form/test-panel-form.component').then(m => m.TestPanelFormComponent)
   },
 
-  // {
-  //   path: 'report-templates',
-  //   loadComponent: () => import('./report-templates/report-templates.component').then(m => m.ReportTemplatesComponent)
-  // },
-  // {
-  //   path: 'patient-test-entry',
-  //   loadComponent: () => import('./patient-test-entry/patient-test-entry.component').then(m => m.PatientTestEntryComponent)
-  // },
-  // {
-  //   path: 'report-generation',
-  //   loadComponent: () => import('./report-generation/report-generation.component').then(m => m.ReportGenerationComponent)
-  // },
-  // {
-  //   path: 'report-history',
-  //   loadComponent: () => import('./report-history/report-history.component').then(m => m.ReportHistoryComponent)
-  // },
+  // BUG-044: removed dead commented-out routes (report-templates, patient-test-entry, report-generation,
+  // report-history) - their components do not exist and no menu links point to them.
   {
     path: '',
     redirectTo: 'test-database',

@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
+import { clearUserSessionData } from './session-cleanup';
 
 export interface User {
   _id: string;
@@ -114,6 +115,8 @@ export class Auth {
     return this.http.post<AuthResponse>(`${this.apiUrl}/login`, credentials)
       .pipe(
         tap(response => {
+          // BUG-037: never let a previous user's cached responses/local data bleed into this session
+          clearUserSessionData();
           localStorage.setItem('token', response.token);
           localStorage.setItem('user', JSON.stringify(response.user));
           this.setSessionPersistence(rememberMe);
@@ -145,6 +148,8 @@ export class Auth {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     this.clearSessionPersistence();
+    // BUG-037: clear HTTP response cache and all cached user/lab data (labSettings, drafts, ...)
+    clearUserSessionData();
     this.currentUserSubject.next(null);
     console.log('✅ User logged out');
   }
@@ -241,6 +246,7 @@ export class Auth {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     this.clearSessionPersistence();
+    clearUserSessionData();
     this.currentUserSubject.next(null);
   }
 

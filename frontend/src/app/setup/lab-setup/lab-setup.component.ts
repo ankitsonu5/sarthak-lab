@@ -1,15 +1,16 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { LabSettingsService, LabSettings, CustomRole } from './lab-settings.service';
+import { escapeHtml } from '../../shared/utils/escape-html';
 
 @Component({
   selector: 'app-lab-setup',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule],
   templateUrl: './lab-setup.component.html',
-  styleUrls: ['./lab-setup.component.css'],
+  styleUrls: ['./lab-setup.component.css', './lab-setup.redesign.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None
 })
@@ -47,16 +48,80 @@ export class LabSetupComponent implements OnInit {
     private route: ActivatedRoute
   ) { }
 
+  // ===== Redesign: stepper, validation, uploads =====
+  readonly stepMeta: Array<{ key: string; label: string; hint: string }> = [
+    { key: 'basic', label: 'Basic', hint: 'Lab details' }, { key: 'branding', label: 'Branding', hint: 'Logos & signature' },
+    { key: 'numbering', label: 'Numbering', hint: 'Prefixes' }, { key: 'notes', label: 'Notes', hint: 'Report text' },
+    { key: 'layout', label: 'Layout', hint: 'Print options' }, { key: 'roles', label: 'Roles', hint: 'Custom roles' },
+    { key: 'preview', label: 'Preview', hint: 'Review & save' }];
+  visited = new Set<string>(['basic']);
+  dragOver: string | null = null;
+  uploadError: string | null = null;
+  readonly uploadSlots: Array<{ key: 'logoDataUrl' | 'sideLogoDataUrl' | 'signatureDataUrl'; label: string; hint: string }> = [
+    { key: 'logoDataUrl', label: 'Main logo', hint: 'Top-left of the report' },
+    { key: 'sideLogoDataUrl', label: 'Secondary logo', hint: 'Top-right (accreditation, group logo)' },
+    { key: 'signatureDataUrl', label: 'Authorised signature', hint: 'Printed only on verified reports' }];
+
+  isTruthy = (v: any) => !!v;
+  stepIndex(key: string): number { return this.steps.indexOf(key); }
+  stepState(key: string): 'active' | 'done' | 'pending' {
+    if (key === this.currentStep) return 'active';
+    return this.visited.has(key) && this.stepValid(key) ? 'done' : 'pending';
+  }
+  stepValid(key: string): boolean {
+    if (!this.form) return true;
+    if (key === 'basic') return ['labName', 'email', 'phone', 'altPhone', 'pincode', 'website'].every((c) => this.form.get(c)?.valid !== false);
+    return true;
+  }
+  fieldError(name: string): string | null {
+    const c = this.form?.get(name);
+    if (!c || !c.errors || !(c.touched || c.dirty)) return null;
+    if (c.errors['required']) return 'Required';
+    if (c.errors['email']) return 'Enter a valid email';
+    if (c.errors['pattern']) return name === 'pincode' ? 'Pincode must be 6 digits' : name === 'website' ? 'Start with http:// or https://' : 'Enter a valid 10-digit number';
+    if (c.errors['maxlength']) return 'Too long';
+    return 'Invalid';
+  }
+  private guardBasic(): boolean {
+    if (this.currentStep !== 'basic' || this.stepValid('basic')) return true;
+    ['labName', 'email', 'phone', 'altPhone', 'pincode', 'website'].forEach((c) => this.form.get(c)?.markAsTouched());
+    this.statusMessage = 'Please fix the highlighted fields first.'; this.statusError = true; this.cdr.markForCheck();
+    return false;
+  }
+
+  onDrop(ev: DragEvent, controlName: 'logoDataUrl' | 'sideLogoDataUrl' | 'signatureDataUrl') {
+    ev.preventDefault(); this.dragOver = null;
+    const file = ev.dataTransfer?.files?.[0];
+    if (file) this.readImage(file, controlName);
+  }
+  removeImage(controlName: 'logoDataUrl' | 'sideLogoDataUrl' | 'signatureDataUrl') {
+    this.form.get(controlName)?.setValue(''); this.form.markAsDirty(); this.updatePreview();
+  }
+  private readImage(file: File, controlName: 'logoDataUrl' | 'sideLogoDataUrl' | 'signatureDataUrl') {
+    this.uploadError = null;
+    if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) { this.uploadError = 'Use a PNG, JPG, WEBP or GIF image.'; this.cdr.markForCheck(); return; }
+    if (file.size > 1024 * 1024) { this.uploadError = 'Image is larger than 1 MB. Please use a smaller file.'; this.cdr.markForCheck(); return; }
+    const reader = new FileReader();
+    reader.onload = () => { this.form.get(controlName)?.setValue(reader.result as string); this.form.markAsDirty(); this.updatePreview(); this.cdr.markForCheck(); };
+    reader.readAsDataURL(file);
+  }
+
   setStep(step: any) {
+    if (step !== this.currentStep && !this.guardBasic()) return;
+    this.visited.add(this.currentStep); this.visited.add(step);
+    this.statusMessage = null;
     this.currentStep = step;
     window.scrollTo({ top: 0, behavior: 'smooth' });
     this.cdr.markForCheck();
   }
 
   nextStep() {
+    if (!this.guardBasic()) return;
+    this.visited.add(this.currentStep);
     const idx = this.steps.indexOf(this.currentStep);
     if (idx < this.steps.length - 1) {
       this.currentStep = this.steps[idx + 1] as any;
+      this.visited.add(this.currentStep);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       this.cdr.markForCheck();
     }
@@ -73,9 +138,10 @@ export class LabSetupComponent implements OnInit {
 
   ngOnInit(): void {
     this.form = this.fb.group({
-      labName: [''], shortName: [''],
-      addressLine1: [''], addressLine2: [''], city: [''], state: [''], pincode: [''],
-      phone: [''], altPhone: [''], email: [''], website: [''],
+      labName: ['', [Validators.required, Validators.maxLength(120)]], shortName: ['', Validators.maxLength(40)],
+      addressLine1: [''], addressLine2: [''], city: [''], state: [''], pincode: ['', Validators.pattern(/^\d{6}$/)],
+      phone: ['', Validators.pattern(/^(\+91[\s-]?)?[6-9]\d{9}$/)], altPhone: ['', Validators.pattern(/^(\+91[\s-]?)?[6-9]\d{9}$/)], email: ['', Validators.email],
+      website: ['', Validators.pattern(/^https?:\/\/\S+$/)],
       logoDataUrl: [''], sideLogoDataUrl: [''], signatureDataUrl: [''],
       headerNote: [''], footerNote: [''], reportDisclaimer: [''],
       prefixes: this.fb.group({ receipt: [''], report: [''], labYearlyPrefix: [''], labDailyPrefix: [''] }),
@@ -111,9 +177,8 @@ export class LabSetupComponent implements OnInit {
     const input = ev.target as HTMLInputElement;
     const file = input.files && input.files[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => { this.form.get(controlName)?.setValue(reader.result as string); this.updatePreview(); this.cdr.markForCheck(); };
-    reader.readAsDataURL(file);
+    this.readImage(file, controlName);
+    input.value = '';
   }
 
   updatePreview() {
@@ -155,8 +220,8 @@ export class LabSetupComponent implements OnInit {
       </style>
     </head><body>
       <div class="lab">Self-Registration QR</div>
-      <img src="${this.selfRegQrUrl}" width="220" height="220" alt="Self-Register QR"/>
-      <div class="link">${this.selfRegLink}</div>
+      <img src="${escapeHtml(this.selfRegQrUrl)}" width="220" height="220" alt="Self-Register QR"/>
+      <div class="link">${escapeHtml(this.selfRegLink)}</div>
       <script>window.onload = function(){ setTimeout(()=>window.print(), 200); };</script>
     </body></html>`;
     w.document.open();
@@ -165,6 +230,11 @@ export class LabSetupComponent implements OnInit {
   }
 
   saveAndPreview() {
+    if (this.form.invalid) {
+      Object.values(this.form.controls).forEach((c) => c.markAsTouched());
+      this.statusMessage = 'Some details are invalid. Check the Basic step.'; this.statusError = true; this.cdr.markForCheck();
+      return;
+    }
     this.saving = true;
     this.statusMessage = null;
     this.statusError = false;
@@ -177,7 +247,8 @@ export class LabSetupComponent implements OnInit {
           this.form.patchValue(res.lab);
           this.preview = res.lab;
         }
-        this.statusMessage = 'Saved';
+        this.statusMessage = `Changes saved at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        this.form.markAsPristine();
         this.statusError = false;
         this.cdr.markForCheck();
       },

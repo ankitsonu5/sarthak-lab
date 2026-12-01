@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { escapeHtml } from '../utils/escape-html';
 
 export interface AlertConfig {
   type: 'success' | 'error' | 'warning' | 'info';
@@ -114,8 +115,8 @@ export class AlertService {
           <span class="icon-emoji">${this.getAlertIcon(config.type)}</span>
         </div>
         <div class="alert-body">
-          ${config.title ? `<h4 class="alert-title">${config.title}</h4>` : ''}
-          ${config.message ? `<p class="alert-message">${config.message}</p>` : ''}
+          ${config.title ? `<h4 class="alert-title">${escapeHtml(config.title)}</h4>` : ''}
+          ${config.message ? `<p class="alert-message">${escapeHtml(config.message)}</p>` : ''}
         </div>
       </div>
       ${config.autoHide !== false ? `<div class="progress-bar"><div class="progress-fill" style="animation-duration: ${config.autoHideDelay || 4000}ms;"></div></div>` : ''}
@@ -498,9 +499,9 @@ export class AlertService {
       modal.innerHTML = `
         <div class="alert-modal-header ${type}">
           <span>${this.getAlertIcon(type)}</span>
-          <h4 class="alert-modal-title">${title}</h4>
+          <h4 class="alert-modal-title">${escapeHtml(title)}</h4>
         </div>
-        <div class="alert-modal-body">${message}</div>
+        <div class="alert-modal-body">${escapeHtml(message)}</div>
         <div class="alert-modal-actions">
           <button class="btn-ok" id="alert-ok-btn">OK</button>
         </div>

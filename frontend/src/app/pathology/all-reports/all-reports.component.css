@@ -347,8 +347,8 @@
 }
 
 .table-header {
-  background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
-  color: white;
+  background: var(--lis-surface-2);
+  color: var(--lis-muted);
 }
 
 .table-header th {
@@ -357,7 +357,7 @@
   font-weight: 600;
   font-size: 13px;
   letter-spacing: 0.5px;
-  color: #fff !important;
+  color: var(--lis-muted) !important;
   position:sticky; top:0; z-index: 2;
 }
 
@@ -1399,3 +1399,42 @@
 .status-badge.pending { background: #fef3c7; color: #92400e; }
 .action-btn.verify-btn { background: #15803d; color: #fff; }
 .action-btn.verify-btn:disabled { opacity: .6; }
+
+/* ===== Phase 2 redesign: compact worklist layout ===== */
+.all-reports-container { padding: 20px 24px 32px !important; max-width: 1440px; margin: 0 auto; background: transparent !important; }
+.reports-header { margin-bottom: 12px !important; }
+.filters-row { display: grid !important; grid-template-columns: minmax(200px, 2fr) repeat(6, minmax(110px, 1fr)); gap: 10px 12px !important; align-items: end; }
+.search-field, .search-field.narrow { width: auto !important; min-width: 0 !important; margin: 0 !important; flex: none !important; }
+.search-field label { margin-bottom: 4px !important; display: block; }
+.search-field input, .search-field select { width: 100% !important; height: 34px !important; min-height: 34px !important; }
+.filter-actions { display: flex !important; flex-wrap: wrap; align-items: end !important; gap: 12px !important; margin-top: 12px !important; padding-top: 12px !important;
+  border-top: 1px solid var(--lis-border) !important; }
+.filter-actions .search-field { width: 180px !important; }
+.today-checkbox { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 6px; height: 34px; }
+.today-checkbox label { margin: 0 !important; }
+.filter-results { margin-left: auto !important; }
+.filter-results span { background: transparent !important; border: 0 !important; color: var(--lis-muted) !important; font-size: 12.5px !important; padding: 0 !important; }
+.clear-filters-btn { height: 34px !important; padding: 0 14px !important; font-size: 13px !important; }
+.pagination-container.top { margin: 10px 0 0 !important; display: flex; justify-content: space-between; align-items: center; }
+/* actions column: compact, no sticky overlap */
+.reports-table .test-names-list { max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--lis-text-2); }
+.reports-table th, .reports-table td { font-size: 13px !important; }
+.reports-table th div { display: inline; }
+.reports-table th div + div::before { content: ' '; }
+@media (max-width: 1200px) { .filters-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .all-reports-container { padding: 12px !important; }
+  .filters-row { grid-template-columns: 1fr 1fr; }
+  .filters-row .search-field:first-child { grid-column: 1 / -1; }
+  .filter-actions .search-field { width: 100% !important; }
+}
+
+.filters-row .filter-input { min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; margin: 0 !important; }
+.filters-row .search-field label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 16px; }
+.today-checkbox input[type=checkbox] { width: 16px !important; height: 16px !important; min-height: 0 !important; padding: 0 !important; }
+.reports-table .action-btn.whatsapp-btn { font-size: 0 !important; padding: 4px 8px !important; }
+.reports-table .action-btn.whatsapp-btn i { font-size: 13px !important; }
+
+.status-badge { text-transform: none !important; letter-spacing: 0 !important; }
+.reports-table td.test-names { max-width: 220px; }
+.reports-table td.patient-name, .reports-table .patient-info { min-width: 150px; }

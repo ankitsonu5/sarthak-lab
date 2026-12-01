@@ -464,4 +464,65 @@ router.get('/recent-activities', async (req, res) => {
   }
 });
 
+/**
+ * GET /api/dashboard/lab-summary?from=YYYY-MM-DD&to=YYYY-MM-DD   (Phase 2 dashboard redesign)
+ * Real, tenant-scoped figures for the lab operations dashboard (Mongoose models => tenant plugin applies).
+ * Period defaults to today; max 92 days. Revenue = invoice totals net of discounts plus edit adjustments,
+ * cancelled invoices excluded.
+ */
+router.get('/lab-summary', async (req, res) => {
+  try {
+    const PathologyInvoice = require('../models/PathologyInvoice');
+    const PathologyRegistration = require('../models/PathologyRegistration');
+    const parse = (v, end) => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || ''));
+      if (!m) return null;
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      if (end) d.setHours(23, 59, 59, 999);
+      return d;
+    };
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    let from = parse(req.query.from) || today;
+    let to = parse(req.query.to, true) || (() => { const d = new Date(from); d.setHours(23, 59, 59, 999); return d; })();
+    if (to < from) [from, to] = [new Date(to.setHours(0, 0, 0, 0)), new Date(from.setHours(23, 59, 59, 999))];
+    if ((to - from) / 864e5 > 92) return res.status(400).json({ success: false, message: 'Period too long (max 92 days)' });
+    const inPeriod = { createdAt: { $gte: from, $lte: to } };
+
+    const money = { $add: [
+      { $convert: { input: '$payment.totalAmount', to: 'double', onError: 0, onNull: 0 } },
+      { $sum: { $map: { input: { $ifNull: ['$payment.adjustments', []] }, as: 'a', in: { $convert: { input: '$$a.delta', to: 'double', onError: 0, onNull: 0 } } } } },
+    ] };
+    const tz = 'Asia/Kolkata';
+    const [patientsTotal, patientsPeriod, regTotal, regPeriod, revAgg, revDaily, regDaily, recentPatients, recentPayments] = await Promise.all([
+      Patient.countDocuments({}),
+      Patient.countDocuments(inPeriod),
+      PathologyRegistration.countDocuments({}),
+      PathologyRegistration.countDocuments(inPeriod),
+      PathologyInvoice.aggregate([{ $match: { ...inPeriod, status: { $ne: 'CANCELLED' } } },
+        { $group: { _id: null, billed: { $sum: money }, invoices: { $sum: 1 },
+          unpaid: { $sum: { $cond: [{ $in: [{ $toUpper: { $ifNull: ['$payment.paymentStatus', 'PAID'] } }, ['PAID']] }, 0, money] } } } }]),
+      PathologyInvoice.aggregate([{ $match: { ...inPeriod, status: { $ne: 'CANCELLED' } } },
+        { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: tz } }, billed: { $sum: money }, invoices: { $sum: 1 } } }]),
+      PathologyRegistration.aggregate([{ $match: inPeriod },
+        { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: tz } }, count: { $sum: 1 } } }]),
+      Patient.find({}).sort({ createdAt: -1 }).limit(6).select('patientId firstName lastName age ageIn gender contact createdAt').lean(),
+      PathologyInvoice.find({ ...inPeriod }).sort({ createdAt: -1 }).limit(8)
+        .select('receiptNumber patient.name patient.patientId payment.totalAmount payment.paymentMethod payment.paymentStatus status createdAt').lean(),
+    ]);
+    const r = revAgg[0] || { billed: 0, invoices: 0, unpaid: 0 };
+    res.json({ success: true, period: { from, to },
+      patients: { total: patientsTotal, inPeriod: patientsPeriod },
+      registrations: { total: regTotal, inPeriod: regPeriod },
+      revenue: { billed: Math.round(r.billed * 100) / 100, unpaid: Math.round(r.unpaid * 100) / 100, invoices: r.invoices },
+      daily: { revenue: revDaily, registrations: regDaily },
+      recentPatients: recentPatients.map((p) => ({ patientId: p.patientId, name: [p.firstName, p.lastName].filter(Boolean).join(' '), age: p.age, ageIn: p.ageIn, gender: p.gender, contact: p.contact, createdAt: p.createdAt })),
+      recentPayments: recentPayments.map((i) => ({ receiptNumber: i.receiptNumber, patient: i.patient?.name || '', patientId: i.patient?.patientId || '', amount: Number(i.payment?.totalAmount || 0),
+        method: i.payment?.paymentMethod || '', paymentStatus: i.payment?.paymentStatus || '', status: i.status, createdAt: i.createdAt })),
+    });
+  } catch (e) {
+    console.error('lab-summary failed:', e?.message);
+    res.status(500).json({ success: false, message: 'Failed to load dashboard summary' });
+  }
+});
+
 module.exports = router;

@@ -1,0 +1,96 @@
+{
+  "suite": "stageE-rehearsal",
+  "ranAt": "2026-12-01T12:14:53.985Z",
+  "results": [
+    {
+      "id": "R-00",
+      "suite": "stageE-rehearsal",
+      "title": "synthetic production-shaped dataset generated through the app and legacified (no labId, legacy global unique indexes)",
+      "area": "bug-051-rehearsal",
+      "actual": "patients=4 invoices=4 reports=3 labIdRemovedFrom=47 docs legacyUniqueIndexes=24",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "R-01",
+      "suite": "stageE-rehearsal",
+      "title": "BEFORE migration: the lab sees none of its legacy data (BUG-051 blocker reproduced)",
+      "area": "bug-051-rehearsal",
+      "actual": "patients=0 reports=0",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "R-01b",
+      "suite": "stageE-rehearsal",
+      "title": "observation: starting the new code before migrating changes indexes (Mongoose autoIndex) — the app must stay stopped/undeployed until the migration ran",
+      "area": "bug-051-rehearsal",
+      "actual": "indexesChangedByStartup=true",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "R-02",
+      "suite": "stageE-rehearsal",
+      "title": "dry run changes nothing and reports every legacy record as assignable to the lab",
+      "area": "bug-051-rehearsal",
+      "actual": "exit=0 unchanged=true totals={\"conflicts\":0,\"legacyUniqueIndexes\":25,\"perLabIndexesMissing\":4,\"withoutLabId\":47,\"inferred\":0,\"toDefaultLab\":47,\"keptGlobal\":0,\"unassigned\":0}",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "R-03",
+      "suite": "stageE-rehearsal",
+      "title": "apply (with legacy index drop) assigns every record and journals the run",
+      "area": "bug-051-rehearsal",
+      "actual": "exit=0 runId=mig-2026-12-01T12-14-42-213Z-2465dd documentsStillWithoutLabId=0",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "R-04",
+      "suite": "stageE-rehearsal",
+      "title": "AFTER migration the lab sees all legacy patients, invoices, registrations, reports and test master",
+      "area": "bug-051-rehearsal",
+      "actual": "{\"patients\":4,\"invoices\":4,\"registrations\":4,\"reports\":3,\"testDefs\":1}",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "R-05",
+      "suite": "stageE-rehearsal",
+      "title": "legacy reports open by id/receipt, are listed as NOT verified, and print data comes back intact",
+      "area": "bug-051-rehearsal",
+      "actual": "byId=200 byReceipt=200 statuses=Completed,Completed,Completed",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "R-06",
+      "suite": "stageE-rehearsal",
+      "title": "rollback after real app usage restores the pre-migration labId state of every document and the legacy unique indexes",
+      "area": "bug-051-rehearsal",
+      "actual": "exit=0 labIdAssignments+uniqueIndexesIdenticalToPreMigration=true",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "R-07",
+      "suite": "stageE-rehearsal",
+      "title": "after re-apply: new patient, invoice and report continue the lab's numbering (no duplicate IDs); verification works on a legacy report",
+      "area": "bug-051-rehearsal",
+      "actual": "reapply=0 newPatient=PAT000005 (legacy PAT000001,PAT000002,PAT000003,PAT000004) newReceipt=5 (legacy 1,2,3,4) verifyLegacy=200",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "R-08",
+      "suite": "stageE-rehearsal",
+      "title": "a second lab can start its own numbering (legacy global unique indexes no longer block it) and cannot see the first lab",
+      "area": "bug-051-rehearsal",
+      "actual": "create=201 id=PAT000001 (same number as a legacy patient of lab 1: allowed per lab) lab2 sees 1 patient(s)",
+      "status": "PASS",
+      "evidence": ""
+    }
+  ]
+}

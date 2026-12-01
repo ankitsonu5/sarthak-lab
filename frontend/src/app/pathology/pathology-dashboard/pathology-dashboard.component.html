@@ -1,342 +1,155 @@
-<!-- Pathology Dashboard Content -->
-<div class="pathology-dashboard">
-  <!-- Header Section with Purple Gradient -->
-  <div class="dashboard-header">
-    <div class="header-content">
-      <div class="header-left">
-        <h1 class="dashboard-title">{{ labName }} Dashboard</h1>
-        <p class="dashboard-subtitle">Real-time pathology monitoring system</p>
-      </div>
-
-      <!-- Date and User Info -->
-      <div class="header-right">
-        <div class="date-time">
-          <div class="date">{{ currentDate | date:'EEEE, MMMM d, y' }}</div>
-          <div class="time">{{ currentDate | date:'h:mm a' }}</div>
-          <div class="greeting">Good {{ getGreeting() }}</div>
-        </div>
-        <!-- <div class="user-info">
-            <span class="user-role">Pathology</span>
-            <a routerLink="/profile" class="profile-icon" title="View Profile">👤</a>
-          </div> -->
-      </div>
-
-      <!-- Animated Heart Section -->
-      <div class="heart-section">
-        <div class="heart-container">
-          <div class="animated-heart">
-            <div class="heartbeat-container">
-              <!-- Left Blue Heartbeat Line -->
-              <div class="heartbeat-line left-line">
-                <svg viewBox="0 0 300 80" class="heartbeat-svg">
-                  <path class="heartbeat-path blue-line" d="M0,40 L80,40 L90,20 L100,60 L110,10 L120,70 L130,40 L300,40"
-                    stroke="#3b82f6" stroke-width="3" fill="none" />
-                </svg>
-              </div>
-
-              <!-- Heart Image -->
-              <div class="heart-image">
-              </div>
-
-              <!-- Right Pink Heartbeat Line -->
-              <div class="heartbeat-line right-line">
-                <svg viewBox="0 0 300 80" class="heartbeat-svg">
-                  <path class="heartbeat-path pink-line" d="M0,40 L80,40 L90,20 L100,60 L110,10 L120,70 L130,40 L300,40"
-                    stroke="#ff6b9d" stroke-width="3" fill="none" />
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          <!-- User Info Section -->
-          <div class="user-info-below">
-            <div class="user-name">{{ userRole }}</div>
-            <div class="user-status">{{ userName || 'System Administration' }}</div>
-            <div class="user-info">
-              <a routerLink="/profile" class="profile-icon" title="View Profile">👤</a>
-            </div>
-          </div>
-
-        </div>
-      </div>
+<!-- Lab operations dashboard (Phase 2 redesign). Real, tenant-scoped data only; no demo values. -->
+<div class="lis-dash">
+  <header class="lis-page-head">
+    <div class="lis-head-text">
+      <h1 class="lis-page-title">Dashboard</h1>
+      <p class="lis-page-sub">{{ labName }} &middot; {{ currentDate | date:'EEE, d MMM y' }}</p>
     </div>
+    <div class="lis-period" role="group" aria-label="Period">
+      <div class="lis-seg">
+        <button type="button" [class.on]="periodKey === 'today'" (click)="setPeriod('today')">Today</button>
+        <button type="button" [class.on]="periodKey === '7d'" (click)="setPeriod('7d')">7 days</button>
+        <button type="button" [class.on]="periodKey === '30d'" (click)="setPeriod('30d')">30 days</button>
+        <button type="button" [class.on]="periodKey === 'month'" (click)="setPeriod('month')">This month</button>
+      </div>
+      <label class="lis-date"><span class="sr-only">From</span>
+        <input type="date" [value]="periodFrom" (change)="onCustomDate('from', $any($event.target).value)" aria-label="From date"></label>
+      <span class="lis-muted">to</span>
+      <label class="lis-date"><span class="sr-only">To</span>
+        <input type="date" [value]="periodTo" (change)="onCustomDate('to', $any($event.target).value)" aria-label="To date"></label>
+    </div>
+  </header>
+
+  <nav class="lis-quick" aria-label="Quick actions">
+    <a class="lis-btn" routerLink="/reception/patient-registration" data-testid="qa-new-patient"><i class="fa-solid fa-user-plus"></i> New patient</a>
+    <a class="lis-btn" routerLink="/cash-receipt/register-opt-ipd" data-testid="qa-bill"><i class="fa-solid fa-receipt"></i> Bill tests</a>
+    <a class="lis-btn" routerLink="/pathology/registration" data-testid="qa-sample"><i class="fa-solid fa-vials"></i> Sample registration</a>
+    <a class="lis-btn" routerLink="/pathology/test-report" data-testid="qa-results"><i class="fa-solid fa-pen-to-square"></i> Enter results</a>
+    <a class="lis-btn lis-btn-primary" *ngIf="isVerifier" routerLink="/pathology-module/report-verification" data-testid="qa-verify"><i class="fa-solid fa-clipboard-check"></i> Verify reports
+      <span class="lis-badge" *ngIf="totalPendingReports">{{ totalPendingReports }}</span></a>
+  </nav>
+
+  <p class="lis-error" *ngIf="summaryError" role="alert">{{ summaryError }}</p>
+
+  <section class="lis-kpis" aria-label="Key figures" [class.loading]="summaryLoading">
+    <a class="lis-kpi" routerLink="/reception/search-patient">
+      <span class="lis-kpi-label">New patients</span>
+      <span class="lis-kpi-value">{{ summary?.patients?.inPeriod ?? '–' }}</span>
+      <span class="lis-kpi-foot">{{ summary?.patients?.total ?? 0 }} registered in total</span>
+    </a>
+    <a class="lis-kpi" routerLink="/pathology/scheduled-tests">
+      <span class="lis-kpi-label">Sample registrations</span>
+      <span class="lis-kpi-value">{{ summary?.registrations?.inPeriod ?? '–' }}</span>
+      <span class="lis-kpi-foot">{{ summary?.registrations?.total ?? 0 }} in total</span>
+    </a>
+    <a class="lis-kpi lis-kpi-attention" [class.is-zero]="!totalPendingReports" routerLink="/pathology-module/report-verification">
+      <span class="lis-kpi-label" title="Reports awaiting verification">Awaiting verification</span>
+      <span class="lis-kpi-value">{{ totalPendingReports }}</span>
+      <span class="lis-kpi-foot">All dates &middot; not final until verified</span>
+    </a>
+    <a class="lis-kpi" routerLink="/pathology/all-reports">
+      <span class="lis-kpi-label">Reports verified</span>
+      <span class="lis-kpi-value">{{ verifiedInPeriod ?? '–' }}</span>
+      <span class="lis-kpi-foot">{{ periodLabel }}</span>
+    </a>
+    <a class="lis-kpi" routerLink="/reporting/daily-cash-report">
+      <span class="lis-kpi-label">Billed</span>
+      <span class="lis-kpi-value">₹{{ (summary?.revenue?.billed ?? 0) | number:'1.0-0' }}</span>
+      <span class="lis-kpi-foot">{{ summary?.revenue?.invoices ?? 0 }} invoices<ng-container *ngIf="summary?.revenue?.unpaid"> &middot; ₹{{ summary.revenue.unpaid | number:'1.0-0' }} unpaid</ng-container></span>
+    </a>
+  </section>
+
+  <div class="lis-row">
+    <section class="lis-card lis-grow">
+      <div class="lis-card-head"><h2>Registrations and billing</h2><span class="lis-muted">{{ periodLabel }}</span></div>
+      <div class="lis-chart"><canvas id="pathologyReportsChart" aria-label="Registrations and billing per day"></canvas></div>
+    </section>
+
+    <section class="lis-card lis-cal" aria-label="Calendar">
+      <div class="lis-card-head">
+        <h2>{{ calMonth | date:'MMMM y' }}</h2>
+        <div class="lis-cal-nav">
+          <button type="button" (click)="shiftCalendar(-1)" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
+          <button type="button" (click)="shiftCalendar(1)" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+      </div>
+      <div class="lis-cal-grid">
+        <span class="lis-cal-dow" *ngFor="let d of ['S','M','T','W','T','F','S']">{{ d }}</span>
+        <button type="button" *ngFor="let c of calCells" class="lis-cal-day" [disabled]="!c.day" (click)="pickCalendarDay(c)"
+                [class.today]="c.isToday" [class.sel]="c.inPeriod" [attr.aria-label]="c.day ? (c.iso + ': ' + c.count + ' registrations') : null">
+          <span>{{ c.day || '' }}</span><i *ngIf="c.count" class="dot" [title]="c.count + ' registrations'"></i>
+        </button>
+      </div>
+      <p class="lis-cal-hint">Click a day to see its figures. Dots mark days with registrations in the selected period.</p>
+    </section>
   </div>
 
-  <!-- Statistics Cards Row - Compact Style -->
-  <div class="stats-section">
-    <div class="stats-grid-compact">
-      <!-- Total Tests Card -->
-      <div class="stat-card-compact" style="border-left-color: #3b82f6">
-        <i class="fa-solid fa-flask-vial stat-icon-compact"></i>
-        <div class="stat-content-compact">
-          <h3 class="stat-value-compact">{{ totalTests }}</h3>
-          <p class="stat-title-compact">TOTAL TESTS</p>
-          <p class="stat-subtitle-compact">+{{ todayTests }} today <i class="fa-solid fa-circle trend-indicator"></i>
-          </p>
-        </div>
+  <div class="lis-row lis-row-3">
+    <section class="lis-card">
+      <div class="lis-card-head"><h2>Recent payments</h2><a class="lis-link" routerLink="/cash-receipt/edit-record">All invoices</a></div>
+      <div class="lis-table-wrap">
+        <table class="lis-table">
+          <thead><tr><th>Receipt</th><th>Patient</th><th class="num">Amount</th><th>Mode</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let p of summary?.recentPayments || []">
+              <td class="lis-mono">#{{ p.receiptNumber }}</td>
+              <td class="ellipsis">{{ p.patient || '—' }}</td>
+              <td class="num">₹{{ p.amount | number:'1.0-2' }}</td>
+              <td><span class="lis-chip" [class.lis-chip-warn]="(p.paymentStatus || 'PAID').toUpperCase() !== 'PAID'" [class.lis-chip-muted]="p.status === 'CANCELLED'">
+                {{ p.status === 'CANCELLED' ? 'Cancelled' : ((p.paymentStatus || 'PAID').toUpperCase() !== 'PAID' ? 'Unpaid' : (p.method || 'Paid')) }}</span></td>
+            </tr>
+            <tr *ngIf="!(summary?.recentPayments?.length)"><td colspan="4" class="lis-empty">No payments in this period</td></tr>
+          </tbody>
+        </table>
       </div>
+    </section>
 
-      <!-- Total Reports Card -->
-      <div class="stat-card-compact" style="border-left-color: #f59e0b">
-        <i class="fa-solid fa-chart-column stat-icon-compact"></i>
-        <div class="stat-content-compact">
-          <h3 class="stat-value-compact">{{ totalReports }}</h3>
-          <p class="stat-title-compact">TOTAL REPORTS</p>
-          <p class="stat-subtitle-compact">+{{ todayReports }} today <i class="fa-solid fa-circle trend-indicator"></i>
-          </p>
-        </div>
+    <section class="lis-card">
+      <div class="lis-card-head"><h2>Recent patients</h2><a class="lis-link" routerLink="/reception/search-patient">Search patients</a></div>
+      <div class="lis-table-wrap">
+        <table class="lis-table">
+          <thead><tr><th>ID</th><th>Name</th><th>Age / Sex</th><th>Registered</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let p of summary?.recentPatients || []">
+              <td class="lis-mono">{{ p.patientId }}</td>
+              <td class="ellipsis">{{ p.name }}</td>
+              <td class="lis-muted">{{ p.age }}{{ (p.ageIn || 'Y').charAt(0) }} / {{ (p.gender || '—').charAt(0) }}</td>
+              <td class="lis-muted">{{ p.createdAt | date:'dd MMM, HH:mm' }}</td>
+            </tr>
+            <tr *ngIf="!(summary?.recentPatients?.length)"><td colspan="4" class="lis-empty">No patients yet</td></tr>
+          </tbody>
+        </table>
       </div>
+    </section>
 
-      <!-- Total Registration Card -->
-      <div class="stat-card-compact" style="border-left-color: #10b981">
-        <i class="fa-solid fa-clipboard-list stat-icon-compact"></i>
-        <div class="stat-content-compact">
-          <h3 class="stat-value-compact">{{ totalRegistrations }}</h3>
-          <p class="stat-title-compact">TOTAL REGISTRATION</p>
-          <p class="stat-subtitle-compact">+{{ todayRegistrations }} today <i
-              class="fa-solid fa-circle trend-indicator"></i></p>
-        </div>
+    <section class="lis-card">
+      <div class="lis-card-head"><h2>Home collection requests</h2><span class="lis-count">{{ selfRegistrations.length }}</span></div>
+      <div class="lis-table-wrap">
+        <table class="lis-table">
+          <thead><tr><th>Name</th><th>Phone</th><th>Preferred</th><th>Type</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let sr of selfRegistrations | slice:0:6">
+              <td class="ellipsis">{{ (sr.firstName || '') + ' ' + (sr.lastName || '') }}</td>
+              <td class="lis-muted">{{ sr.phone || '—' }}</td>
+              <td class="lis-muted">{{ sr.preferredDate ? (sr.preferredDate | date:'dd MMM') : '—' }} {{ sr.preferredTime || '' }}</td>
+              <td><span class="lis-chip" [class.lis-chip-info]="sr.homeCollection">{{ sr.homeCollection ? 'Home' : 'Walk-in' }}</span></td>
+            </tr>
+            <tr *ngIf="selfRegistrations.length === 0"><td colspan="4" class="lis-empty">No pending requests</td></tr>
+          </tbody>
+        </table>
       </div>
-    </div>
+    </section>
   </div>
 
-  <!-- Chart and Calendar Row -->
-  <div class="chart-calendar-section">
-    <!-- Daily Test Trends Chart -->
-    <div class="dashboard-card chart-card">
-      <div class="card-header">
-        <h3><i class="fa-solid fa-chart-line"></i> Daily Test Trends</h3>
-      </div>
-      <div class="card-content">
-        <div class="chart-container">
-          <canvas id="pathologyReportsChart"></canvas>
-        </div>
-        <div class="chart-footer-note">Today Reports: {{ todayReports }}</div>
-      </div>
+  <section class="lis-card lis-shortcuts" aria-label="Report shortcuts">
+    <div class="lis-card-head"><h2>Reports</h2></div>
+    <div class="lis-shortcut-list">
+      <a routerLink="/reporting/daily-cash-report"><i class="fa-solid fa-file-invoice"></i><span><b>Daily cash report</b><small>Collections by receipt</small></span></a>
+      <a routerLink="/reporting/daily-cash-summary"><i class="fa-solid fa-sack-dollar"></i><span><b>Cash summary</b><small>Totals by day and mode</small></span></a>
+      <a routerLink="/pathology/test-summary"><i class="fa-solid fa-chart-column"></i><span><b>Test summary</b><small>Volume by test</small></span></a>
+      <a routerLink="/pathology/all-reports"><i class="fa-solid fa-file-medical"></i><span><b>All reports</b><small>Search, print, share</small></span></a>
+      <a routerLink="/pathology/reports-records"><i class="fa-solid fa-box-archive"></i><span><b>Report records</b><small>History and archive</small></span></a>
+      <a routerLink="/cash-receipt/edit-history"><i class="fa-solid fa-clock-rotate-left"></i><span><b>Edit history</b><small>Changed invoices</small></span></a>
     </div>
-
-    <!-- Calendar Widget -->
-    <div class="dashboard-card calendar-card">
-      <div class="card-header">
-        <h3><i class="fa-solid fa-calendar-days"></i> Hospital Calendar</h3>
-        <div class="calendar-date">{{ currentDate | date:'MMMM yyyy' }}</div>
-      </div>
-      <div class="card-content">
-        <div class="calendar-container">
-          <div class="calendar-grid">
-            <div class="calendar-day-header">Sun</div>
-            <div class="calendar-day-header">Mon</div>
-            <div class="calendar-day-header">Tue</div>
-            <div class="calendar-day-header">Wed</div>
-            <div class="calendar-day-header">Thu</div>
-            <div class="calendar-day-header">Fri</div>
-            <div class="calendar-day-header">Sat</div>
-
-            <!-- Calendar days -->
-            <div class="calendar-day" *ngFor="let day of getCalendarDays()" [class.today]="day.isToday"
-              [class.has-events]="day.hasEvents">
-              {{ day.date }}
-            </div>
-          </div>
-          <div class="calendar-events">
-            <div class="event-item">
-              <span class="event-time">09:00 AM</span>
-              <span class="event-title">Lab Reports Due</span>
-            </div>
-            <div class="event-item">
-              <span class="event-time">02:00 PM</span>
-              <span class="event-title">Equipment Check</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Quick Actions Row -->
-  <div class="quick-actions-section">
-    <div class="dashboard-card actions-card">
-      <div class="card-header">
-        <h3><i class="fa-solid fa-chart-pie"></i> Reporting & Analytics</h3>
-      </div>
-      <div class="card-content">
-        <div class="action-buttons">
-          <a class="action-btn primary" routerLink="/pathology-module/scheduled-tests">
-            <div class="card-icon-wrapper">
-              <i class="fa-solid fa-flask action-icon"></i>
-            </div>
-            <span class="live-pill">LIVE</span>
-            <div class="card-info">
-              <span class="action-text">Today Tests</span>
-              <span class="action-subtitle">Scheduled tests for today</span>
-            </div>
-            <div class="card-count-wrapper" data-label="Total Tests">
-              <span class="action-count">{{ todayTests }}</span>
-            </div>
-          </a>
-          <a class="action-btn secondary" routerLink="/pathology-module/registered-report">
-            <div class="card-icon-wrapper">
-              <i class="fa-solid fa-file-medical action-icon"></i>
-            </div>
-            <span class="live-pill">LIVE</span>
-            <div class="card-info">
-              <span class="action-text">Generate Report</span>
-              <span class="action-subtitle">Create new reports</span>
-            </div>
-            <div class="card-count-wrapper" data-label="Pending">
-              <span class="action-count">{{ todayReports }}</span>
-            </div>
-          </a>
-          <a class="action-btn success" routerLink="/pathology-module/all-reports">
-            <div class="card-icon-wrapper">
-              <i class="fa-solid fa-chart-bar action-icon"></i>
-            </div>
-            <span class="live-pill">LIVE</span>
-            <div class="card-info">
-              <span class="action-text">View Reports</span>
-              <span class="action-subtitle">Browse all reports</span>
-            </div>
-            <div class="card-count-wrapper" data-label="Total Reports">
-              <span class="action-count">{{ totalReports }}</span>
-            </div>
-          </a>
-          <a class="action-btn warning" routerLink="/pathology-module/reports-records">
-            <div class="card-icon-wrapper">
-              <i class="fa-solid fa-folder-open action-icon"></i>
-            </div>
-            <span class="live-pill">LIVE</span>
-            <div class="card-info">
-              <span class="action-text">Reports Records</span>
-              <span class="action-subtitle">Archive and history</span>
-            </div>
-            <div class="card-count-wrapper" data-label="Archived">
-              <span class="action-count">{{ totalReports }}</span>
-            </div>
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Self Registration / Home Collection Requests -->
-  <div class="self-reg-section">
-    <div class="dashboard-card self-reg-card">
-      <div class="card-header">
-        <h3>
-          <i class="fa-solid fa-house-medical"></i>
-          Home Collection Requests
-          <span class="live-indicator pulse">●</span>
-        </h3>
-        <span class="activity-count home-count">{{ selfRegistrations.length }}</span>
-      </div>
-      <div class="card-content">
-        <div class="self-reg-list" *ngIf="selfRegistrations.length > 0">
-          <div class="self-reg-item" *ngFor="let sr of selfRegistrations | slice:0:5; let i = index"
-            [class.new-entry]="i < 2">
-            <div class="patient-avatar">
-              <span>{{ (sr.firstName?.charAt(0) || 'P') | uppercase }}</span>
-            </div>
-            <div class="patient-info">
-              <div class="patient-name">{{ (sr.firstName || '') + ' ' + (sr.lastName || '') }}</div>
-              <div class="patient-details">
-                <span class="detail-item">📞 {{ sr.phone || 'N/A' }}</span>
-                <span class="detail-item" *ngIf="sr.age">🎂 {{ sr.age }} yrs</span>
-                <span class="detail-item" *ngIf="sr.gender">{{ sr.gender === 'M' ? '👨' : sr.gender === 'F' ? '👩' :
-                  '🧑' }}</span>
-              </div>
-              <div class="patient-address" *ngIf="sr.address || sr.city">
-                📍 {{ sr.address || '' }} {{ sr.city ? ', ' + sr.city : '' }}
-              </div>
-              <div class="preferred-time" *ngIf="sr.preferredDate || sr.preferredTime">
-                📅 {{ sr.preferredDate | date:'dd MMM yyyy' }} {{ sr.preferredTime || '' }}
-              </div>
-            </div>
-            <div class="item-badges">
-              <span class="collection-badge home" *ngIf="sr.homeCollection">🏠 HOME</span>
-              <span class="collection-badge lab" *ngIf="!sr.homeCollection">🏥 LAB</span>
-              <span class="time-badge">{{ sr.createdAt | date:'h:mm a' }}</span>
-              <span class="new-badge" *ngIf="i < 2">NEW</span>
-            </div>
-          </div>
-        </div>
-        <div class="no-data" *ngIf="selfRegistrations.length === 0">
-          <span class="empty-icon">📭</span>
-          <span>No pending home collection requests</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Tables Row -->
-  <div class="tables-section">
-    <!-- Latest Tests Table -->
-    <div class="dashboard-card table-card">
-      <div class="card-header">
-        <h3><i class="fa-solid fa-list-check"></i> Latest Tests ({{ todayRegistrations }})</h3>
-      </div>
-      <div class="card-content">
-        <div class="data-table" style="max-height: 400px; overflow-y: auto;">
-          <div class="table-row header-row">
-            <div class="table-cell">S/N</div>
-            <div class="table-cell">Patient</div>
-            <div class="table-cell">Receipt</div>
-            <div class="table-cell">Amount</div>
-            <div class="table-cell">Time</div>
-          </div>
-          <div class="table-row" *ngFor="let registration of recentRegistrations; let i = index">
-            <div class="table-cell">{{ i + 1 }}</div>
-            <div class="table-cell">
-              <div class="patient-info">
-                <div class="patient-name">{{ registration.patientName }}</div>
-                <div class="patient-details">{{ registration.age }}Y, {{ registration.gender }}</div>
-              </div>
-            </div>
-            <div class="table-cell">#{{ registration.receiptNumber }}</div>
-            <div class="table-cell">₹{{ registration.amount }}</div>
-            <div class="table-cell">{{ registration.time }}</div>
-          </div>
-          <div class="no-data" *ngIf="recentRegistrations.length === 0">
-            <span>No tests today</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Latest Reports Table -->
-    <div class="dashboard-card table-card">
-      <div class="card-header">
-        <h3><i class="fa-solid fa-file-lines"></i> Latest Reports ({{ recentReports.length }})</h3>
-      </div>
-      <div class="card-content">
-        <div class="data-table" style="max-height: 400px; overflow-y: auto;">
-          <div class="table-row header-row">
-            <div class="table-cell">S/N</div>
-            <div class="table-cell">Patient</div>
-            <div class="table-cell">Lab No</div>
-            <div class="table-cell">Status</div>
-            <div class="table-cell">Date</div>
-          </div>
-          <div class="table-row" *ngFor="let report of recentReports; let i = index">
-            <div class="table-cell">{{ i + 1 }}</div>
-            <div class="table-cell">
-              <div class="patient-info">
-                <div class="patient-name">{{ report.patientName }}</div>
-                <div class="patient-details">{{ report.receiptNo }}</div>
-              </div>
-            </div>
-            <div class="table-cell">{{ report.labYearlyNo }}</div>
-            <div class="table-cell">
-              <span class="status-badge" [style.background-color]="getStatusColor(report.status)">
-                {{ report.status }}
-              </span>
-            </div>
-            <div class="table-cell">{{ report.reportDate | date:'short' }}</div>
-          </div>
-          <div class="no-data" *ngIf="recentReports.length === 0">
-            <span>No reports generated yet</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  </section>
 </div>

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import html2canvas from 'html2canvas';
 import { DefaultLabConfigService } from './default-lab-config.service';
+import { escapeHtml } from '../../shared/utils/escape-html';
 
 @Injectable({
   providedIn: 'root'
@@ -98,12 +99,12 @@ export class ImageGeneratorService {
       <div style="border: 2px solid #e5e7eb; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
         <h3 style="color: #2c3e50; margin: 0 0 15px 0; font-size: 16px;">Patient Information</h3>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px;">
-          <div><strong>Name:</strong> ${reportData.patientName}</div>
-          <div><strong>Receipt No:</strong> ${reportData.receiptNo}</div>
-          <div><strong>Age:</strong> ${reportData.age}</div>
-          <div><strong>Gender:</strong> ${reportData.gender}</div>
-          <div><strong>Date:</strong> ${new Date(reportData.reportDate).toLocaleDateString('en-IN')}</div>
-          <div><strong>Lab No:</strong> ${reportData.labYearlyNo}</div>
+          <div><strong>Name:</strong> ${escapeHtml(reportData.patientName)}</div>
+          <div><strong>Receipt No:</strong> ${escapeHtml(reportData.receiptNo)}</div>
+          <div><strong>Age:</strong> ${escapeHtml(reportData.age)}</div>
+          <div><strong>Gender:</strong> ${escapeHtml(reportData.gender)}</div>
+          <div><strong>Date:</strong> ${escapeHtml(new Date(reportData.reportDate).toLocaleDateString('en-IN'))}</div>
+          <div><strong>Lab No:</strong> ${escapeHtml(reportData.labYearlyNo)}</div>
         </div>
       </div>
 
@@ -141,7 +142,7 @@ export class ImageGeneratorService {
 
     Array.from(categories).forEach(category => {
       html += `<div style="margin-bottom: 20px;">`;
-      html += `<h4 style="color: #3b82f6; margin: 0 0 10px 0; font-size: 14px;">${category}</h4>`;
+      html += `<h4 style="color: #3b82f6; margin: 0 0 10px 0; font-size: 14px;">${escapeHtml(category)}</h4>`;
       
       const testsInCategory = testResults.filter(test => 
         (test.category || 'GENERAL') === category
@@ -149,7 +150,7 @@ export class ImageGeneratorService {
       
       testsInCategory.forEach(test => {
         html += `<div style="margin-bottom: 15px; padding: 10px; background: #f8f9fa; border-radius: 4px;">`;
-        html += `<h5 style="margin: 0 0 8px 0; color: #2c3e50; font-size: 13px;">${test.testName}</h5>`;
+        html += `<h5 style="margin: 0 0 8px 0; color: #2c3e50; font-size: 13px;">${escapeHtml(test.testName)}</h5>`;
         
         if (test.parameters && test.parameters.length > 0) {
           html += `<table style="width: 100%; border-collapse: collapse; font-size: 12px;">`;
@@ -163,11 +164,11 @@ export class ImageGeneratorService {
           test.parameters.forEach((param: any) => {
             if (param.result) {
               const statusColor = this.getStatusColor(param.status);
-              html += `<tr style="background: ${statusColor};">
-                        <td style="padding: 5px; border: 1px solid #d1d5db;">${param.name}</td>
-                        <td style="padding: 5px; border: 1px solid #d1d5db; font-weight: bold;">${param.result}</td>
-                        <td style="padding: 5px; border: 1px solid #d1d5db;">${param.unit || ''}</td>
-                        <td style="padding: 5px; border: 1px solid #d1d5db;">${param.displayInReport || param.normalRange}</td>
+              html += `<tr style="background: ${escapeHtml(statusColor)};">
+                        <td style="padding: 5px; border: 1px solid #d1d5db;">${escapeHtml(param.name)}</td>
+                        <td style="padding: 5px; border: 1px solid #d1d5db; font-weight: bold;">${escapeHtml(param.result)}</td>
+                        <td style="padding: 5px; border: 1px solid #d1d5db;">${escapeHtml(param.unit || '')}</td>
+                        <td style="padding: 5px; border: 1px solid #d1d5db;">${escapeHtml(param.displayInReport || param.normalRange)}</td>
                        </tr>`;
               
               // Sub-parameters
@@ -175,11 +176,11 @@ export class ImageGeneratorService {
                 param.subParameters.forEach((subParam: any) => {
                   if (subParam.result) {
                     const subStatusColor = this.getStatusColor(subParam.status);
-                    html += `<tr style="background: ${subStatusColor};">
-                              <td style="padding: 5px; border: 1px solid #d1d5db; padding-left: 15px;">- ${subParam.name}</td>
-                              <td style="padding: 5px; border: 1px solid #d1d5db; font-weight: bold;">${subParam.result}</td>
-                              <td style="padding: 5px; border: 1px solid #d1d5db;">${subParam.unit || ''}</td>
-                              <td style="padding: 5px; border: 1px solid #d1d5db;">${subParam.displayInReport || subParam.normalRange}</td>
+                    html += `<tr style="background: ${escapeHtml(subStatusColor)};">
+                              <td style="padding: 5px; border: 1px solid #d1d5db; padding-left: 15px;">- ${escapeHtml(subParam.name)}</td>
+                              <td style="padding: 5px; border: 1px solid #d1d5db; font-weight: bold;">${escapeHtml(subParam.result)}</td>
+                              <td style="padding: 5px; border: 1px solid #d1d5db;">${escapeHtml(subParam.unit || '')}</td>
+                              <td style="padding: 5px; border: 1px solid #d1d5db;">${escapeHtml(subParam.displayInReport || subParam.normalRange)}</td>
                              </tr>`;
                   }
                 });
@@ -282,12 +283,12 @@ export class ImageGeneratorService {
       <!-- Hospital Header with Dynamic Lab Logo -->
       <div style="border: 2px solid #000; padding: 20px; margin-bottom: 20px; position: relative; background: white;">
         <!-- Lab Logo -->
-        <img src="${labLogo}" style="position: absolute; left: 25px; top: 25px; width: 60px; height: 60px; object-fit: contain;" alt="Lab Logo" />
+        <img src="${escapeHtml(labLogo)}" style="position: absolute; left: 25px; top: 25px; width: 60px; height: 60px; object-fit: contain;" alt="Lab Logo" />
 
         <!-- Lab Information -->
         <div style="text-align: center; margin-left: 100px; padding: 10px;">
-          <h1 style="margin: 0 0 8px 0; font-size: 18px; font-weight: bold; color: #000; font-family: 'Times New Roman', serif;">${labName}</h1>
-          <p style="margin: 5px 0; font-size: 14px; color: #000; font-family: 'Times New Roman', serif;">${labAddress}</p>
+          <h1 style="margin: 0 0 8px 0; font-size: 18px; font-weight: bold; color: #000; font-family: 'Times New Roman', serif;">${escapeHtml(labName)}</h1>
+          <p style="margin: 5px 0; font-size: 14px; color: #000; font-family: 'Times New Roman', serif;">${escapeHtml(labAddress)}</p>
         </div>
       </div>
 
@@ -298,23 +299,23 @@ export class ImageGeneratorService {
       <table style="width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 11px; border: 2px solid #000;">
         <tr>
           <td style="border: 1px solid #000; padding: 10px; width: 18%; background: #f8f9fa; font-weight: 600;">Patient Name :</td>
-          <td style="border: 1px solid #000; padding: 10px; width: 25%; font-weight: bold; color: #2c3e50;">${reportData.patientName || 'N/A'}</td>
+          <td style="border: 1px solid #000; padding: 10px; width: 25%; font-weight: bold; color: #2c3e50;">${escapeHtml(reportData.patientName || 'N/A')}</td>
           <td style="border: 1px solid #000; padding: 10px; width: 18%; background: #f8f9fa; font-weight: 600;">Registration No. :</td>
-          <td style="border: 1px solid #000; padding: 10px; width: 15%; font-weight: bold; color: #2c3e50;">${reportData.receiptNo || 'N/A'}</td>
+          <td style="border: 1px solid #000; padding: 10px; width: 15%; font-weight: bold; color: #2c3e50;">${escapeHtml(reportData.receiptNo || 'N/A')}</td>
           <td style="border: 1px solid #000; padding: 10px; width: 12%; background: #f8f9fa; font-weight: 600;">Date :</td>
-          <td style="border: 1px solid #000; padding: 10px; width: 12%; font-weight: bold; color: #2c3e50;">${new Date(reportData.reportDate).toLocaleDateString('en-IN')}</td>
+          <td style="border: 1px solid #000; padding: 10px; width: 12%; font-weight: bold; color: #2c3e50;">${escapeHtml(new Date(reportData.reportDate).toLocaleDateString('en-IN'))}</td>
         </tr>
         <tr>
           <td style="border: 1px solid #000; padding: 10px; background: #f8f9fa; font-weight: 600;">Referred By :</td>
-          <td style="border: 1px solid #000; padding: 10px; font-weight: bold; color: #2c3e50;">${reportData.doctorName || 'N/A'}</td>
+          <td style="border: 1px solid #000; padding: 10px; font-weight: bold; color: #2c3e50;">${escapeHtml(reportData.doctorName || 'N/A')}</td>
           <td style="border: 1px solid #000; padding: 10px; background: #f8f9fa; font-weight: 600;">Age :</td>
-          <td style="border: 1px solid #000; padding: 10px; font-weight: bold; color: #2c3e50;">${reportData.age || 'N/A'}</td>
+          <td style="border: 1px solid #000; padding: 10px; font-weight: bold; color: #2c3e50;">${escapeHtml(reportData.age || 'N/A')}</td>
           <td style="border: 1px solid #000; padding: 10px; background: #f8f9fa; font-weight: 600;">Gender :</td>
-          <td style="border: 1px solid #000; padding: 10px; font-weight: bold; color: #2c3e50;">${reportData.gender || 'N/A'}</td>
+          <td style="border: 1px solid #000; padding: 10px; font-weight: bold; color: #2c3e50;">${escapeHtml(reportData.gender || 'N/A')}</td>
         </tr>
         <tr>
           <td style="border: 1px solid #000; padding: 10px; background: #f8f9fa; font-weight: 600;">Lab Sr.No. :</td>
-          <td style="border: 1px solid #000; padding: 10px; font-weight: bold; color: #2c3e50;">${reportData.labYearlyNo || 'N/A'}</td>
+          <td style="border: 1px solid #000; padding: 10px; font-weight: bold; color: #2c3e50;">${escapeHtml(reportData.labYearlyNo || 'N/A')}</td>
           <td style="border: 1px solid #000; padding: 10px; background: #f8f9fa; font-weight: 600;">IPD/OPD :</td>
           <td style="border: 1px solid #000; padding: 10px; font-weight: bold; color: #2c3e50;">OPD</td>
           <td style="border: 1px solid #000; padding: 10px; background: #f8f9fa;"></td>
@@ -354,7 +355,7 @@ export class ImageGeneratorService {
       <div style="text-align: center; margin-top: 30px; padding-top: 15px; border-top: 1px solid #dee2e6;">
         <p style="margin: 3px 0; font-size: 9px; color: #6c757d;">Page 1 of 1</p>
         <p style="margin: 3px 0; font-size: 9px; color: #6c757d;">Generated by Hospital Management System</p>
-        <p style="margin: 3px 0; font-size: 8px; color: #6c757d;">${labName}${labAddress ? `, ${labAddress}` : ''}</p>
+        <p style="margin: 3px 0; font-size: 8px; color: #6c757d;">${escapeHtml(labName)}${labAddress ? `, ${escapeHtml(labAddress)}` : ''}</p>
       </div>
     `;
 
@@ -381,7 +382,7 @@ export class ImageGeneratorService {
       // Professional category header with medical styling
       html += `
         <div style="background: linear-gradient(135deg, #2980b9 0%, #3498db 100%); color: white; padding: 10px 15px; margin: 20px 0 0 0; font-weight: bold; font-size: 14px; border-radius: 5px 5px 0 0; text-transform: uppercase; letter-spacing: 0.5px;">
-          ${category}
+          ${escapeHtml(category)}
         </div>
       `;
 
@@ -395,7 +396,7 @@ export class ImageGeneratorService {
           // Professional test name header
           html += `
             <div style="background: #ecf0f1; padding: 8px 15px; margin: 0; font-weight: bold; font-size: 13px; color: #2c3e50; border-left: 4px solid #3498db;">
-              ${test.testName}
+              ${escapeHtml(test.testName)}
             </div>
           `;
 
@@ -420,11 +421,11 @@ export class ImageGeneratorService {
             const borderColor = isAbnormal ? '#e74c3c' : '#bdc3c7';
 
             html += `
-              <tr style="background: ${bgColor}; transition: all 0.3s ease;">
-                <td style="border: 1px solid ${borderColor}; padding: 10px; color: #2c3e50; font-weight: 500;">${param.name || ''}</td>
-                <td style="border: 1px solid ${borderColor}; padding: 10px; text-align: center; ${resultStyle}">${param.result || ''}</td>
-                <td style="border: 1px solid ${borderColor}; padding: 10px; text-align: center; color: #7f8c8d; font-weight: 500;">${param.unit || ''}</td>
-                <td style="border: 1px solid ${borderColor}; padding: 10px; text-align: center; color: #7f8c8d; font-size: 10px;">${param.normalRange || param.displayInReport || ''}</td>
+              <tr style="background: ${escapeHtml(bgColor)}; transition: all 0.3s ease;">
+                <td style="border: 1px solid ${escapeHtml(borderColor)}; padding: 10px; color: #2c3e50; font-weight: 500;">${escapeHtml(param.name || '')}</td>
+                <td style="border: 1px solid ${escapeHtml(borderColor)}; padding: 10px; text-align: center; ${escapeHtml(resultStyle)}">${escapeHtml(param.result || '')}</td>
+                <td style="border: 1px solid ${escapeHtml(borderColor)}; padding: 10px; text-align: center; color: #7f8c8d; font-weight: 500;">${escapeHtml(param.unit || '')}</td>
+                <td style="border: 1px solid ${escapeHtml(borderColor)}; padding: 10px; text-align: center; color: #7f8c8d; font-size: 10px;">${escapeHtml(param.normalRange || param.displayInReport || '')}</td>
               </tr>
             `;
           });

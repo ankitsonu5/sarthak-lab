@@ -2,7 +2,7 @@
   <!-- Header -->
   <div class="reports-header">
     <div class="header-left">
-      <h2 class="reports-title">All OPD Pathology Reports</h2>
+      <h2 class="reports-title">All Reports</h2>
       <div class="reports-count">Total: {{ totalReports }} | Today: {{ todayReports }}</div>
     </div>
     <button class="refresh-btn" (click)="refreshReports()" [disabled]="isLoading">Refresh</button>
@@ -166,7 +166,7 @@
               <button class="action-btn verify-btn" *ngIf="canVerify && !isVerified(rpt)" [disabled]="verifyingId === rpt._id" (click)="verifyReport(rpt)" data-testid="verify-btn">Verify</button>
               <button class="action-btn edit-btn" (click)="editReport(rpt)">Edit</button>
               <button class="action-btn print-btn" (click)="printReport(rpt)">Print</button>
-              <button class="action-btn whatsapp-btn" (click)="shareOnWhatsApp(rpt)"><i class="fa-brands fa-whatsapp"></i> Share</button>
+              <button class="action-btn whatsapp-btn" (click)="shareOnWhatsApp(rpt)" title="Share on WhatsApp" aria-label="Share on WhatsApp"><i class="fa-brands fa-whatsapp"></i> Share</button>
               <!-- <button class="action-btn delete-btn" (click)="deleteReport(rpt)">Delete</button> -->
             </div>
           </td>

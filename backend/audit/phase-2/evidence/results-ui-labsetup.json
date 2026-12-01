@@ -1,0 +1,70 @@
+{
+ "suite": "ui-labsetup",
+ "results": [
+  {
+   "id": "LS-01 compact header with breadcrumbs, 7-step stepper, no gradient banner",
+   "status": "PASS",
+   "actual": "steps=7 crumbs=\"Dashboard / Lab Settings / Lab Setup\" oldBanner=0"
+  },
+  {
+   "id": "LS-02 A4 preview updates instantly while typing",
+   "status": "PASS",
+   "actual": "preview=\"PREVIEW CHECK LAB\""
+  },
+  {
+   "id": "LS-03 validation: invalid email shows message and blocks Next",
+   "status": "PASS",
+   "actual": "stayedOnBasic=true message=true"
+  },
+  {
+   "id": "LS-04 Next walks all 7 steps; completed steps marked, active highlighted",
+   "status": "PASS",
+   "actual": "visited=branding,numbering,notes,layout,roles,preview doneSteps=6"
+  },
+  {
+   "id": "LS-05 Back goes to the previous step",
+   "status": "PASS",
+   "actual": "after Back: roles"
+  },
+  {
+   "id": "LS-06 upload via browse: thumbnail + logo in A4 preview",
+   "status": "PASS",
+   "actual": "thumb=1 previewLogo=1"
+  },
+  {
+   "id": "LS-07 drag-and-drop upload: signature thumbnail + signature placed in preview",
+   "status": "PASS",
+   "actual": "thumb=1 previewSign=1"
+  },
+  {
+   "id": "LS-08 non-raster file rejected with a message",
+   "status": "PASS",
+   "actual": "message=1 stored=0"
+  },
+  {
+   "id": "LS-09 Remove clears the image and the preview",
+   "status": "PASS",
+   "actual": "signature removed"
+  },
+  {
+   "id": "LS-10 Save shows confirmation; logo persists after reload (existing API)",
+   "status": "PASS",
+   "actual": "status=\"Changes saved at 05:56 PM\" logoAfterReload=1"
+  },
+  {
+   "id": "LS-11 responsive 1024px: no horizontal overflow",
+   "status": "PASS",
+   "actual": "overflow=0px"
+  },
+  {
+   "id": "LS-11 responsive 390px: no horizontal overflow",
+   "status": "PASS",
+   "actual": "overflow=0px"
+  },
+  {
+   "id": "LS-12 no page errors",
+   "status": "PASS",
+   "actual": "pageErrors=0 "
+  }
+ ]
+}

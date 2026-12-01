@@ -13,6 +13,7 @@ import { AlertService } from '../../shared/services/alert.service';
 
 import { LabSettingsService, LabSettings } from '../../setup/lab-setup/lab-settings.service';
 import { DefaultLabConfigService } from '../../core/services/default-lab-config.service';
+import { escapeHtml } from '../../shared/utils/escape-html';
 
 @Component({
 
@@ -1829,16 +1830,16 @@ export class EditRecord implements OnInit, OnDestroy {
     const categoriesHTML = Object.entries(grouped).map(([cat, items], idx) => {
       const rows = items.map(it => `
         <tr>
-           <td style="font-size:13px;">${it.name}</td>
-          <td style="text-align:center; font-weight:bold; font-size:13px;">₹${it.amount}</td>
+           <td style="font-size:13px;">${escapeHtml(it.name)}</td>
+          <td style="text-align:center; font-weight:bold; font-size:13px;">₹${escapeHtml(it.amount)}</td>
         </tr>`).join('');
       const catTotal = items.reduce((sum, it) => sum + (Number(it.amount) || 0), 0);
       return `
-        <tr><th colspan="2" style="text-align:left; background:#e9ecef; font-size:13px;">${idx + 1}) ${cat}</th></tr>
+        <tr><th colspan="2" style="text-align:left; background:#e9ecef; font-size:13px;">${escapeHtml(idx + 1)}) ${escapeHtml(cat)}</th></tr>
         ${rows}
         <tr>
-          <td style="text-align:right; font-weight:bold; font-size:14px;">${cat} SUBTOTAL</td>
-          <td style="text-align:center; font-weight:750; font-size:15px;">₹${catTotal}</td>
+          <td style="text-align:right; font-weight:bold; font-size:14px;">${escapeHtml(cat)} SUBTOTAL</td>
+          <td style="text-align:center; font-weight:750; font-size:15px;">₹${escapeHtml(catTotal)}</td>
         </tr>`;
     }).join('');
 
@@ -1970,19 +1971,19 @@ export class EditRecord implements OnInit, OnDestroy {
       </head>
       <body>
 
-        <div class="invoice-container tpl-${template}">
+        <div class="invoice-container tpl-${escapeHtml(template)}">
           ${showHeader ? `
           <div class="hospital-header">
             <div class="logo-section">
-              ${this.logoBase64 || this.defaultLabConfig.getLabLogo(this.labSettings?.logoDataUrl) ? `<img src="${this.logoBase64 || this.defaultLabConfig.getLabLogo(this.labSettings?.logoDataUrl)}" alt="Lab Logo" class="gov-logo" style="background: white; padding: 5px; border-radius: 5px;">` : '<div class="gov-logo" style="background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 12px;">LOGO</div>'}
+              ${this.logoBase64 || this.defaultLabConfig.getLabLogo(this.labSettings?.logoDataUrl) ? `<img src="${escapeHtml(this.logoBase64 || this.defaultLabConfig.getLabLogo(this.labSettings?.logoDataUrl))}" alt="Lab Logo" class="gov-logo" style="background: white; padding: 5px; border-radius: 5px;">` : '<div class="gov-logo" style="background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 12px;">LOGO</div>'}
             </div>
             <div class="hospital-info">
-              <h1 class="hospital-name">${this.defaultLabConfig.getLabName(this.invoiceData.labInfo?.name)}</h1>
-              <p class="hospital-address">${this.defaultLabConfig.getLabAddress(this.invoiceData.labInfo?.address)}</p>
-              ${headerNote ? `<div class="header-note" style="font-size:12px; margin-top:4px;">${headerNote}</div>` : ''}
+              <h1 class="hospital-name">${escapeHtml(this.defaultLabConfig.getLabName(this.invoiceData.labInfo?.name))}</h1>
+              <p class="hospital-address">${escapeHtml(this.defaultLabConfig.getLabAddress(this.invoiceData.labInfo?.address))}</p>
+              ${headerNote ? `<div class="header-note" style="font-size:12px; margin-top:4px;">${escapeHtml(headerNote)}</div>` : ''}
             </div>
             <div class="logo-section" style="text-align:right">
-              ${this.labSettings?.sideLogoDataUrl ? `<img src="${this.labSettings?.sideLogoDataUrl}" alt="Side Logo" class="gov-logo" style="height:80px; width:auto; object-fit:contain;">` : ''}
+              ${this.labSettings?.sideLogoDataUrl ? `<img src="${escapeHtml(this.labSettings?.sideLogoDataUrl)}" alt="Side Logo" class="gov-logo" style="height:80px; width:auto; object-fit:contain;">` : ''}
             </div>
           </div>
           ` : ''}
@@ -1990,7 +1991,7 @@ export class EditRecord implements OnInit, OnDestroy {
               <h2 class="receipt-title">Hospital Cash Receipt</h2>
           <div class="chevron chevron-top"></div>
 
-              <div class="date-container"><span class="reciept-date label">Date:</span> <span class="date-value">${this.invoiceData.bookingDate ? new Date(this.invoiceData.bookingDate).toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN')}</span></div>
+              <div class="date-container"><span class="reciept-date label">Date:</span> <span class="date-value">${escapeHtml(this.invoiceData.bookingDate ? new Date(this.invoiceData.bookingDate).toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN'))}</span></div>
             </div>
 
           <table class="bill-table">
@@ -2001,22 +2002,22 @@ export class EditRecord implements OnInit, OnDestroy {
                 <th colspan="2" class="patient-cell">
                   <div class="receipt-details">
                     <div class="receipt-row">
-                      <div><span class="label">Receipt No.:</span> <span class="value">${this.invoiceData.receiptNumber || ''}</span></div>
-                      <div><span class="label">Age/Gender : </span> <span class="value age-center">${ageDisplay}/${genderDisplay}</span></div>
+                      <div><span class="label">Receipt No.:</span> <span class="value">${escapeHtml(this.invoiceData.receiptNumber || '')}</span></div>
+                      <div><span class="label">Age/Gender : </span> <span class="value age-center">${escapeHtml(ageDisplay)}/${escapeHtml(genderDisplay)}</span></div>
                     </div>
                     <div class="receipt-row">
-                      <div><span class="label">Reg. No./Doc Ref. No.:</span> <span class="value">${this.invoiceData.patient?.registrationNumber || ''}${((this.invoiceData?.doctorRefNo || '').toString().match(/^[a-f0-9]{24}$/i)) ? '' : (this.invoiceData?.doctorRefNo ? (' / ' + this.invoiceData.doctorRefNo) : '')}</span></div>
-                      <div><span class="label">OPD/IPD:</span> <span class="value" style="${((this.invoiceData.mode || '').toString().toUpperCase()==='IPD') ? 'font-weight:900;font-size:14px,' : ''} : ''}">${this.invoiceData.mode || ''}</span></div>
+                      <div><span class="label">Reg. No./Doc Ref. No.:</span> <span class="value">${escapeHtml(this.invoiceData.patient?.registrationNumber || '')}${escapeHtml(((this.invoiceData?.doctorRefNo || '').toString().match(/^[a-f0-9]{24}$/i)) ? '' : (this.invoiceData?.doctorRefNo ? (' / ' + this.invoiceData.doctorRefNo) : ''))}</span></div>
+                      <div><span class="label">OPD/IPD:</span> <span class="value" style="${escapeHtml(((this.invoiceData.mode || '').toString().toUpperCase()==='IPD') ? 'font-weight:900;font-size:14px,' : '')} : ''}">${escapeHtml(this.invoiceData.mode || '')}</span></div>
                     </div>
                     <div class="receipt-row">
-                      <div><span class="label">Name:</span> <span class="value">${this.invoiceData.patient?.name || ''}</span></div>
-                      <div><span class="label">Department:</span> <span class="value">${this.invoiceData.department?.name || this.invoiceData.doctor?.specialization || ''}</span></div>
+                      <div><span class="label">Name:</span> <span class="value">${escapeHtml(this.invoiceData.patient?.name || '')}</span></div>
+                      <div><span class="label">Department:</span> <span class="value">${escapeHtml(this.invoiceData.department?.name || this.invoiceData.doctor?.specialization || '')}</span></div>
                     </div>
                     <div class="receipt-row">
 
 
-                      <div><span class="label">Address:</span> <span class="value">${this.invoiceData.patient?.address || ''}</span></div>
-                      <div><span class="label">Doctor:</span> <span class="value">${this.invoiceData.doctor?.name || ''}${this.invoiceData.doctor?.roomNumber ? ' ( ' + this.invoiceData.doctor.roomNumber + ')' : ''}</span></div>
+                      <div><span class="label">Address:</span> <span class="value">${escapeHtml(this.invoiceData.patient?.address || '')}</span></div>
+                      <div><span class="label">Doctor:</span> <span class="value">${escapeHtml(this.invoiceData.doctor?.name || '')}${escapeHtml(this.invoiceData.doctor?.roomNumber ? ' ( ' + this.invoiceData.doctor.roomNumber + ')' : '')}</span></div>
                     </div>
                   </div>
                 </th>
@@ -2031,7 +2032,7 @@ export class EditRecord implements OnInit, OnDestroy {
               ${categoriesHTML}
               <tr class="total-summary-row">
                 <td style="font-weight:bold;font-size: 17px;">Total Amount</td>
-                <td style="text-align:center;font-size: 17px; font-weight:bold; color: #d63384;">₹${grandTotal}</td>
+                <td style="text-align:center;font-size: 17px; font-weight:bold; color: #d63384;">₹${escapeHtml(grandTotal)}</td>
               </tr>
             </tbody>
             <tfoot>
@@ -2041,9 +2042,9 @@ export class EditRecord implements OnInit, OnDestroy {
 
           ${showFooter ? `
           <div class="footer-section">
-            <div class="footer-note">${footerNote || 'Not Valid for MedicoLegal Purpose.'}</div>
-            ${signImg ? `<img class="sign" src="${signImg}" alt="Authorized Sign">` : ''}
-            ${disclaimer ? `<div class="footer-note">${disclaimer}</div>` : ''}
+            <div class="footer-note">${escapeHtml(footerNote || 'Not Valid for MedicoLegal Purpose.')}</div>
+            ${signImg ? `<img class="sign" src="${escapeHtml(signImg)}" alt="Authorized Sign">` : ''}
+            ${disclaimer ? `<div class="footer-note">${escapeHtml(disclaimer)}</div>` : ''}
           </div>
           ` : ''}
 

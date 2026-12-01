@@ -1,6 +1,6 @@
 {
   "suite": "stageD-payments",
-  "ranAt": "2026-12-01T11:36:36.289Z",
+  "ranAt": "2026-12-01T12:14:28.983Z",
   "results": [
     {
       "id": "D-01",
@@ -43,7 +43,7 @@
       "suite": "stageD-payments",
       "title": "valid gateway signature activates the plan for one calendar month; ledger paid; audit",
       "area": "stage-d-payments",
-      "actual": "verify=200 applied=true plan=synthbasicP2D994555 status=active ends=2027-01-01T11:36:35.220Z ledger=paid",
+      "actual": "verify=200 applied=true plan=synthbasicP2D267630 status=active ends=2027-01-01T12:14:28.072Z ledger=paid",
       "status": "PASS",
       "evidence": ""
     },
@@ -61,7 +61,7 @@
       "suite": "stageD-payments",
       "title": "renewing the same active plan extends from the current end date (no days lost)",
       "area": "stage-d-payments",
-      "actual": "end 2027-01-01T11:36:35.220Z -> 2027-02-01T11:36:35.220Z (expected 2027-02-01T11:36:35.220Z)",
+      "actual": "end 2027-01-01T12:14:28.072Z -> 2027-02-01T12:14:28.072Z (expected 2027-02-01T12:14:28.072Z)",
       "status": "PASS",
       "evidence": ""
     },
@@ -124,7 +124,7 @@
       "suite": "stageD-payments",
       "title": "a plan created by the SuperAdmin with a new name can be purchased (Lab plan enum no longer blocks activation)",
       "area": "stage-d-payments",
-      "actual": "lab.subscriptionPlan=synthbasicP2D994555",
+      "actual": "lab.subscriptionPlan=synthbasicP2D267630",
       "status": "PASS",
       "evidence": ""
     }

@@ -1,6 +1,6 @@
 {
   "suite": "stageC-clinical",
-  "ranAt": "2026-12-01T11:33:08.274Z",
+  "ranAt": "2026-12-01T12:14:23.455Z",
   "results": [
     {
       "id": "C-U-01",
@@ -151,7 +151,7 @@
       "suite": "stageC-clinical",
       "title": "invoiceRef is the invoice _id found by receipt, never the client value (BUG-043)",
       "area": "stage-c-clinical",
-      "actual": "receipt=4 invoiceRef=6b0eb07378325916ac5ebe9d invoice._id=6b0eb07378325916ac5ebe9d registration._id=6b0eb07378325916ac5ebeb8",
+      "actual": "receipt=2 invoiceRef=6b0eba1ede83b86600b1a680 invoice._id=6b0eba1ede83b86600b1a680 registration._id=6b0eba1ede83b86600b1a69b",
       "status": "PASS",
       "evidence": ""
     },

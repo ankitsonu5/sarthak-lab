@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { escapeHtml } from '../../shared/utils/escape-html';
 
 export interface WhatsAppShareOptions {
   phoneNumber: string;
@@ -476,7 +477,7 @@ export class WhatsAppService {
           📱 Direct WhatsApp Share!
         </div>
         <div style="margin-bottom: 8px;">
-          <strong>📄 ${fileName}</strong>
+          <strong>📄 ${escapeHtml(fileName)}</strong>
         </div>
         <div style="font-size: 13px; opacity: 0.95;">
           File downloaded & WhatsApp opening to patient's number
@@ -534,10 +535,10 @@ export class WhatsAppService {
           🚀 Enhanced File Sharing!
         </div>
         <div style="margin-bottom: 8px;">
-          <strong>${fileName}</strong>
+          <strong>${escapeHtml(fileName)}</strong>
         </div>
         <div style="font-size: 13px; opacity: 0.95;">
-          ${message}
+          ${escapeHtml(message)}
         </div>
         <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.2); font-size: 12px; opacity: 0.8;">
           💡 This will make file sharing much easier!
@@ -638,7 +639,7 @@ export class WhatsAppService {
           📎 File Ready for WhatsApp!
         </div>
         <div style="margin-bottom: 8px;">
-          <strong>${fileName}</strong> has been downloaded
+          <strong>${escapeHtml(fileName)}</strong> has been downloaded
         </div>
         <div style="font-size: 12px; opacity: 0.9;">
           💡 Use the attachment (📎) button in WhatsApp to send this file
@@ -823,7 +824,7 @@ ${this.formatTestResults(reportData.testResults)}
       </div>
       <div style="background: rgba(255,255,255,0.1); padding: 16px; border-radius: 12px; margin-bottom: 16px;">
         <div style="font-size: 14px; line-height: 1.6;">
-          📎 <strong>${fileName}</strong> downloaded to your device<br>
+          📎 <strong>${escapeHtml(fileName)}</strong> downloaded to your device<br>
           🚀 WhatsApp will open to patient's number<br>
           📋 Click the paperclip icon to attach the file
         </div>

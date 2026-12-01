@@ -238,7 +238,7 @@
   "path": "/api/auth/users/:id",
   "router": "auth",
   "routePath": "/users/:id",
-  "concrete": "/api/auth/users/6b0eadd79fe1a87eebc602ae",
+  "concrete": "/api/auth/users/6b0eb9f96c4a75de77fc8165",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -254,7 +254,7 @@
   "path": "/api/auth/users/:id/routes",
   "router": "auth",
   "routePath": "/users/:id/routes",
-  "concrete": "/api/auth/users/6b0eadd79fe1a87eebc602b0/routes",
+  "concrete": "/api/auth/users/6b0eb9f96c4a75de77fc8167/routes",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -270,7 +270,7 @@
   "path": "/api/auth/users/:id/active",
   "router": "auth",
   "routePath": "/users/:id/active",
-  "concrete": "/api/auth/users/6b0eadd79fe1a87eebc602b2/active",
+  "concrete": "/api/auth/users/6b0eb9f96c4a75de77fc8169/active",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -286,7 +286,7 @@
   "path": "/api/auth/users/:id/toggle-active",
   "router": "auth",
   "routePath": "/users/:id/toggle-active",
-  "concrete": "/api/auth/users/6b0eadd79fe1a87eebc602b4/toggle-active",
+  "concrete": "/api/auth/users/6b0eb9f96c4a75de77fc816b/toggle-active",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -302,7 +302,7 @@
   "path": "/api/auth/users/:id",
   "router": "auth",
   "routePath": "/users/:id",
-  "concrete": "/api/auth/users/6b0eadd79fe1a87eebc602b6",
+  "concrete": "/api/auth/users/6b0eb9f96c4a75de77fc816d",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -318,7 +318,7 @@
   "path": "/api/auth/users/:id/profile-picture",
   "router": "auth",
   "routePath": "/users/:id/profile-picture",
-  "concrete": "/api/auth/users/6b0eadd79fe1a87eebc602b8/profile-picture",
+  "concrete": "/api/auth/users/6b0eb9f96c4a75de77fc816f/profile-picture",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -390,7 +390,7 @@
   "path": "/api/doctors/public/:id",
   "router": "doctors",
   "routePath": "/public/:id",
-  "concrete": "/api/doctors/public/6b0eadd79fe1a87eebc602ba",
+  "concrete": "/api/doctors/public/6b0eb9f96c4a75de77fc8171",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -407,7 +407,7 @@
   "path": "/api/doctors/department/:departmentId",
   "router": "doctors",
   "routePath": "/department/:departmentId",
-  "concrete": "/api/doctors/department/6b0eadd79fe1a87eebc602bc",
+  "concrete": "/api/doctors/department/6b0eb9f96c4a75de77fc8173",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -424,7 +424,7 @@
   "path": "/api/doctors/:id/available-slots",
   "router": "doctors",
   "routePath": "/:id/available-slots",
-  "concrete": "/api/doctors/6b0eadd79fe1a87eebc602be/available-slots",
+  "concrete": "/api/doctors/6b0eb9f96c4a75de77fc8175/available-slots",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -492,7 +492,7 @@
   "path": "/api/doctors/:id",
   "router": "doctors",
   "routePath": "/:id",
-  "concrete": "/api/doctors/6b0eadd79fe1a87eebc602c0",
+  "concrete": "/api/doctors/6b0eb9f96c4a75de77fc8177",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -526,7 +526,7 @@
   "path": "/api/doctors/:id",
   "router": "doctors",
   "routePath": "/:id",
-  "concrete": "/api/doctors/6b0eadd79fe1a87eebc602c2",
+  "concrete": "/api/doctors/6b0eb9f96c4a75de77fc8179",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -543,7 +543,7 @@
   "path": "/api/doctors/:id",
   "router": "doctors",
   "routePath": "/:id",
-  "concrete": "/api/doctors/6b0eadd79fe1a87eebc602c4",
+  "concrete": "/api/doctors/6b0eb9f96c4a75de77fc817b",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -560,7 +560,7 @@
   "path": "/api/doctors/:id/toggle-status",
   "router": "doctors",
   "routePath": "/:id/toggle-status",
-  "concrete": "/api/doctors/6b0eadd79fe1a87eebc602c6/toggle-status",
+  "concrete": "/api/doctors/6b0eb9f96c4a75de77fc817d/toggle-status",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -594,7 +594,7 @@
   "path": "/api/doctor-room-directory/:id",
   "router": "doctor-room-directory",
   "routePath": "/:id",
-  "concrete": "/api/doctor-room-directory/6b0eadd79fe1a87eebc602c8",
+  "concrete": "/api/doctor-room-directory/6b0eb9f96c4a75de77fc817f",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -628,7 +628,7 @@
   "path": "/api/doctor-room-directory/:id",
   "router": "doctor-room-directory",
   "routePath": "/:id",
-  "concrete": "/api/doctor-room-directory/6b0eadd79fe1a87eebc602ca",
+  "concrete": "/api/doctor-room-directory/6b0eb9f96c4a75de77fc8181",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -645,7 +645,7 @@
   "path": "/api/doctor-room-directory/:id",
   "router": "doctor-room-directory",
   "routePath": "/:id",
-  "concrete": "/api/doctor-room-directory/6b0eadd79fe1a87eebc602cc",
+  "concrete": "/api/doctor-room-directory/6b0eb9f96c4a75de77fc8183",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -769,7 +769,7 @@
   "path": "/api/departments/:id",
   "router": "departments",
   "routePath": "/:id",
-  "concrete": "/api/departments/6b0eadd79fe1a87eebc602ce",
+  "concrete": "/api/departments/6b0eb9f96c4a75de77fc8185",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -803,7 +803,7 @@
   "path": "/api/departments/:id",
   "router": "departments",
   "routePath": "/:id",
-  "concrete": "/api/departments/6b0eadd79fe1a87eebc602d0",
+  "concrete": "/api/departments/6b0eb9f96c4a75de77fc8187",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -820,7 +820,7 @@
   "path": "/api/departments/:id",
   "router": "departments",
   "routePath": "/:id",
-  "concrete": "/api/departments/6b0eadd79fe1a87eebc602d2",
+  "concrete": "/api/departments/6b0eb9f96c4a75de77fc8189",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -837,7 +837,7 @@
   "path": "/api/departments/:id/restore",
   "router": "departments",
   "routePath": "/:id/restore",
-  "concrete": "/api/departments/6b0eadd79fe1a87eebc602d4/restore",
+  "concrete": "/api/departments/6b0eb9f96c4a75de77fc818b/restore",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -955,7 +955,7 @@
   "path": "/api/patients/:id",
   "router": "patients",
   "routePath": "/:id",
-  "concrete": "/api/patients/6b0eadd79fe1a87eebc602d6",
+  "concrete": "/api/patients/6b0eb9f96c4a75de77fc818d",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -971,7 +971,7 @@
   "path": "/api/patients/:id",
   "router": "patients",
   "routePath": "/:id",
-  "concrete": "/api/patients/6b0eadd79fe1a87eebc602d8",
+  "concrete": "/api/patients/6b0eb9f96c4a75de77fc818f",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1022,7 +1022,7 @@
   "path": "/api/patients/:id",
   "router": "patients",
   "routePath": "/:id",
-  "concrete": "/api/patients/6b0eadd79fe1a87eebc602da",
+  "concrete": "/api/patients/6b0eb9f96c4a75de77fc8191",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1156,7 +1156,7 @@
   "path": "/api/appointments/:id",
   "router": "appointments",
   "routePath": "/:id",
-  "concrete": "/api/appointments/6b0eadd79fe1a87eebc602dc",
+  "concrete": "/api/appointments/6b0eb9f96c4a75de77fc8193",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1189,7 +1189,7 @@
   "path": "/api/appointments/:id",
   "router": "appointments",
   "routePath": "/:id",
-  "concrete": "/api/appointments/6b0eadd79fe1a87eebc602de",
+  "concrete": "/api/appointments/6b0eb9f96c4a75de77fc8195",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1205,7 +1205,7 @@
   "path": "/api/appointments/:id/cancel",
   "router": "appointments",
   "routePath": "/:id/cancel",
-  "concrete": "/api/appointments/6b0eadd79fe1a87eebc602e0/cancel",
+  "concrete": "/api/appointments/6b0eb9f96c4a75de77fc8197/cancel",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1221,7 +1221,7 @@
   "path": "/api/appointments/:id/complete",
   "router": "appointments",
   "routePath": "/:id/complete",
-  "concrete": "/api/appointments/6b0eadd79fe1a87eebc602e2/complete",
+  "concrete": "/api/appointments/6b0eb9f96c4a75de77fc8199/complete",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1271,7 +1271,7 @@
   "path": "/api/prescriptions/:id",
   "router": "prescriptions",
   "routePath": "/:id",
-  "concrete": "/api/prescriptions/6b0eadd79fe1a87eebc602e4",
+  "concrete": "/api/prescriptions/6b0eb9f96c4a75de77fc819b",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1304,7 +1304,7 @@
   "path": "/api/prescriptions/:id",
   "router": "prescriptions",
   "routePath": "/:id",
-  "concrete": "/api/prescriptions/6b0eadd79fe1a87eebc602e6",
+  "concrete": "/api/prescriptions/6b0eb9f96c4a75de77fc819d",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1320,7 +1320,7 @@
   "path": "/api/prescriptions/:id/cancel",
   "router": "prescriptions",
   "routePath": "/:id/cancel",
-  "concrete": "/api/prescriptions/6b0eadd79fe1a87eebc602e8/cancel",
+  "concrete": "/api/prescriptions/6b0eb9f96c4a75de77fc819f/cancel",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1336,7 +1336,7 @@
   "path": "/api/prescriptions/patient/:patientId",
   "router": "prescriptions",
   "routePath": "/patient/:patientId",
-  "concrete": "/api/prescriptions/patient/6b0eadd79fe1a87eebc602ea",
+  "concrete": "/api/prescriptions/patient/6b0eb9f96c4a75de77fc81a1",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1353,7 +1353,7 @@
   "path": "/api/prescriptions/patient/:patientId/active",
   "router": "prescriptions",
   "routePath": "/patient/:patientId/active",
-  "concrete": "/api/prescriptions/patient/6b0eadd79fe1a87eebc602ec/active",
+  "concrete": "/api/prescriptions/patient/6b0eb9f96c4a75de77fc81a3/active",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1370,7 +1370,7 @@
   "path": "/api/prescriptions/:id",
   "router": "prescriptions",
   "routePath": "/:id",
-  "concrete": "/api/prescriptions/6b0eadd79fe1a87eebc602ee",
+  "concrete": "/api/prescriptions/6b0eb9f96c4a75de77fc81a5",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1559,7 +1559,7 @@
   "path": "/api/reports/:id",
   "router": "reports",
   "routePath": "/:id",
-  "concrete": "/api/reports/6b0eadd79fe1a87eebc602f0",
+  "concrete": "/api/reports/6b0eb9f96c4a75de77fc81a7",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1592,7 +1592,7 @@
   "path": "/api/reports/:id",
   "router": "reports",
   "routePath": "/:id",
-  "concrete": "/api/reports/6b0eadd79fe1a87eebc602f2",
+  "concrete": "/api/reports/6b0eb9f96c4a75de77fc81a9",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1608,7 +1608,7 @@
   "path": "/api/reports/:id/review",
   "router": "reports",
   "routePath": "/:id/review",
-  "concrete": "/api/reports/6b0eadd79fe1a87eebc602f4/review",
+  "concrete": "/api/reports/6b0eb9f96c4a75de77fc81ab/review",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1624,7 +1624,7 @@
   "path": "/api/reports/:id",
   "router": "reports",
   "routePath": "/:id",
-  "concrete": "/api/reports/6b0eadd79fe1a87eebc602f6",
+  "concrete": "/api/reports/6b0eb9f96c4a75de77fc81ad",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1641,7 +1641,7 @@
   "path": "/api/reports/patient/:patientId",
   "router": "reports",
   "routePath": "/patient/:patientId",
-  "concrete": "/api/reports/patient/6b0eadd79fe1a87eebc602f8",
+  "concrete": "/api/reports/patient/6b0eb9f96c4a75de77fc81af",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1675,7 +1675,7 @@
   "path": "/api/rooms/department/:departmentId",
   "router": "rooms",
   "routePath": "/department/:departmentId",
-  "concrete": "/api/rooms/department/6b0eadd79fe1a87eebc602fa",
+  "concrete": "/api/rooms/department/6b0eb9f96c4a75de77fc81b1",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1692,7 +1692,7 @@
   "path": "/api/rooms/:id",
   "router": "rooms",
   "routePath": "/:id",
-  "concrete": "/api/rooms/6b0eadd79fe1a87eebc602fc",
+  "concrete": "/api/rooms/6b0eb9f96c4a75de77fc81b3",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1726,7 +1726,7 @@
   "path": "/api/rooms/:id",
   "router": "rooms",
   "routePath": "/:id",
-  "concrete": "/api/rooms/6b0eadd79fe1a87eebc602fe",
+  "concrete": "/api/rooms/6b0eb9f96c4a75de77fc81b5",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1743,7 +1743,7 @@
   "path": "/api/rooms/:id",
   "router": "rooms",
   "routePath": "/:id",
-  "concrete": "/api/rooms/6b0eadd79fe1a87eebc60300",
+  "concrete": "/api/rooms/6b0eb9f96c4a75de77fc81b7",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1760,7 +1760,7 @@
   "path": "/api/rooms/:id/restore",
   "router": "rooms",
   "routePath": "/:id/restore",
-  "concrete": "/api/rooms/6b0eadd79fe1a87eebc60302/restore",
+  "concrete": "/api/rooms/6b0eb9f96c4a75de77fc81b9/restore",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1794,7 +1794,7 @@
   "path": "/api/pathology/:id",
   "router": "pathology",
   "routePath": "/:id",
-  "concrete": "/api/pathology/6b0eadd79fe1a87eebc60304",
+  "concrete": "/api/pathology/6b0eb9f96c4a75de77fc81bb",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1827,7 +1827,7 @@
   "path": "/api/pathology/:id",
   "router": "pathology",
   "routePath": "/:id",
-  "concrete": "/api/pathology/6b0eadd79fe1a87eebc60306",
+  "concrete": "/api/pathology/6b0eb9f96c4a75de77fc81bd",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1843,7 +1843,7 @@
   "path": "/api/pathology/:id",
   "router": "pathology",
   "routePath": "/:id",
-  "concrete": "/api/pathology/6b0eadd79fe1a87eebc60308",
+  "concrete": "/api/pathology/6b0eb9f96c4a75de77fc81bf",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1877,7 +1877,7 @@
   "path": "/api/pathology-booking/patients/:id",
   "router": "pathologyBooking",
   "routePath": "/patients/:id",
-  "concrete": "/api/pathology-booking/patients/6b0eadd79fe1a87eebc6030a",
+  "concrete": "/api/pathology-booking/patients/6b0eb9f96c4a75de77fc81c1",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1977,7 +1977,7 @@
   "path": "/api/pathology-booking/bookings/:id",
   "router": "pathologyBooking",
   "routePath": "/bookings/:id",
-  "concrete": "/api/pathology-booking/bookings/6b0eadd79fe1a87eebc6030c",
+  "concrete": "/api/pathology-booking/bookings/6b0eb9f96c4a75de77fc81c3",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -1994,7 +1994,7 @@
   "path": "/api/pathology-booking/bookings/:id/print",
   "router": "pathologyBooking",
   "routePath": "/bookings/:id/print",
-  "concrete": "/api/pathology-booking/bookings/6b0eadd79fe1a87eebc6030e/print",
+  "concrete": "/api/pathology-booking/bookings/6b0eb9f96c4a75de77fc81c5/print",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -2011,7 +2011,7 @@
   "path": "/api/pathology-booking/bookings/:id/payment",
   "router": "pathologyBooking",
   "routePath": "/bookings/:id/payment",
-  "concrete": "/api/pathology-booking/bookings/6b0eadd79fe1a87eebc60310/payment",
+  "concrete": "/api/pathology-booking/bookings/6b0eb9f96c4a75de77fc81c7/payment",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -2027,7 +2027,7 @@
   "path": "/api/pathology-booking/bookings/:id/status",
   "router": "pathologyBooking",
   "routePath": "/bookings/:id/status",
-  "concrete": "/api/pathology-booking/bookings/6b0eadd79fe1a87eebc60312/status",
+  "concrete": "/api/pathology-booking/bookings/6b0eb9f96c4a75de77fc81c9/status",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -2205,7 +2205,7 @@
   "path": "/api/pathology-invoice/:id",
   "router": "pathologyInvoice",
   "routePath": "/:id",
-  "concrete": "/api/pathology-invoice/6b0eadd79fe1a87eebc60314",
+  "concrete": "/api/pathology-invoice/6b0eb9f96c4a75de77fc81cb",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -2272,7 +2272,7 @@
   "path": "/api/pathology-invoice/:id/print",
   "router": "pathologyInvoice",
   "routePath": "/:id/print",
-  "concrete": "/api/pathology-invoice/6b0eadd79fe1a87eebc60316/print",
+  "concrete": "/api/pathology-invoice/6b0eb9f96c4a75de77fc81cd/print",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -2596,7 +2596,7 @@
   "path": "/api/pathology-master/test-definitions/:id",
   "router": "pathologyMaster",
   "routePath": "/test-definitions/:id",
-  "concrete": "/api/pathology-master/test-definitions/6b0eadd79fe1a87eebc60318",
+  "concrete": "/api/pathology-master/test-definitions/6b0eb9f96c4a75de77fc81cf",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -2630,7 +2630,7 @@
   "path": "/api/pathology-master/test-definitions/:id",
   "router": "pathologyMaster",
   "routePath": "/test-definitions/:id",
-  "concrete": "/api/pathology-master/test-definitions/6b0eadd79fe1a87eebc6031a",
+  "concrete": "/api/pathology-master/test-definitions/6b0eb9f96c4a75de77fc81d1",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -2647,7 +2647,7 @@
   "path": "/api/pathology-master/test-definitions/:id",
   "router": "pathologyMaster",
   "routePath": "/test-definitions/:id",
-  "concrete": "/api/pathology-master/test-definitions/6b0eadd79fe1a87eebc6031c",
+  "concrete": "/api/pathology-master/test-definitions/6b0eb9f96c4a75de77fc81d3",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -2698,7 +2698,7 @@
   "path": "/api/pathology-master/categories/:id",
   "router": "pathologyMaster",
   "routePath": "/categories/:id",
-  "concrete": "/api/pathology-master/categories/6b0eadd79fe1a87eebc6031e",
+  "concrete": "/api/pathology-master/categories/6b0eb9f96c4a75de77fc81d5",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -2715,7 +2715,7 @@
   "path": "/api/pathology-master/categories/:id/usage",
   "router": "pathologyMaster",
   "routePath": "/categories/:id/usage",
-  "concrete": "/api/pathology-master/categories/6b0eadd79fe1a87eebc60320/usage",
+  "concrete": "/api/pathology-master/categories/6b0eb9f96c4a75de77fc81d7/usage",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -2732,7 +2732,7 @@
   "path": "/api/pathology-master/categories/:id",
   "router": "pathologyMaster",
   "routePath": "/categories/:id",
-  "concrete": "/api/pathology-master/categories/6b0eadd79fe1a87eebc60322",
+  "concrete": "/api/pathology-master/categories/6b0eb9f96c4a75de77fc81d9",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -2845,7 +2845,7 @@
   "path": "/api/pathology-master/sample-types/:id/usage",
   "router": "pathologyMaster",
   "routePath": "/sample-types/:id/usage",
-  "concrete": "/api/pathology-master/sample-types/6b0eadd79fe1a87eebc60324/usage",
+  "concrete": "/api/pathology-master/sample-types/6b0eb9f96c4a75de77fc81db/usage",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -2862,7 +2862,7 @@
   "path": "/api/pathology-master/sample-types/:id",
   "router": "pathologyMaster",
   "routePath": "/sample-types/:id",
-  "concrete": "/api/pathology-master/sample-types/6b0eadd79fe1a87eebc60326",
+  "concrete": "/api/pathology-master/sample-types/6b0eb9f96c4a75de77fc81dd",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -2896,7 +2896,7 @@
   "path": "/api/pathology-master/units/:id/usage",
   "router": "pathologyMaster",
   "routePath": "/units/:id/usage",
-  "concrete": "/api/pathology-master/units/6b0eadd79fe1a87eebc60328/usage",
+  "concrete": "/api/pathology-master/units/6b0eb9f96c4a75de77fc81df/usage",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -2913,7 +2913,7 @@
   "path": "/api/pathology-master/units/:id",
   "router": "pathologyMaster",
   "routePath": "/units/:id",
-  "concrete": "/api/pathology-master/units/6b0eadd79fe1a87eebc6032a",
+  "concrete": "/api/pathology-master/units/6b0eb9f96c4a75de77fc81e1",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -3065,7 +3065,7 @@
   "path": "/api/pathology-reports/:id",
   "router": "pathologyReports",
   "routePath": "/:id",
-  "concrete": "/api/pathology-reports/6b0eadd79fe1a87eebc6032c",
+  "concrete": "/api/pathology-reports/6b0eb9f96c4a75de77fc81e3",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -3082,7 +3082,7 @@
   "path": "/api/pathology-reports/:id",
   "router": "pathologyReports",
   "routePath": "/:id",
-  "concrete": "/api/pathology-reports/6b0eadd79fe1a87eebc6032e",
+  "concrete": "/api/pathology-reports/6b0eb9f96c4a75de77fc81e5",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -3094,11 +3094,28 @@
   }
  },
  {
+  "method": "POST",
+  "path": "/api/pathology-reports/:id/verify",
+  "router": "pathologyReports",
+  "routePath": "/:id/verify",
+  "concrete": "/api/pathology-reports/6b0eb9f96c4a75de77fc81e7/verify",
+  "access": "PROTECTED",
+  "results": {
+   "anon": "401:AUTH_REQUIRED",
+   "superadmin": "403:PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED",
+   "technicianA": "403:ROLE_FORBIDDEN",
+   "pendingC": "403:LAB_NOT_APPROVED",
+   "rejectedD": "403:LAB_REJECTED",
+   "suspendedE": "403:LAB_SUSPENDED",
+   "expiredF": "403:SUBSCRIPTION_INACTIVE"
+  }
+ },
+ {
   "method": "DELETE",
   "path": "/api/pathology-reports/:id",
   "router": "pathologyReports",
   "routePath": "/:id",
-  "concrete": "/api/pathology-reports/6b0eadd79fe1a87eebc60330",
+  "concrete": "/api/pathology-reports/6b0eb9f96c4a75de77fc81e9",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -3126,7 +3143,7 @@
   "path": "/api/service-heads/:categoryId",
   "router": "serviceHeads",
   "routePath": "/:categoryId",
-  "concrete": "/api/service-heads/6b0eadd79fe1a87eebc60332",
+  "concrete": "/api/service-heads/6b0eb9f96c4a75de77fc81eb",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -3177,7 +3194,7 @@
   "path": "/api/service-heads/:id",
   "router": "serviceHeads",
   "routePath": "/:id",
-  "concrete": "/api/service-heads/6b0eadd79fe1a87eebc60334",
+  "concrete": "/api/service-heads/6b0eb9f96c4a75de77fc81ed",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -3194,7 +3211,7 @@
   "path": "/api/service-heads/:id",
   "router": "serviceHeads",
   "routePath": "/:id",
-  "concrete": "/api/service-heads/6b0eadd79fe1a87eebc60338",
+  "concrete": "/api/service-heads/6b0eb9f96c4a75de77fc81f1",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -3260,7 +3277,7 @@
   "path": "/api/inventory/items/:id",
   "router": "inventory",
   "routePath": "/items/:id",
-  "concrete": "/api/inventory/items/6b0eadd79fe1a87eebc6033a",
+  "concrete": "/api/inventory/items/6b0eb9f96c4a75de77fc81f3",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -3276,7 +3293,7 @@
   "path": "/api/inventory/items/:id",
   "router": "inventory",
   "routePath": "/items/:id",
-  "concrete": "/api/inventory/items/6b0eadd79fe1a87eebc6033c",
+  "concrete": "/api/inventory/items/6b0eb9f96c4a75de77fc81f5",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -3293,7 +3310,7 @@
   "path": "/api/inventory/items/:id/batches",
   "router": "inventory",
   "routePath": "/items/:id/batches",
-  "concrete": "/api/inventory/items/6b0eadd79fe1a87eebc6033e/batches",
+  "concrete": "/api/inventory/items/6b0eb9f96c4a75de77fc81f7/batches",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -3309,7 +3326,7 @@
   "path": "/api/inventory/items/:id/batches",
   "router": "inventory",
   "routePath": "/items/:id/batches",
-  "concrete": "/api/inventory/items/6b0eadd79fe1a87eebc60340/batches",
+  "concrete": "/api/inventory/items/6b0eb9f96c4a75de77fc81f9/batches",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -3427,7 +3444,7 @@
   "path": "/api/prefixes/:id",
   "router": "prefixes",
   "routePath": "/:id",
-  "concrete": "/api/prefixes/6b0eadd79fe1a87eebc60342",
+  "concrete": "/api/prefixes/6b0eb9f96c4a75de77fc81fb",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -3444,7 +3461,7 @@
   "path": "/api/prefixes/:id",
   "router": "prefixes",
   "routePath": "/:id",
-  "concrete": "/api/prefixes/6b0eadd79fe1a87eebc60344",
+  "concrete": "/api/prefixes/6b0eb9f96c4a75de77fc81fd",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -3478,7 +3495,7 @@
   "path": "/api/category-heads/:id",
   "router": "categoryHeads",
   "routePath": "/:id",
-  "concrete": "/api/category-heads/6b0eadd79fe1a87eebc60346",
+  "concrete": "/api/category-heads/6b0eb9f96c4a75de77fc81ff",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -3512,7 +3529,7 @@
   "path": "/api/category-heads/:id",
   "router": "categoryHeads",
   "routePath": "/:id",
-  "concrete": "/api/category-heads/6b0eadd79fe1a87eebc60348",
+  "concrete": "/api/category-heads/6b0eb9f96c4a75de77fc8201",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -3529,7 +3546,7 @@
   "path": "/api/category-heads/:id",
   "router": "categoryHeads",
   "routePath": "/:id",
-  "concrete": "/api/category-heads/6b0eadd79fe1a87eebc6034a",
+  "concrete": "/api/category-heads/6b0eb9f96c4a75de77fc8203",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -3563,7 +3580,7 @@
   "path": "/api/category-heads/:id/toggle-status",
   "router": "categoryHeads",
   "routePath": "/:id/toggle-status",
-  "concrete": "/api/category-heads/6b0eadd79fe1a87eebc6034c/toggle-status",
+  "concrete": "/api/category-heads/6b0eb9f96c4a75de77fc8205/toggle-status",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -3649,6 +3666,23 @@
   "router": "dashboard",
   "routePath": "/recent-activities",
   "concrete": "/api/dashboard/recent-activities",
+  "access": "PROTECTED",
+  "results": {
+   "anon": "401:AUTH_REQUIRED",
+   "superadmin": "403:PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED",
+   "labadminA": "200",
+   "pendingC": "403:LAB_NOT_APPROVED",
+   "rejectedD": "403:LAB_REJECTED",
+   "suspendedE": "403:LAB_SUSPENDED",
+   "expiredF": "403:SUBSCRIPTION_INACTIVE"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/api/dashboard/lab-summary",
+  "router": "dashboard",
+  "routePath": "/lab-summary",
+  "concrete": "/api/dashboard/lab-summary",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -3824,7 +3858,7 @@
   "path": "/api/self-registration/:labId",
   "router": "selfRegistration",
   "routePath": "/:labId",
-  "concrete": "/api/self-registration/6b0eadd79fe1a87eebc6034e",
+  "concrete": "/api/self-registration/6b0eb9f96c4a75de77fc8207",
   "access": "PUBLIC",
   "results": {
    "anon": "404"
@@ -3869,7 +3903,7 @@
   "path": "/api/self-registration/:labId/recent",
   "router": "selfRegistration",
   "routePath": "/:labId/recent",
-  "concrete": "/api/self-registration/6b0eadd79fe1a87eebc60350/recent",
+  "concrete": "/api/self-registration/6b0eb9f96c4a75de77fc8209/recent",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -3886,7 +3920,7 @@
   "path": "/api/self-registration/:publicId/status",
   "router": "selfRegistration",
   "routePath": "/:publicId/status",
-  "concrete": "/api/self-registration/6b0eadd79fe1a87eebc60352/status",
+  "concrete": "/api/self-registration/6b0eb9f96c4a75de77fc820b/status",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -4103,7 +4137,7 @@
   "path": "/api/lab-management/labs/:id/approve",
   "router": "labManagement",
   "routePath": "/labs/:id/approve",
-  "concrete": "/api/lab-management/labs/6b0eadd79fe1a87eebc60354/approve",
+  "concrete": "/api/lab-management/labs/6b0eb9f96c4a75de77fc820d/approve",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -4119,7 +4153,7 @@
   "path": "/api/lab-management/labs/:id/reject",
   "router": "labManagement",
   "routePath": "/labs/:id/reject",
-  "concrete": "/api/lab-management/labs/6b0eadd79fe1a87eebc60356/reject",
+  "concrete": "/api/lab-management/labs/6b0eb9f96c4a75de77fc820f/reject",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -4135,7 +4169,7 @@
   "path": "/api/lab-management/labs/:id/suspend",
   "router": "labManagement",
   "routePath": "/labs/:id/suspend",
-  "concrete": "/api/lab-management/labs/6b0eadd79fe1a87eebc60358/suspend",
+  "concrete": "/api/lab-management/labs/6b0eb9f96c4a75de77fc8211/suspend",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -4151,7 +4185,7 @@
   "path": "/api/lab-management/labs/:id/reactivate",
   "router": "labManagement",
   "routePath": "/labs/:id/reactivate",
-  "concrete": "/api/lab-management/labs/6b0eadd79fe1a87eebc6035a/reactivate",
+  "concrete": "/api/lab-management/labs/6b0eb9f96c4a75de77fc8213/reactivate",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -4167,7 +4201,7 @@
   "path": "/api/lab-management/labs/:id/modules",
   "router": "labManagement",
   "routePath": "/labs/:id/modules",
-  "concrete": "/api/lab-management/labs/6b0eadd79fe1a87eebc6035c/modules",
+  "concrete": "/api/lab-management/labs/6b0eb9f96c4a75de77fc8215/modules",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -4183,7 +4217,7 @@
   "path": "/api/lab-management/labs/:id",
   "router": "labManagement",
   "routePath": "/labs/:id",
-  "concrete": "/api/lab-management/labs/6b0eadd79fe1a87eebc6035e",
+  "concrete": "/api/lab-management/labs/6b0eb9f96c4a75de77fc8217",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -4200,7 +4234,7 @@
   "path": "/api/lab-management/labs/:id/users",
   "router": "labManagement",
   "routePath": "/labs/:id/users",
-  "concrete": "/api/lab-management/labs/6b0eadd79fe1a87eebc60360/users",
+  "concrete": "/api/lab-management/labs/6b0eb9f96c4a75de77fc8219/users",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -4217,7 +4251,7 @@
   "path": "/api/lab-management/labs/:id/send-trial-notification",
   "router": "labManagement",
   "routePath": "/labs/:id/send-trial-notification",
-  "concrete": "/api/lab-management/labs/6b0eadd79fe1a87eebc60362/send-trial-notification",
+  "concrete": "/api/lab-management/labs/6b0eb9f96c4a75de77fc821b/send-trial-notification",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -4233,7 +4267,7 @@
   "path": "/api/lab-management/labs/:id/extend-trial",
   "router": "labManagement",
   "routePath": "/labs/:id/extend-trial",
-  "concrete": "/api/lab-management/labs/6b0eadd79fe1a87eebc60364/extend-trial",
+  "concrete": "/api/lab-management/labs/6b0eb9f96c4a75de77fc821d/extend-trial",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -4249,7 +4283,7 @@
   "path": "/api/lab-management/labs/:id/upgrade-plan",
   "router": "labManagement",
   "routePath": "/labs/:id/upgrade-plan",
-  "concrete": "/api/lab-management/labs/6b0eadd79fe1a87eebc60366/upgrade-plan",
+  "concrete": "/api/lab-management/labs/6b0eb9f96c4a75de77fc821f/upgrade-plan",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -4342,7 +4376,7 @@
   "path": "/api/subscription-plans/:id",
   "router": "subscriptionPlans",
   "routePath": "/:id",
-  "concrete": "/api/subscription-plans/6b0eadd79fe1a87eebc60368",
+  "concrete": "/api/subscription-plans/6b0eb9f96c4a75de77fc8221",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -4358,7 +4392,7 @@
   "path": "/api/subscription-plans/:id",
   "router": "subscriptionPlans",
   "routePath": "/:id",
-  "concrete": "/api/subscription-plans/6b0eadd79fe1a87eebc6036a",
+  "concrete": "/api/subscription-plans/6b0eb9f96c4a75de77fc8223",
   "access": "PROTECTED",
   "results": {
    "anon": "401:AUTH_REQUIRED",
@@ -4398,7 +4432,7 @@
    "pendingC": "403:LAB_NOT_APPROVED",
    "rejectedD": "403:LAB_REJECTED",
    "suspendedE": "403:LAB_SUSPENDED",
-   "expiredF": "400"
+   "expiredF": "400:INVALID_CYCLE"
   }
  },
  {
@@ -4414,7 +4448,18 @@
    "pendingC": "403:LAB_NOT_APPROVED",
    "rejectedD": "403:LAB_REJECTED",
    "suspendedE": "403:LAB_SUSPENDED",
-   "expiredF": "400"
+   "expiredF": "400:INVALID_REQUEST"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/api/payments/webhook",
+  "router": "payments",
+  "routePath": "/webhook",
+  "concrete": "/api/payments/webhook",
+  "access": "PUBLIC",
+  "results": {
+   "anon": "400:INVALID_SIGNATURE"
   }
  },
  {
@@ -4427,11 +4472,11 @@
   "results": {
    "anon": "401:AUTH_REQUIRED",
    "superadmin": "403:PLATFORM_ADMIN_CLINICAL_ACCESS_DENIED",
-   "labadminA": "400",
+   "labadminA": "200",
    "pendingC": "403:LAB_NOT_APPROVED",
    "rejectedD": "403:LAB_REJECTED",
    "suspendedE": "403:LAB_SUSPENDED",
-   "expiredF": "400"
+   "expiredF": "200"
   }
  }
 ]

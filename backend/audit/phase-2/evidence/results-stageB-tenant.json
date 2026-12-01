@@ -1,6 +1,6 @@
 {
   "suite": "stageB-tenant",
-  "ranAt": "2026-12-01T11:22:10.797Z",
+  "ranAt": "2026-12-01T12:13:54.504Z",
   "results": [
     {
       "id": "B-T-00",
@@ -106,7 +106,7 @@
       "suite": "stageB-tenant",
       "title": "LabAdmin can update its OWN doctor (legacy Admin-only check removed); consume on another lab item => 404",
       "area": "tenant-isolation",
-      "actual": "LabAdmin own doctor PUT=200 stored=Dr Synth AP2T127737 Edited consume foreign item=404 technician PUT=403",
+      "actual": "LabAdmin own doctor PUT=200 stored=Dr Synth AP2T232279 Edited consume foreign item=404 technician PUT=403",
       "status": "PASS",
       "evidence": ""
     },

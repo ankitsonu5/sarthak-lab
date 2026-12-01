@@ -1,6 +1,6 @@
 {
   "suite": "stageB-lifecycle",
-  "ranAt": "2026-12-01T11:22:16.642Z",
+  "ranAt": "2026-12-01T12:13:58.928Z",
   "results": [
     {
       "id": "B-L-01",
@@ -79,7 +79,7 @@
       "suite": "stageB-lifecycle",
       "title": "subscription expiry (trial end passed) blocks operational APIs; renewal endpoints and account self-service remain reachable",
       "area": "lab-lifecycle",
-      "actual": "patients=403:SUBSCRIPTION_INACTIVE plans=200 payments/history=400 profile=200 subscription-info=200 login(allowed, to renew)=200",
+      "actual": "patients=403:SUBSCRIPTION_INACTIVE plans=200 payments/history=200 profile=200 subscription-info=200 login(allowed, to renew)=200",
       "status": "PASS",
       "evidence": ""
     },

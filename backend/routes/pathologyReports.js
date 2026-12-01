@@ -667,10 +667,11 @@ router.get('/', async (req, res) => {
     const parseDateAny = (s) => {
       if (!s) return null;
       const str = String(s).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return new Date(str + 'T00:00:00.000Z');
+      // Local calendar dates (same as the single-date filter); UTC midnight shifted IST records to the wrong day
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) { const [y, m, d] = str.split('-').map(Number); return new Date(y, m - 1, d); }
       if (/^\d{2}-\d{2}-\d{4}$/.test(str)) {
-        const [dd, mm, yyyy] = str.split('-');
-        return new Date(`${yyyy}-${mm}-${dd}T00:00:00.000Z`);
+        const [dd, mm, yyyy] = str.split('-').map(Number);
+        return new Date(yyyy, mm - 1, dd);
       }
       const d = new Date(str);
       return isNaN(d) ? null : d;
@@ -678,6 +679,10 @@ router.get('/', async (req, res) => {
 
     // Build match conditions
     const andClauses = [{ reportType: 'pathology' }];
+    // Stage C: verification status filter (?verification=pending|verified)
+    const verif = String(req.query.verification || '').toLowerCase();
+    if (verif === 'verified') andClauses.push({ reportStatus: 'Verified' });
+    else if (verif === 'pending') andClauses.push({ reportStatus: { $ne: 'Verified' } });
 
     // Coarse pre-filter by existing fields (fallback-safe). Final authoritative filter is applied later via typeStages
     if (wantTypeFilter) {
@@ -730,6 +735,7 @@ router.get('/', async (req, res) => {
 
     let from = parseDateAny(dateFromRaw);
     let to = parseDateAny(dateToRaw);
+    if (to) to.setHours(23, 59, 59, 999); // "to" date is inclusive (whole day)
 
     // We will build a registrationDate match and apply it AFTER $lookup
     let regDateMatch = null;
