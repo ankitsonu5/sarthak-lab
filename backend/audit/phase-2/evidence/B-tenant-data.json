@@ -1,0 +1,12 @@
+{
+ "A": {
+  "labId": "6b0eadcab1a2ac738d6a9c14",
+  "receipt": 1,
+  "reportId": "6b0eade0dcbd5df714bbc3d4"
+ },
+ "B": {
+  "labId": "6b0eadcbb1a2ac738d6a9c53",
+  "receipt": 2,
+  "reportId": "6b0eade1dcbd5df714bbc3d5"
+ }
+}

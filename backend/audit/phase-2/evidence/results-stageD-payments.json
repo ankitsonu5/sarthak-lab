@@ -1,0 +1,132 @@
+{
+  "suite": "stageD-payments",
+  "ranAt": "2026-12-01T11:36:36.289Z",
+  "results": [
+    {
+      "id": "D-01",
+      "suite": "stageD-payments",
+      "title": "fake \"order_demo_\" payment no longer activates a plan (BUG-011)",
+      "area": "stage-d-payments",
+      "actual": "verify=404:ORDER_NOT_FOUND plan trial->trial",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "D-02",
+      "suite": "stageD-payments",
+      "title": "LabAdmin can create an order (BUG-021 fixed); amount computed on the server, client amount ignored; ledger row created",
+      "area": "stage-d-payments",
+      "actual": "status=200 amount=100000 (client sent 1) ledger=created labMatch=true",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "D-03",
+      "suite": "stageD-payments",
+      "title": "invalid signature is rejected; nothing activated; failed attempt audited",
+      "area": "stage-d-payments",
+      "actual": "verify=400:INVALID_SIGNATURE plan=trial ledger=created audited=true",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "D-04",
+      "suite": "stageD-payments",
+      "title": "another lab cannot verify this lab's order (404)",
+      "area": "stage-d-payments",
+      "actual": "labB verify=404",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "D-05",
+      "suite": "stageD-payments",
+      "title": "valid gateway signature activates the plan for one calendar month; ledger paid; audit",
+      "area": "stage-d-payments",
+      "actual": "verify=200 applied=true plan=synthbasicP2D994555 status=active ends=2027-01-01T11:36:35.220Z ledger=paid",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "D-06",
+      "suite": "stageD-payments",
+      "title": "replaying the same verification is idempotent (no second extension); a different payment id for a paid order => 409",
+      "area": "stage-d-payments",
+      "actual": "replay=200 applied=false otherPayment=409 endUnchanged=true",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "D-07",
+      "suite": "stageD-payments",
+      "title": "renewing the same active plan extends from the current end date (no days lost)",
+      "area": "stage-d-payments",
+      "actual": "end 2027-01-01T11:36:35.220Z -> 2027-02-01T11:36:35.220Z (expected 2027-02-01T11:36:35.220Z)",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "D-08",
+      "suite": "stageD-payments",
+      "title": "discount applied only while the offer is valid; the plan list shows the same payable amount",
+      "area": "stage-d-payments",
+      "actual": "valid offer=800000 expired offer=1000000 listed=800000",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "D-09",
+      "suite": "stageD-payments",
+      "title": "only lab administrators can pay: Technician, Receptionist and SuperAdmin get 403; invalid plan/cycle 400",
+      "area": "stage-d-payments",
+      "actual": "tech=403 recep=403 super=403 badPlan=400 badCycle=400",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "D-10",
+      "suite": "stageD-payments",
+      "title": "payment history is per lab (BUG-021: no longer 400)",
+      "area": "stage-d-payments",
+      "actual": "own=200 rows=4 labA=200 leak=false",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "D-11",
+      "suite": "stageD-payments",
+      "title": "webhook: bad signature 400; signed payment.captured applies an unpaid order once; replay not re-applied",
+      "area": "stage-d-payments",
+      "actual": "bad=400 ok=200 applied=true replay applied=false ledger=paid/webhook",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "D-12",
+      "suite": "stageD-payments",
+      "title": "mock gateway is refused in production; placeholder Razorpay keys are treated as \"not configured\"",
+      "area": "stage-d-payments",
+      "actual": "prodMock=null placeholder=null",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "D-13",
+      "suite": "stageD-payments",
+      "title": "calendar-safe billing periods: 31 Jan + 1 month = end of Feb; 29 Feb + 1 year = 28 Feb",
+      "area": "stage-d-payments",
+      "actual": "2027-2-28 2029-2-28 2027-6-15",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "D-14",
+      "suite": "stageD-payments",
+      "title": "a plan created by the SuperAdmin with a new name can be purchased (Lab plan enum no longer blocks activation)",
+      "area": "stage-d-payments",
+      "actual": "lab.subscriptionPlan=synthbasicP2D994555",
+      "status": "PASS",
+      "evidence": ""
+    }
+  ]
+}

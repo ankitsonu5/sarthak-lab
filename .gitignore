@@ -9,12 +9,12 @@
 
 # Back-end build output (ignore compiled app bundle)
 # Ignore Angular build output (prevents committing hashed chunk files)
-/back-end/dist
-/back-end/dist/**
+/backend/dist
+/backend/dist/**
 
 # Ignore runtime upload artifacts
-/back-end/uploads
-/back-end/uploads/**
+/backend/uploads
+/backend/uploads/**
 /uploads
 /uploads/**
 
@@ -22,6 +22,8 @@
 
 # Node
 /node_modules
+/backend/node_modules
+/frontend/node_modules
 npm-debug.log
 yarn-error.log
 
@@ -44,9 +46,13 @@ yarn-error.log
 
 # Miscellaneous
 /.angular/cache
+/frontend/.angular
+/frontend/.angular/cache
+/frontend/.angular
 .sass-cache/
 /connect.lock
 /coverage
+/frontend/coverage
 /libpeerconnection.log
 testem.log
 /typings
@@ -57,7 +63,7 @@ Thumbs.db
 "mongodb-installer.msi"
 
 # build outputs
-back-end/dist/
+backend/dist/
 dist/
 
 # ---- Phase 2 security: secrets and data must never be committed ----
@@ -70,4 +76,4 @@ dist/
 mongodb-data/
 tmp_*.json
 *.stackdump
-back-end/database/self-registrations.json
+backend/database/self-registrations.json

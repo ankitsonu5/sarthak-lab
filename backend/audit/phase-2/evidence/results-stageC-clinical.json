@@ -1,0 +1,177 @@
+{
+  "suite": "stageC-clinical",
+  "ranAt": "2026-12-01T11:33:08.274Z",
+  "results": [
+    {
+      "id": "C-U-01",
+      "suite": "stageC-clinical",
+      "title": "range selection: sex-specific band applies only to that sex; \"Any\" used otherwise; narrowest age band wins",
+      "area": "stage-c-clinical",
+      "actual": "male30=10 female30=12 child10=5 female70=none:no_matching_range",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "C-U-02",
+      "suite": "stageC-clinical",
+      "title": "no fallback: unknown age with only age-banded ranges => not evaluated; ambiguous overlapping config => not evaluated",
+      "area": "stage-c-clinical",
+      "actual": "noAge=not_evaluated/patient_age_unknown ambiguous=not_evaluated/ambiguous noRange=not_evaluated/no_range_configured",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "C-U-03",
+      "suite": "stageC-clinical",
+      "title": "flags: inclusive numeric bounds, open bounds, text, paragraph, blank, non-numeric; no \"critical\" invented",
+      "area": "stage-c-clinical",
+      "actual": "{\"lowEdge\":\"normal\",\"below\":\"low\",\"above\":\"high\",\"far\":\"high\",\"nonNum\":\"not_evaluated\",\"blank\":\"pending\",\"upperOnly\":\"high\",\"textOk\":\"normal\",\"textBad\":\"abnormal\",\"para\":\"not_evaluated\",\"months\":\"7\"}",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "C-S-01",
+      "suite": "stageC-clinical",
+      "title": "seed: synthetic test definition with configured ranges created in lab A",
+      "area": "stage-c-clinical",
+      "actual": "status=201 params=4",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "C-R-01",
+      "suite": "stageC-clinical",
+      "title": "report create ignores client status/author/flags/ranges: Pending Verification, author = signed-in user, flags from configuration only (BUG-012/013/023/038)",
+      "area": "stage-c-clinical",
+      "actual": "status=201 reportStatus=Pending Verification createdBy=Technician A verifiedBy=undefined invoiceRef='' NUM=low[12 - 22] TXT=abnormal NORANGE=not_evaluated[] PARA=not_evaluated",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "C-R-02",
+      "suite": "stageC-clinical",
+      "title": "same value, male patient => male range applies (normal); child => paediatric band; age unknown => not evaluated, no range printed",
+      "area": "stage-c-clinical",
+      "actual": "male=normal[10 - 20] child=high[5 - 15] noAge=not_evaluated[] (patient_age_unknown)",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "C-R-03",
+      "suite": "stageC-clinical",
+      "title": "a test not configured in Test Master never gets a range or a flag (no hardcoded CBC/lipid fallback)",
+      "area": "stage-c-clinical",
+      "actual": "status=201 flag=not_evaluated range='' source=unlinked",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "C-V-01",
+      "suite": "stageC-clinical",
+      "title": "Technician, Receptionist, Pathology (built-in) and SuperAdmin cannot verify (403)",
+      "area": "stage-c-clinical",
+      "actual": "tech=403 recep=403 pathology=403 superadmin=403 status=Pending Verification",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "C-V-02",
+      "suite": "stageC-clinical",
+      "title": "other lab cannot verify (404, tenant isolation)",
+      "area": "stage-c-clinical",
+      "actual": "labB admin=404",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "C-V-03",
+      "suite": "stageC-clinical",
+      "title": "LabAdmin verifies: status Verified, verifier = signed-in user, timestamp, history + audit (VERIFY)",
+      "area": "stage-c-clinical",
+      "actual": "verify=200 status=Verified by=Admin A/LabAdmin at=true history=1 audit=true",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "C-V-04",
+      "suite": "stageC-clinical",
+      "title": "verifying twice => 409; report with no entered results => 422",
+      "area": "stage-c-clinical",
+      "actual": "again=409:ALREADY_VERIFIED empty=422:NO_RESULTS",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "C-A-01",
+      "suite": "stageC-clinical",
+      "title": "editing a verified report without clinical change keeps it Verified; client cannot set status/verifier via PUT",
+      "area": "stage-c-clinical",
+      "actual": "put=200 status=Verified verifier=Admin A createdBy=Technician A",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "C-A-02",
+      "suite": "stageC-clinical",
+      "title": "changing a result on a verified report re-opens it for verification; previous verification kept; AMEND audit; flags recomputed",
+      "area": "stage-c-clinical",
+      "actual": "put=200 reopened=true status=Pending Verification verifiedBy=null prevKept=true NUM=25=>high audit=true",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "C-A-03",
+      "suite": "stageC-clinical",
+      "title": "changing the patient sex on a verified report re-opens it and re-derives the range",
+      "area": "stage-c-clinical",
+      "actual": "put=200 status=Pending Verification range=10 - 20 flag=high",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "C-G-01",
+      "suite": "stageC-clinical",
+      "title": "custom role with only the result-entry grant can enter results but cannot verify; with the \"Report verification\" grant it can verify",
+      "area": "stage-c-clinical",
+      "actual": "entry create=201 entry verify=403 verifier verify=200",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "C-G-02",
+      "suite": "stageC-clinical",
+      "title": "built-in \"Pathologist\" role can verify by default",
+      "area": "stage-c-clinical",
+      "actual": "verify=200 by=Synth Pathologist/Pathologist",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "C-L-01",
+      "suite": "stageC-clinical",
+      "title": "invoiceRef is the invoice _id found by receipt, never the client value (BUG-043)",
+      "area": "stage-c-clinical",
+      "actual": "receipt=4 invoiceRef=6b0eb07378325916ac5ebe9d invoice._id=6b0eb07378325916ac5ebe9d registration._id=6b0eb07378325916ac5ebeb8",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "C-LG-01",
+      "suite": "stageC-clinical",
+      "title": "legacy report (\"Completed\", flagged \"normal\" with no range) is listed as not verified and can be verified by LabAdmin",
+      "area": "stage-c-clinical",
+      "actual": "listedStatus=Completed verify=200 legacyFlag normal=>not_evaluated range=''",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "C-T-01",
+      "suite": "stageC-clinical",
+      "title": "raw aggregate $lookup/$unionWith/$facet are tenant-scoped (same receipt number in two labs never joins across labs); $graphLookup refused",
+      "area": "stage-c-clinical",
+      "actual": "ownJoined=true foreignJoined=false graphLookupRefused=true",
+      "status": "PASS",
+      "evidence": ""
+    }
+  ]
+}

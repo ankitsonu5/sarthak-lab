@@ -1,0 +1,105 @@
+{
+  "suite": "stageB-migration",
+  "ranAt": "2026-12-01T11:22:40.018Z",
+  "results": [
+    {
+      "id": "M-01",
+      "suite": "stageB-migration",
+      "title": "refuses a non-local database without --allow-remote and --i-have-a-verified-backup",
+      "area": "bug-051-migration",
+      "actual": "exit=3 REFUSING: non-local database. Production runs need owner approval, a verified backup, and both --allow-remote and --i-ha",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "M-02",
+      "suite": "stageB-migration",
+      "title": "dry run (default) changes nothing and reports orphans, inference, legacy indexes and conflicts",
+      "area": "bug-051-migration",
+      "actual": "exit=0 unchanged=true totals={\"conflicts\":1,\"legacyUniqueIndexes\":1,\"perLabIndexesMissing\":28,\"withoutLabId\":10,\"inferred\":1,\"toDefaultLab\":9,\"keptGlobal\":0,\"unassigned\":0}",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "M-03",
+      "suite": "stageB-migration",
+      "title": "dry run without --lab lists records with no inferable lab as UNASSIGNED (never guesses)",
+      "area": "bug-051-migration",
+      "actual": "unassigned=9 inferred=1",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "M-04",
+      "suite": "stageB-migration",
+      "title": "--apply without --confirm is refused; nothing changes",
+      "area": "bug-051-migration",
+      "actual": "exit=4",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "M-05",
+      "suite": "stageB-migration",
+      "title": "apply: every orphan assigned (inferred -> Lab 2, rest -> default Lab 1), journaled, per-lab indexes created, legacy index dropped, conflicting collection skipped",
+      "area": "bug-051-migration",
+      "actual": "exit=0 runId=mig-2026-12-01T11-22-28-038Z-2cadcc applied={\"documentsUpdated\":10,\"indexesCreated\":26,\"legacyIndexesDropped\":1,\"skippedIndexModels\":[{\"collection\":\"categoryheads\",\"reason\":\"1 duplicate key group(s) within a lab\"}]} patientIndexes=[_id,labId+patientId(U)] categoryheads skipped=true journal=57",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "M-06",
+      "suite": "stageB-migration",
+      "title": "after apply the data is visible to its owning lab through the tenant plugin (and not to the other lab)",
+      "area": "bug-051-migration",
+      "actual": "lab1=[PAT000001,PAT000002,PAT000003] lab2=[PAT000009]",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "M-07",
+      "suite": "stageB-migration",
+      "title": "apply is idempotent: a second run changes nothing",
+      "area": "bug-051-migration",
+      "actual": "applied={\"documentsUpdated\":0,\"indexesCreated\":0,\"legacyIndexesDropped\":0,\"skippedIndexModels\":[{\"collection\":\"categoryheads\",\"reason\":\"1 duplicate key group(s) within a lab\"}]} unchanged=true",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "M-08",
+      "suite": "stageB-migration",
+      "title": "rollback restores the exact pre-migration state (documents and indexes)",
+      "area": "bug-051-migration",
+      "actual": "exit=0 result={\"labIdUnset\":10,\"indexesRecreated\":1,\"indexesDropped\":26,\"collectionsDropped\":19} identicalToOriginal=true second rollback refused=true",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "M-09",
+      "suite": "stageB-migration",
+      "title": "re-apply after rollback; a second lab can then reuse per-lab numbers (legacy global index gone)",
+      "area": "bug-051-migration",
+      "actual": "apply=0 lab2 PAT000001 allowed=true duplicate within lab1 rejected=true",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "M-10",
+      "suite": "stageB-migration",
+      "title": "rollback is refused safely (no document changed) when post-migration data conflicts with the legacy global index",
+      "area": "bug-051-migration",
+      "actual": "exit=1 unchanged=true Migration failed: Rollback stopped before changing documents: cannot recreate legacy index patients.patientId_1 (Index build failed: 8c4271c6-aeec-47ac-923e-0b3",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "M-11",
+      "suite": "stageB-migration",
+      "title": "--hybrid global keeps vocabulary (Units/TestCategories) platform-wide",
+      "area": "bug-051-migration",
+      "actual": "keptGlobal=1",
+      "status": "PASS",
+      "evidence": ""
+    }
+  ]
+}

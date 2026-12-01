@@ -8,21 +8,27 @@ echo 🏥 Starting Hospital Management System...
 echo.
 
 echo 📋 Checking dependencies...
-if not exist "node_modules" (
-    echo ⚠️  Node modules not found. Installing dependencies...
-    npm install
+if not exist "backend
+ode_modules" (
+    echo ⚠️  Backend node modules not found. Installing...
+    npm install --include=dev --prefix backend
+)
+if not exist "frontend
+ode_modules" (
+    echo ⚠️  Frontend node modules not found. Installing...
+    npm install --include=dev --prefix frontend
     echo ✅ Dependencies installed successfully!
     echo.
 )
 
 echo 🔄 Starting Backend Server (Port 3001)...
-start "Backend Server" cmd /k "npm run backend"
+start "Backend Server" cmd /k "npm run dev --prefix backend"
 
 echo ⏳ Waiting for backend to initialize...
 timeout /t 3 /nobreak >nul
 
 echo 🌐 Starting Frontend Server (Port 4201)...
-start "Frontend Server" cmd /k "npm run frontend"
+start "Frontend Server" cmd /k "npm start --prefix frontend"
 
 echo.
 echo ✅ Hospital Management System is starting...

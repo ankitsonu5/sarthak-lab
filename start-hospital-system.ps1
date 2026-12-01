@@ -8,9 +8,10 @@ Write-Host "🏥 Starting Hospital Management System..." -ForegroundColor Green
 Write-Host ""
 
 # Check if node_modules exists
-if (!(Test-Path "node_modules")) {
-    Write-Host "⚠️  Node modules not found. Installing dependencies..." -ForegroundColor Yellow
-    npm install
+if (!(Test-Path "backend/node_modules")) { npm install --include=dev --prefix backend }
+if (!(Test-Path "frontend/node_modules")) {
+    Write-Host "⚠️  Frontend node modules not found. Installing dependencies..." -ForegroundColor Yellow
+    npm install --include=dev --prefix frontend
     Write-Host "✅ Dependencies installed successfully!" -ForegroundColor Green
     Write-Host ""
 }
@@ -31,7 +32,7 @@ Write-Host ""
 
 # Start Backend in new PowerShell window
 Write-Host "🔄 Starting Backend Server (Port 3000)..." -ForegroundColor Blue
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PWD'; npm run backend"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PWD'; npm run dev --prefix backend"
 
 # Wait for backend to start
 Write-Host "⏳ Waiting for backend to initialize..." -ForegroundColor Yellow
@@ -39,7 +40,7 @@ Start-Sleep -Seconds 3
 
 # Start Frontend in new PowerShell window
 Write-Host "🌐 Starting Frontend Server (Port 4201)..." -ForegroundColor Blue
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PWD'; npm run frontend"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$PWD'; npm start --prefix frontend"
 
 Write-Host ""
 Write-Host "✅ Hospital Management System is starting..." -ForegroundColor Green

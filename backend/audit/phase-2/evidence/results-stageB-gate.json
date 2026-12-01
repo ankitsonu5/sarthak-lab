@@ -1,0 +1,86 @@
+{
+  "suite": "stageB-gate",
+  "ranAt": "2026-12-01T11:22:07.286Z",
+  "results": [
+    {
+      "id": "B-G-01",
+      "suite": "stageB-gate",
+      "title": "anonymous: all 276 endpoints — protected => 401, disabled => 410, public reachable",
+      "actual": "protected=244 public=13 disabled=19 violations=0 ",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-G-02",
+      "suite": "stageB-gate",
+      "title": "public endpoints return no patient/lab private data to anonymous callers",
+      "actual": "public endpoints checked=13 leaks=[]",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-G-03",
+      "suite": "stageB-gate",
+      "title": "SuperAdmin: every lab operational/clinical endpoint denied; platform GETs work",
+      "actual": "violations=0 ",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-G-04",
+      "suite": "stageB-gate",
+      "title": "LabAdmin (approved lab): all GET endpoints reachable per policy (module-gated hospital endpoints => 403 MODULE_DISABLED)",
+      "actual": "violations=0 ",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-G-05",
+      "suite": "stageB-gate",
+      "title": "LabAdmin GET sweep with random ids/params: no new 5xx server errors (pre-existing defects reported separately)",
+      "actual": "new 5xx=0  | pre-existing (tracked): none",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-G-06",
+      "suite": "stageB-gate",
+      "title": "Technician: admin-only operations (master data writes, deletes of patients/invoices/reports, counters, audit logs) => 403",
+      "actual": "checked=48 violations=0 ",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-G-07-C",
+      "suite": "stageB-gate",
+      "title": "pending lab: all protected endpoints => 403 LAB_NOT_APPROVED (account/status endpoints exempt)",
+      "actual": "exempt reachable=6 violations=0 ",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-G-07-D",
+      "suite": "stageB-gate",
+      "title": "rejected lab: all protected endpoints => 403 LAB_REJECTED (account/status endpoints exempt)",
+      "actual": "exempt reachable=6 violations=0 ",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-G-07-E",
+      "suite": "stageB-gate",
+      "title": "suspended lab: all protected endpoints => 403 LAB_SUSPENDED (account/status endpoints exempt)",
+      "actual": "exempt reachable=6 violations=0 ",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-G-08",
+      "suite": "stageB-gate",
+      "title": "expired subscription: protected endpoints => 403 SUBSCRIPTION_INACTIVE; renewal + account endpoints reachable",
+      "actual": "exempt reachable=10 violations=0 ",
+      "status": "PASS",
+      "evidence": ""
+    }
+  ]
+}

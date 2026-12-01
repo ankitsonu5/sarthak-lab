@@ -1,0 +1,799 @@
+{
+  "mode": "dry-run",
+  "mainDb": "lab_p2_migr",
+  "reportsDb": "lab_p2_migr_reports",
+  "defaultLab": "MIG001",
+  "hybridMode": "lab",
+  "dropLegacyIndexes": false,
+  "totals": {
+    "conflicts": 1,
+    "legacyUniqueIndexes": 1,
+    "perLabIndexesMissing": 28,
+    "withoutLabId": 10,
+    "inferred": 1,
+    "toDefaultLab": 9,
+    "keptGlobal": 0,
+    "unassigned": 0
+  },
+  "collections": [
+    {
+      "db": "lab_p2_migr",
+      "collection": "counters",
+      "model": "Counter",
+      "mode": "tenant",
+      "total": 1,
+      "withoutLabId": 1,
+      "inferred": 0,
+      "toDefaultLab": 1,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "name": 1
+          },
+          "options": {
+            "unique": true,
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "appointments",
+      "model": "Appointment",
+      "mode": "tenant",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "patient": 1,
+            "appointmentDay": 1
+          },
+          "options": {
+            "unique": true,
+            "partialFilterExpression": {
+              "appointmentDay": {
+                "$exists": true
+              }
+            },
+            "background": true
+          },
+          "exists": false
+        },
+        {
+          "key": {
+            "labId": 1,
+            "appointmentId": 1
+          },
+          "options": {
+            "unique": true,
+            "partialFilterExpression": {
+              "appointmentId": {
+                "$exists": true
+              }
+            },
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "categoryheads",
+      "model": "CategoryHead",
+      "mode": "tenant",
+      "total": 2,
+      "withoutLabId": 2,
+      "inferred": 0,
+      "toDefaultLab": 2,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "categoryId": 1
+          },
+          "options": {
+            "unique": true,
+            "partialFilterExpression": {
+              "categoryId": {
+                "$exists": true
+              }
+            },
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": [
+        {
+          "index": {
+            "labId": 1,
+            "categoryId": 1
+          },
+          "labAndValues": "6b0eadee5c96ceb5030b58df|[\"CAT00001\"]",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "departments",
+      "model": "Department",
+      "mode": "tenant",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "departmentId": 1
+          },
+          "options": {
+            "unique": true,
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "doctors",
+      "model": "Doctor",
+      "mode": "tenant",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "doctorId": 1
+          },
+          "options": {
+            "unique": true,
+            "partialFilterExpression": {
+              "doctorId": {
+                "$exists": true
+              }
+            },
+            "background": true
+          },
+          "exists": false
+        },
+        {
+          "key": {
+            "labId": 1,
+            "phone": 1
+          },
+          "options": {
+            "unique": true,
+            "partialFilterExpression": {
+              "phone": {
+                "$exists": true
+              }
+            },
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "doctorroomdirectories",
+      "model": "DoctorRoomDirectory",
+      "mode": "tenant",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "doctor": 1,
+            "room": 1
+          },
+          "options": {
+            "unique": true,
+            "background": true
+          },
+          "exists": false
+        },
+        {
+          "key": {
+            "labId": 1,
+            "directoryId": 1
+          },
+          "options": {
+            "unique": true,
+            "partialFilterExpression": {
+              "directoryId": {
+                "$exists": true
+              }
+            },
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "pathologybookings",
+      "model": "PathologyBooking",
+      "mode": "tenant",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "bookingId": 1
+          },
+          "options": {
+            "unique": true,
+            "background": true
+          },
+          "exists": false
+        },
+        {
+          "key": {
+            "labId": 1,
+            "invoiceNumber": 1
+          },
+          "options": {
+            "unique": true,
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "pathologyregistration",
+      "model": "PathologyRegistration",
+      "mode": "tenant",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "receiptNumber": 1
+          },
+          "options": {
+            "unique": true,
+            "partialFilterExpression": {
+              "receiptNumber": {
+                "$exists": true
+              }
+            },
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "pathologytests",
+      "model": "PathologyTest",
+      "mode": "tenant",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "testId": 1
+          },
+          "options": {
+            "unique": true,
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "patients",
+      "model": "Patient",
+      "mode": "tenant",
+      "total": 4,
+      "withoutLabId": 4,
+      "inferred": 1,
+      "toDefaultLab": 3,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [
+        {
+          "name": "patientId_1",
+          "key": {
+            "patientId": 1
+          },
+          "options": {
+            "name": "patientId_1",
+            "unique": true
+          }
+        }
+      ],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "patientId": 1
+          },
+          "options": {
+            "unique": true,
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "patienttestentries",
+      "model": "PatientTestEntry",
+      "mode": "tenant",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "entryId": 1
+          },
+          "options": {
+            "unique": true,
+            "partialFilterExpression": {
+              "entryId": {
+                "$exists": true
+              }
+            },
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "prefixes",
+      "model": "Prefix",
+      "mode": "tenant",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "name": 1
+          },
+          "options": {
+            "unique": true,
+            "background": true
+          },
+          "exists": false
+        },
+        {
+          "key": {
+            "labId": 1,
+            "name": 1
+          },
+          "options": {
+            "unique": true,
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "prescriptions",
+      "model": "Prescription",
+      "mode": "tenant",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "prescriptionId": 1
+          },
+          "options": {
+            "unique": true,
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "reports",
+      "model": "Report",
+      "mode": "tenant",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "reportId": 1
+          },
+          "options": {
+            "unique": true,
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "rooms",
+      "model": "Room",
+      "mode": "tenant",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "roomNumber": 1
+          },
+          "options": {
+            "unique": true,
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "selfregistrations",
+      "model": "SelfRegistration",
+      "mode": "tenant",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "publicId": 1
+          },
+          "options": {
+            "unique": true,
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "serviceheads",
+      "model": "ServiceHead",
+      "mode": "tenant",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "category": 1,
+            "testName": 1
+          },
+          "options": {
+            "unique": true,
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "testcategories",
+      "model": "TestCategory",
+      "mode": "hybrid",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "categoryId": 1
+          },
+          "options": {
+            "unique": true,
+            "partialFilterExpression": {
+              "categoryId": {
+                "$exists": true
+              }
+            },
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "testdefinitions",
+      "model": "TestDefinition",
+      "mode": "tenant",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "testId": 1
+          },
+          "options": {
+            "unique": true,
+            "partialFilterExpression": {
+              "testId": {
+                "$exists": true
+              }
+            },
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "testparameters",
+      "model": "TestParameter",
+      "mode": "tenant",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "parameterId": 1
+          },
+          "options": {
+            "unique": true,
+            "partialFilterExpression": {
+              "parameterId": {
+                "$exists": true
+              }
+            },
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "testreferenceranges",
+      "model": "TestReferenceRange",
+      "mode": "tenant",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "rangeId": 1
+          },
+          "options": {
+            "unique": true,
+            "partialFilterExpression": {
+              "rangeId": {
+                "$exists": true
+              }
+            },
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "testtemplates",
+      "model": "TestTemplate",
+      "mode": "tenant",
+      "total": 0,
+      "withoutLabId": 0,
+      "inferred": 0,
+      "toDefaultLab": 0,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "templateId": 1
+          },
+          "options": {
+            "unique": true,
+            "partialFilterExpression": {
+              "templateId": {
+                "$exists": true
+              }
+            },
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr",
+      "collection": "units",
+      "model": "Unit",
+      "mode": "hybrid",
+      "total": 1,
+      "withoutLabId": 1,
+      "inferred": 0,
+      "toDefaultLab": 1,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [
+        {
+          "key": {
+            "labId": 1,
+            "name": 1
+          },
+          "options": {
+            "unique": true,
+            "background": true
+          },
+          "exists": false
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "db": "lab_p2_migr_reports",
+      "collection": "reports",
+      "model": "(raw) reports",
+      "mode": "tenant",
+      "total": 2,
+      "withoutLabId": 2,
+      "inferred": 0,
+      "toDefaultLab": 2,
+      "keptGlobal": 0,
+      "unassigned": 0,
+      "legacyUniqueIndexes": [],
+      "perLabIndexes": [],
+      "conflicts": []
+    }
+  ]
+}

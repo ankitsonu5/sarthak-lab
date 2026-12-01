@@ -1,0 +1,141 @@
+{
+  "suite": "stageB-misc",
+  "ranAt": "2026-12-01T11:22:14.357Z",
+  "results": [
+    {
+      "id": "B-U-01",
+      "suite": "stageB-misc",
+      "title": "multipart doctor create (image upload via multer) stores the record in the caller lab",
+      "area": "stage-b-misc",
+      "actual": "status=201 stored labId=A image=/uploads/doctors/doctor-1796124131983-db886cb297ac6d9e.png",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-U-02",
+      "suite": "stageB-misc",
+      "title": "upload rejects SVG, HTML disguised as PNG, and executable extensions (BUG-034)",
+      "area": "stage-b-misc",
+      "actual": "svg=400 html-as-png=400 .html-ext=400 profile .html=400 doctorsCreated=0",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-U-03",
+      "suite": "stageB-misc",
+      "title": "upload size limit enforced (3 MB image rejected)",
+      "area": "stage-b-misc",
+      "actual": "status=400 {\"success\":false,\"code\":\"LIMIT_FILE_SIZE\",\"message\":\"File too large (max 2048 KB)\"}",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-U-04",
+      "suite": "stageB-misc",
+      "title": "uploads are private: anonymous 401; own lab (cookie or Bearer) 200 with nosniff; other lab and SuperAdmin 404; traversal/listing 404",
+      "area": "stage-b-misc",
+      "actual": "anon=401 ownCookie=200 ownBearer=200 techA=200 otherLab=404 superAdmin=404 traversal=404 listing=404 forged=401 cookieFlags(HttpOnly,SameSite=Strict,Path=/uploads)=true type=image/png",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-U-06",
+      "suite": "stageB-misc",
+      "title": "profile pictures: same-lab users and SuperAdmin can view; other lab cannot; deactivated user loses access; logout clears the cookie",
+      "area": "stage-b-misc",
+      "actual": "lab user self-upload=403 SuperAdmin sets picture=200 sameLab=200 otherLab=404 superAdmin=200 deactivated=401 logout=200 cookieCleared=true",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-U-05",
+      "suite": "stageB-misc",
+      "title": "lab settings reject SVG/HTML data URLs for logo/signature; PNG data URL accepted",
+      "area": "stage-b-misc",
+      "actual": "svg logo=400 html signature=400 png logo=200",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-H-01",
+      "suite": "stageB-misc",
+      "title": "pathology-only lab: hospital APIs (prescriptions, appointment writes, OPD reports, room writes) => 403 MODULE_DISABLED",
+      "area": "stage-b-misc",
+      "actual": "403:MODULE_DISABLED,403:MODULE_DISABLED,403:MODULE_DISABLED,403:MODULE_DISABLED,403:MODULE_DISABLED,403:MODULE_DISABLED",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-H-02",
+      "suite": "stageB-misc",
+      "title": "pathology core endpoints used by reception remain available (room/department reads, appointment lookups)",
+      "area": "stage-b-misc",
+      "actual": "200,200,200,200",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-H-03",
+      "suite": "stageB-misc",
+      "title": "SuperAdmin enables hospital module for Lab B (audited); B can use it, A still blocked; LabAdmin cannot change modules",
+      "area": "stage-b-misc",
+      "actual": "LabAdmin self-enable=403 invalid module=400 SA enable=200 B prescriptions=200 A prescriptions=403 audit=true login.enabledModules=pathology,inventory,reporting,hospital",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-R-01",
+      "suite": "stageB-misc",
+      "title": "custom-role user: authenticated lab access works; admin-only operations denied (no silent override of role model)",
+      "area": "stage-b-misc",
+      "actual": "invite=201 login=true patients.list=200 master write=403 audit logs=403 users=403",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-R-02",
+      "suite": "stageB-misc",
+      "title": "existing per-user page grants (allowedRoutes) are honoured: granting result-entry page lets a custom role enter results; master data still needs its own grant",
+      "area": "stage-b-misc",
+      "actual": "no grant=403 grant set by LabAdmin A=200 with grant=201 master write=403 delete patient=403 Lab B admin editing A user=403",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-R-03",
+      "suite": "stageB-misc",
+      "title": "custom role granted EVERY page: all destructive/administrative actions still denied; normal granted edits allowed; LabAdmin can delete",
+      "area": "stage-b-misc",
+      "actual": "grant=200 grantedCreate=201 destructive checked=23 notDenied=[] category survived delete attempt=true LabAdmin delete own item=200 builtin non-admin violations=[]",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-R-04",
+      "suite": "stageB-misc",
+      "title": "BUG-050: GET /api/category-heads/category/:type returns the lab's matching heads (no 500) and is tenant-scoped",
+      "area": "stage-b-misc",
+      "actual": "pathology=200 items=1 unknown=200 items=0 labs=1",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-TLS-01",
+      "suite": "stageB-misc",
+      "title": "TLS: NODE_TLS_REJECT_UNAUTHORIZED=0 refuses production startup and is neutralised elsewhere",
+      "area": "stage-b-misc",
+      "actual": "production exit=1 test-env value after startup=1",
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "B-A-01",
+      "suite": "stageB-misc",
+      "title": "gate re-checks the DB on every request: deactivated user and user moved to another lab take effect immediately",
+      "area": "stage-b-misc",
+      "actual": "active=200 deactivated=401:USER_INACTIVE",
+      "status": "PASS",
+      "evidence": ""
+    }
+  ]
+}
